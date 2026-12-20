@@ -761,11 +761,13 @@ class PrepDownloads extends ChangeNotifier {
     bool fresh(String key) => !seen.containsKey(key) || now - seen[key]! < const Duration(days: 30).inMilliseconds;
 
     // partidas dele por torneio nesta busca (o banco e a ficha somam; nada conta duas vezes)
-    final got = <String, int>{};
-    void count(String key, int n) {
-      got[key] = (got[key] ?? 0) + n;
+    // a mesma partida pode vir do banco do torneio e da ficha: conta cada uma uma vez só
+    final got = <String, Set<String>>{};
+    var lastTaken = <String>{};
+    void count(String key, [int _ = 0]) {
+      (got[key] ??= <String>{}).addAll(lastTaken);
       final t = found[key];
-      if (t != null && got[key]! > t.games) t.games = got[key]!;
+      if (t != null && got[key]!.isNotEmpty) t.games = got[key]!.length;
     }
 
     Future<void> persist() async {
@@ -794,6 +796,7 @@ class PrepDownloads extends ChangeNotifier {
     Future<int> take(String text, {bool dropOnline = false, String speed = ''}) async {
       final items = <(String, String)>[];
       var his = 0;
+      lastTaken = <String>{};
       for (var g in splitPgnGames(text)) {
         // o PGN do chess-results quase nunca diz o ritmo: vale o do torneio
         if (speed.isNotEmpty && speed != '-' && !g.contains('[TimeControl ')) g = '[BookcaseSpeed "$speed"]\n$g';
@@ -801,7 +804,9 @@ class PrepDownloads extends ChangeNotifier {
         final side = sideOf(g);
         if (side.isEmpty) continue;
         his++;
-        if (keys.add(crossKey(g))) items.add((g, side));
+        final k = crossKey(g);
+        lastTaken.add(k);
+        if (keys.add(k)) items.add((g, side));
       }
       if (items.isNotEmpty) await save(items);
       return his;
@@ -968,20 +973,26 @@ class PrepDownloads extends ChangeNotifier {
             t.snr ??= card.snr;
             if (card.tournament.isNotEmpty) t.name = card.tournament;
             var n = 0;
+            final cardKeys = <String>{};
             for (final r in card.rounds) {
               if (r.pgnId == null || r.opp.isEmpty || r.forfeit) continue;
               checkPause();
               final p = await cr.gamePage(r.pgnId!);
               if (p.moves.isEmpty) continue;
               n += await take(buildPgnFromPage(t.name, t.date, tnr, r, p, name), speed: sp);
+              cardKeys.addAll(lastTaken);
             }
             // sem links na ficha: banco de partidas do torneio (por ID, depois pelo nome)
-            if (n == 0 && (got[t.key] ?? 0) == 0 && t.games == 0 && !card.rounds.any((r) => r.pgnId != null)) {
+            if (n == 0 && (got[t.key]?.isEmpty ?? true) && t.games == 0 && !card.rounds.any((r) => r.pgnId != null)) {
               var pgn = await cr.searchGames(tnr: tnr, fideId: id);
               if (pgn.isEmpty && last.isNotEmpty) pgn = await cr.searchGames(tnr: tnr, last: last, first: first);
               if (pgn.isEmpty && last.isNotEmpty && first.isNotEmpty) pgn = await cr.searchGames(tnr: tnr, last: last);
-              if (pgn.isNotEmpty) n += await take(pgn, speed: sp);
+              if (pgn.isNotEmpty) {
+                n += await take(pgn, speed: sp);
+                cardKeys.addAll(lastTaken);
+              }
             }
+            lastTaken = cardKeys;
             count(t.key, n);
             t.pgn = t.pgn || n > 0;
             t.status = t.games > 0 ? 'ok' : 'none';

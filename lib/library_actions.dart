@@ -388,7 +388,7 @@ Future<void> folderActions(BuildContext context, Folder f, VoidCallback onChange
 }
 
 Future<int?> createFolderDialog(BuildContext context, int? parentId) async {
-  final name = await askText(context, title: tr('Nova pasta'), hint: tr('Ex.: Torneio Floripa 2020'), confirm: tr('Criar'));
+  final name = await askText(context, title: tr('Nova pasta'), hint: tr('Ex.: Candidatos 2024'), confirm: tr('Criar'));
   if (name == null || name.isEmpty) return null;
   final parent = parentId == null ? null : await _db.folder(parentId);
   final f = Folder(parentId: parentId, name: name, color: parent?.color ?? 0);

@@ -86,10 +86,12 @@ class ViewChips extends StatelessWidget {
     final name = await askText(context,
         title: tr('Copiar ${games.length} partida(s) para a subpasta'), initial: f.isEmpty ? 'Cópia' : f.summary(), confirm: tr('Copiar'));
     if (name == null || name.isEmpty) return;
+    // a lista acima é "leve" (sem os lances): para copiar, busca as partidas completas
+    final full = await db.gamesByIds([for (final g in games) g.id!]);
     final folder = Folder(parentId: parent.id, name: name);
     await db.insertFolder(folder);
     await db.insertGames([
-      for (final g in games)
+      for (final g in full)
         g.copy()
           ..id = null
           ..uid = ''

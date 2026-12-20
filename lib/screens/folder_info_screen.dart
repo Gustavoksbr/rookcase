@@ -73,6 +73,54 @@ class _FolderInfoScreenState extends State<FolderInfoScreen> {
     if (mounted) toast(context, tr('$changed partida(s) completada(s) com os padrões.'), important: true);
   }
 
+  /// Troca, em TODAS as partidas da pasta (e subpastas), os itens marcados pelos da pasta.
+  Future<void> _overwriteAll() async {
+    _collect();
+    final f = widget.folder;
+    final items = [
+      if (_d.event && f.event.isNotEmpty) tr('evento'),
+      if (_d.site && f.site.isNotEmpty) tr('local'),
+      if (_d.time && (_d.base.isNotEmpty || _d.speed.isNotEmpty)) tr('ritmo'),
+    ];
+    if (items.isEmpty) {
+      toast(context, tr('Marque e preencha pelo menos um item (evento, local ou ritmo).'), important: true);
+      return;
+    }
+    final db = LibraryDb.instance;
+    final games = await db.gamesDeep(f.id!);
+    if (!mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('Sobrescrever ${games.length} partida(s)?')),
+        content: Text(tr('Em todas as partidas desta pasta e das subpastas, ${items.join(', ')} '
+            'passam a ser os da pasta, mesmo onde já havia outro valor. Não dá para desfazer.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Sobrescrever'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await db.updateFolder(f);
+    var changed = 0;
+    for (final g in games) {
+      final before = '${g.event}|${g.site}|${g.timeInitial}|${g.timeIncrement}|${g.speed}';
+      if (_d.event && f.event.isNotEmpty) g.event = f.event;
+      if (_d.site && f.site.isNotEmpty) g.site = f.site;
+      if (_d.time && _d.base.isNotEmpty) {
+        g.timeInitial = _d.base;
+        g.timeIncrement = _d.inc;
+      }
+      if (_d.time && _d.speed.isNotEmpty) g.speed = _d.speed;
+      if ('${g.event}|${g.site}|${g.timeInitial}|${g.timeIncrement}|${g.speed}' != before) {
+        await db.updateGame(g, touch: false);
+        changed++;
+      }
+    }
+    if (mounted) toast(context, tr('$changed partida(s) alterada(s).'), important: true);
+  }
+
   Widget _check(String label, bool value, ValueChanged<bool> onChanged) => CheckboxListTile(
         contentPadding: EdgeInsets.zero,
         dense: true,
@@ -138,10 +186,10 @@ class _FolderInfoScreenState extends State<FolderInfoScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _check('Evento / torneio', _d.event, (v) => _d.event = v),
-                  LabeledField(label: tr('Evento'), controller: _event, hint: tr('Ex.: Aberto de Campo Mourão 2026')),
+                  LabeledField(label: tr('Evento'), controller: _event, hint: tr('Ex.: Torneio de Candidatos 2024')),
                   const SizedBox(height: 8),
                   _check('Local', _d.site, (v) => _d.site = v),
-                  LabeledField(label: tr('Local'), controller: _site, hint: tr('Ex.: Campo Mourão, PR')),
+                  LabeledField(label: tr('Local'), controller: _site, hint: tr('Ex.: Toronto, Canadá')),
                   const SizedBox(height: 8),
                   _check('Ritmo', _d.time, (v) => _d.time = v),
                   Row(children: [
@@ -179,6 +227,14 @@ class _FolderInfoScreenState extends State<FolderInfoScreen> {
                     label: Text(tr('Completar as partidas que já estão aqui')),
                   ),
                   Text(tr('Só preenche campos vazios; nada que você já escreveu é trocado.'),
+                      style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: _overwriteAll,
+                    icon: const Icon(Icons.edit_note, size: 18),
+                    label: Text(tr('Sobrescrever todas as partidas')),
+                  ),
+                  Text(tr('Troca os itens marcados em todas as partidas, mesmo os já preenchidos.'),
                       style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
                 ],
               ),

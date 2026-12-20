@@ -221,7 +221,7 @@ class LibraryScreenState extends State<LibraryScreen> {
                   style: TextStyle(fontSize: 17, color: AppColors.textStrong, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Text(
-                tr('Crie uma pasta (ex.: "Torneio Floripa 2020") e adicione partidas digitando no tabuleiro ou importando PGN.'),
+                tr('Crie uma pasta (ex.: "Candidatos 2024") e adicione partidas digitando no tabuleiro ou importando PGN.'),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
