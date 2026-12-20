@@ -97,7 +97,7 @@ class _IntroStep extends StatelessWidget {
         : const [
             (Icons.collections_bookmark_outlined, 'Uma biblioteca em pastas',
                 'Guarde partidas de torneios, aberturas e estudos. Importe PGN, estudos do Lichess e coleções do Chess.com.'),
-            (Icons.person_search_outlined, 'Prep contra oponentes',
+            (Icons.person_search_outlined, 'Prep contra jogadores',
                 'Digite o usuário do Chess.com ou do Lichess, ou o jogador FIDE: o app baixa as partidas dele, inclusive as presenciais, e monta a árvore do que ele joga.'),
             (Icons.insights_outlined, 'Analise e estude',
                 'Stockfish no próprio celular, explorador de aberturas, variantes e comentários. Envie partidas para estudos do Lichess quando quiser.'),
@@ -117,8 +117,8 @@ class _IntroStep extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 en
-                    ? 'Your chess bookcase: games, openings and opponent prep, organized in folders and available offline.'
-                    : 'Sua estante de xadrez: partidas, aberturas e preparação contra oponentes, organizadas em pastas e disponíveis offline.',
+                    ? 'Your chess bookcase: games, openings and what each player plays, organized in folders and available offline.'
+                    : 'Sua estante de xadrez: partidas, aberturas e o que cada jogador joga, organizados em pastas e disponíveis offline.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 15, height: 1.4),
               ),

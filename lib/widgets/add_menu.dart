@@ -55,7 +55,7 @@ Future<void> showAddMenu(BuildContext context, int? folderId) async {
           mainAxisSize: MainAxisSize.min,
           children: [
             _item(ctx, 'new', Icons.create_new_folder_outlined, 'Nova pasta', 'Vazia, para organizar partidas e subpastas'),
-            _item(ctx, 'opponent', Icons.track_changes, 'Preparar contra oponente',
+            _item(ctx, 'opponent', Icons.track_changes, 'Partidas de um jogador',
                 'Baixa as partidas dele do Chess.com/Lichess e monta a árvore',
                 color: AppColors.loss),
             _itemW(ctx, 'online', const _SiteDuo(), 'Importar estudo ou coleção',

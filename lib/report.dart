@@ -38,7 +38,7 @@ Future<String> diagnostics(BuildContext context) async {
     final folders = (await d.rawQuery('SELECT COUNT(*) AS c FROM folders')).first['c'];
     final opps = (await d.rawQuery("SELECT COUNT(*) AS c FROM folders WHERE kind = 'opponent'")).first['c'];
     final sources = (await d.rawQuery("SELECT COUNT(*) AS c FROM folders WHERE kind = 'source'")).first['c'];
-    lines.add('Biblioteca: $games partidas · $folders pastas · $opps oponentes · $sources contas sincronizadas');
+    lines.add('Biblioteca: $games partidas · $folders pastas · $opps jogadores · $sources contas sincronizadas');
   } catch (_) {}
   lines.add('Stockfish: ${s.engineEnabled ? '${s.engineFlavor.name} · ${s.threads} threads · ${s.hashMb} MB · ${s.multiPv} linhas' : 'desligado'}');
   lines.add('Lichess conectado: ${LichessAccount.instance.connected ? 'sim' : 'não'}');

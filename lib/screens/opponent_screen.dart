@@ -329,7 +329,7 @@ class _OpponentScreenState extends State<OpponentScreen> {
     final ready = _name.text.trim().isNotEmpty &&
         _sites.any((x) => x == 'otb' ? _fide != null : (x == 'lichess' ? _lichess : _chesscom).text.trim().isNotEmpty);
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Preparar contra oponente'))),
+      appBar: AppBar(title: Text(tr('Partidas de um jogador'))),
       body: ListView(
         padding: const EdgeInsets.only(top: 12, bottom: 32),
         children: [
@@ -339,7 +339,7 @@ class _OpponentScreenState extends State<OpponentScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 LabeledField(
-                  label: tr('Nome do oponente'),
+                  label: tr('Nome do jogador'),
                   controller: _name,
                   hint: tr('Ex.: João Silva'),
                   onChanged: (_) => setState(() {}),
@@ -456,7 +456,7 @@ Future<bool> addSourceFlow(BuildContext context, Folder opponent) async {
   if (user == null || user.trim().isEmpty || !context.mounted) return false;
   final existing = await sourcesOf(opponent);
   if (existing.any((s) => SourceInfo.of(s)!.site == site && SourceInfo.of(s)!.user.toLowerCase() == user.trim().toLowerCase())) {
-    if (context.mounted) toast(context, tr('Essa conta já está neste oponente.'), important: true);
+    if (context.mounted) toast(context, tr('Essa conta já está neste jogador.'), important: true);
     return false;
   }
   if (!context.mounted || !await confirmAccount(context, site, user.trim())) return false;
@@ -482,7 +482,7 @@ Future<bool> _addOtb(BuildContext context, Folder opponent) async {
   }
   final existing = await sourcesOf(opponent);
   if (existing.any((s) => SourceInfo.of(s)!.isOtb && SourceInfo.of(s)!.user == '${p!.id}')) {
-    if (context.mounted) toast(context, tr('Este oponente já tem a fonte FIDE.'), important: true);
+    if (context.mounted) toast(context, tr('Este jogador já tem a fonte FIDE.'), important: true);
     return false;
   }
   await addOtbSource(opponent, p!, PrepFilter());

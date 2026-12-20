@@ -357,7 +357,7 @@ Future<void> migrateOldOpponents() async {
 class DownloadState {
   DownloadState([this.label = '']);
 
-  /// Nome do oponente (ou da fonte), para a notificação.
+  /// Nome do jogador (ou da fonte), para a notificação.
   String label;
 
   /// Pasta que começou o download (o oponente ou a fonte), para retomar.
@@ -767,7 +767,10 @@ class PrepDownloads extends ChangeNotifier {
     void count(String key, [int _ = 0]) {
       (got[key] ??= <String>{}).addAll(lastTaken);
       final t = found[key];
-      if (t != null && got[key]!.isNotEmpty) t.games = got[key]!.length;
+      if (t != null && got[key]!.isNotEmpty) {
+          t.games = got[key]!.length;
+          t.keys = got[key]!.toList();
+        }
     }
 
     Future<void> persist() async {
@@ -849,7 +852,7 @@ class PrepDownloads extends ChangeNotifier {
           i++;
           final key = 'li:${t.tourSlug}';
           final old = found[key];
-          if (old != null && !fresh(key)) continue;
+          if (old != null && (old.isSkipped || !fresh(key))) continue;
           if (old == null && method == 'search' && seen.containsKey(key)) continue; // candidato que já deu "não jogou"
           if (t.online || onlineRe.hasMatch('${t.tourSlug} ${t.name}')) {
             found[key] = FoundTour(key: key, name: t.name, source: 'lichess', url: 'https://lichess.org/broadcast/${t.tourSlug}', status: 'online', date: t.date);
@@ -875,6 +878,7 @@ class PrepDownloads extends ChangeNotifier {
             ft.status = 'online';
           } else {
             ft.games = await take(pgns.join('\n\n'), dropOnline: true);
+            ft.keys = lastTaken.toList();
             ft.status = ft.games > 0 ? 'ok' : 'none';
           }
           if (t.tourId != null) manualDone.add('li:${t.tourId}');
@@ -910,7 +914,9 @@ class PrepDownloads extends ChangeNotifier {
             snr: r.snr ?? old?.snr,
             games: old?.games ?? 0,
             pgn: old?.pgn ?? false,
-            status: jr != null ? 'junk:$jr' : (old?.status ?? ''),
+            speed: old?.speed ?? '',
+            keys: old?.keys,
+            status: old?.isSkipped == true ? old!.status : jr != null ? 'junk:$jr' : (old?.status ?? ''),
           );
         }
 

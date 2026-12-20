@@ -183,7 +183,7 @@ class _DownloadTask extends TaskHandler {
       final st = running.first;
       final title = running.length == 1
           ? 'Baixando partidas · ${st.label}'
-          : 'Baixando partidas de ${running.length} oponentes';
+          : 'Baixando partidas de ${running.length} jogadores';
       final text = running.length == 1
           ? '${st.message.replaceAll('…', '')} · ${st.added} novas'
           : running.map((s) => '${s.label}: ${s.added}').join(' · ');

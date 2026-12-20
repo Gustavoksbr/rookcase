@@ -22,7 +22,9 @@ import 'i18n.dart';
 
 const _host = 'https://lichess.org';
 const _clientId = 'rookcase';
-const redirectUri = 'com.rookcase://oauth/callback';
+/// com.rookcase na Play Store; com.rookcase.dev na versão do GitHub (instala ao lado).
+const kAppId = String.fromEnvironment('APP_ID', defaultValue: 'com.rookcase');
+const redirectUri = '$kAppId://oauth/callback';
 const _ua = 'Rookcase (github.com/Gustavoksbr/rookcase)';
 
 class LichessAccount {
@@ -59,7 +61,7 @@ class LichessAccount {
   /// O navegador voltou para o app com com.rookcase://oauth/callback?code=…
   bool handleCallback(String route) {
     if (!route.contains('code=') && !route.contains('error=')) return false;
-    final uri = Uri.parse(route.startsWith('/') ? 'com.rookcase://oauth$route' : route);
+    final uri = Uri.parse(route.startsWith('/') ? '$kAppId://oauth$route' : route);
     final p = _pending;
     if (p != null && !p.isCompleted) p.complete(uri);
     return true;
@@ -284,7 +286,10 @@ Future<void> openInLichess(BuildContext context, GameRecord g) async {
 }
 
 /// "Enviar para estudo do Lichess": novo estudo ou um dos seus; 64 capítulos por estudo.
-Future<void> sendToLichessStudy(BuildContext context, List<GameRecord> games, {required String suggestedName}) async {
+///
+/// [groups]: as subpastas (nome, partidas); com elas, o usuário pode criar um estudo por subpasta.
+Future<void> sendToLichessStudy(BuildContext context, List<GameRecord> games,
+    {required String suggestedName, List<(String, List<GameRecord>)>? groups}) async {
   if (games.isEmpty) {
     toast(context, tr('Nenhuma partida para enviar.'), important: true);
     return;
@@ -297,7 +302,7 @@ Future<void> sendToLichessStudy(BuildContext context, List<GameRecord> games, {r
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (ctx) => _TargetSheet(count: pgns.length, suggestedName: suggestedName),
+    builder: (ctx) => _TargetSheet(count: pgns.length, suggestedName: suggestedName, groups: groups?.length ?? 0),
   );
   if (target == null || !context.mounted) return;
 
@@ -309,15 +314,24 @@ Future<void> sendToLichessStudy(BuildContext context, List<GameRecord> games, {r
         sent = await acc.importChapters(target.studyId!, pgns);
         links.add('$_host/study/${target.studyId}');
       } else {
-        final parts = (pgns.length / 64).ceil();
-        for (var p = 0; p < parts; p++) {
-          final chunk = pgns.sublist(p * 64, min((p + 1) * 64, pgns.length));
-          final name = parts > 1 ? '${target.name} (${p + 1})' : target.name;
-          final (id, empty) = await acc.createStudy(name, target.visibility);
-          final n = await acc.importChapters(id, chunk);
-          if (n > 0 && empty != null) await acc.deleteChapter(id, empty);
-          sent += n;
-          links.add('$_host/study/$id');
+        // um estudo por subpasta (nome "Pasta · Subpasta"), ou um só com tudo
+        final sets = target.perFolder && groups != null
+            ? [
+                for (final (n, gs) in groups)
+                  (n == suggestedName ? target.name : '${target.name} · $n', [for (final g in gs) _pgnFor(g)])
+              ]
+            : [(target.name, pgns)];
+        for (final (base, list) in sets) {
+          final parts = (list.length / 64).ceil();
+          for (var p = 0; p < parts; p++) {
+            final chunk = list.sublist(p * 64, min((p + 1) * 64, list.length));
+            final name = parts > 1 ? '$base (${p + 1})' : base;
+            final (id, empty) = await acc.createStudy(name, target.visibility);
+            final n = await acc.importChapters(id, chunk);
+            if (n > 0 && empty != null) await acc.deleteChapter(id, empty);
+            sent += n;
+            links.add('$_host/study/$id');
+          }
         }
       }
       return (sent, links, null);
@@ -354,17 +368,21 @@ Future<void> sendToLichessStudy(BuildContext context, List<GameRecord> games, {r
 }
 
 class _Target {
-  _Target.newStudy(this.name, this.visibility) : studyId = null;
-  _Target.existing(this.studyId, this.name) : visibility = '';
+  _Target.newStudy(this.name, this.visibility, {this.perFolder = false}) : studyId = null;
+  _Target.existing(this.studyId, this.name)
+      : visibility = '',
+        perFolder = false;
   final String? studyId;
   final String name;
   final String visibility;
+  final bool perFolder;
 }
 
 class _TargetSheet extends StatefulWidget {
-  const _TargetSheet({required this.count, required this.suggestedName});
+  const _TargetSheet({required this.count, required this.suggestedName, this.groups = 0});
   final int count;
   final String suggestedName;
+  final int groups; // subpastas (0 = sem)
 
   @override
   State<_TargetSheet> createState() => _TargetSheetState();
@@ -373,6 +391,7 @@ class _TargetSheet extends StatefulWidget {
 class _TargetSheetState extends State<_TargetSheet> {
   late final _name = TextEditingController(text: widget.suggestedName);
   String _visibility = 'unlisted';
+  late bool _perFolder = widget.groups > 1;
   List<(String, String)>? _studies;
   String? _error;
 
@@ -414,7 +433,16 @@ class _TargetSheetState extends State<_TargetSheet> {
                 selected: {_visibility},
                 onSelectionChanged: (s) => setState(() => _visibility = s.first),
               ),
-              if (widget.count > 64)
+              if (widget.groups > 1)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _perFolder,
+                  onChanged: (v) => setState(() => _perFolder = v),
+                  title: Text(tr('Um estudo por subpasta')),
+                  subtitle: Text(tr('${widget.groups} estudos, cada partida um capítulo (o Lichess não agrupa capítulos dentro de um estudo).'),
+                      style: const TextStyle(fontSize: 12)),
+                ),
+              if (widget.count > 64 && !_perFolder)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(tr('O Lichess aceita 64 capítulos por estudo: serão ${(widget.count / 64).ceil()} estudos.'),
@@ -427,7 +455,7 @@ class _TargetSheetState extends State<_TargetSheet> {
                 onPressed: () {
                   final n = _name.text.trim();
                   if (n.length < 2) return;
-                  Navigator.pop(context, _Target.newStudy(n, _visibility));
+                  Navigator.pop(context, _Target.newStudy(n, _visibility, perFolder: _perFolder));
                 },
               ),
               const Divider(height: 28),

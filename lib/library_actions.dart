@@ -371,7 +371,29 @@ Future<void> folderActions(BuildContext context, Folder f, VoidCallback onChange
     case 'liStudy':
       final games = await _db.gamesDeep(f.id!);
       if (!context.mounted) return;
-      await sendToLichessStudy(context, games, suggestedName: f.name);
+      // subpastas: um estudo por subpasta (as partidas soltas na pasta formam outro)
+      final folders = {for (final x in await _db.allFolders()) x.id!: x};
+      int? topOf(int? id) {
+        while (id != null && folders[id]?.parentId != f.id) {
+          if (id == f.id) return null;
+          id = folders[id]?.parentId;
+        }
+        return id;
+      }
+
+      final groups = <int?, List<GameRecord>>{};
+      for (final g in games) {
+        (groups[topOf(g.folderId)] ??= []).add(g);
+      }
+      if (!context.mounted) return;
+      await sendToLichessStudy(context, games,
+          suggestedName: f.name,
+          groups: groups.length < 2
+              ? null
+              : [
+                  for (final e in groups.entries)
+                    (e.key == null ? f.name : folders[e.key]!.name, e.value)
+                ]);
     case 'delete':
       final games = await _db.gamesDeep(f.id!);
       if (!context.mounted) return;
@@ -379,7 +401,7 @@ Future<void> folderActions(BuildContext context, Folder f, VoidCallback onChange
           context,
           isSource ? 'Remover "${f.name}"?' : 'Excluir "${f.name}"?',
           isSource
-              ? 'A conta sai deste oponente e as ${games.length} partida(s) baixadas dela são apagadas.'
+              ? 'A conta sai deste jogador e as ${games.length} partida(s) baixadas dela são apagadas.'
               : 'A pasta, as subpastas e ${games.length} partida(s) dentro dela serão apagadas deste celular.')) {
         await _db.deleteFolder(f.id!); // as partidas saem junto (cascade)
         onChanged();

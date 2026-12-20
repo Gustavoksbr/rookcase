@@ -15,6 +15,7 @@ import '../prep/opponents.dart';
 import '../prep/prep_filter.dart';
 import '../prep/otb_search.dart' show FoundTour;
 import '../prep/views.dart';
+import '../prep/tour_folders.dart';
 import '../widgets/view_chips.dart';
 import 'opponent_screen.dart';
 import 'fide_screens.dart';
@@ -394,8 +395,32 @@ class _FolderScreenState extends State<FolderScreen> {
           label: Text(tr('Adicionar conta')),
         ),
         _treeButton(f),
+        if (sources.any((s) => folderMeta(s)['site'] == 'otb'))
+          OutlinedButton.icon(
+            onPressed: () => _splitTours(f),
+            icon: const Icon(Icons.account_tree_outlined, size: 18),
+            label: Text(tr('Separar por torneio')),
+          ),
       ]),
     ];
+  }
+
+  /// Uma subpasta por torneio (partidas FIDE), dentro de "Torneios".
+  Future<void> _splitTours(Folder f) async {
+    final tours = await otbGamesByEvent(f);
+    if (!mounted) return;
+    if (tours.isEmpty) {
+      toast(context, tr('Ainda não há partidas FIDE com o nome do torneio.'), important: true);
+      return;
+    }
+    final parentName = tr('Torneios');
+    final ok = await confirm(context, tr('Separar por torneio'),
+        tr('Cria a pasta "$parentName" com uma subpasta para cada um dos ${tours.length} torneios (cópias das partidas). Torneios que já têm subpasta ficam como estão.'),
+        action: tr('Criar'));
+    if (!ok || !mounted) return;
+    final n = await splitByTournament(f, parentName);
+    await _load();
+    if (mounted) toast(context, tr(n == 0 ? 'Todos os torneios já tinham subpasta.' : '$n subpasta(s) criadas em "$parentName".'), important: true);
   }
 
   /// Atualizar → (baixando) Pausar → (pausado) Continuar.

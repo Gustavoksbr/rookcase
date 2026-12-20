@@ -56,11 +56,19 @@ if "keystoreProperties" not in src:
 
 src = src.replace("minSdk = flutter.minSdkVersion", "minSdk = maxOf(flutter.minSdkVersion, 24)")
 # identificador do app na loja (o pacote Dart continua chess_bookcase)
-src = re.sub(r'applicationId = "[^"]*"', 'applicationId = "com.rookcase"', src, count=1)
+# A versão do GitHub instala ao lado da Play Store: `--android-project-arg appIdSuffix=.dev`
+# vira com.rookcase.dev, com o nome "Rookcase Dev" (e o login do Lichess volta para ela).
+if "appIdSuffix" not in src:
+    src = re.sub(
+        r'applicationId = "[^"]*"',
+        'applicationId = "com.rookcase" + ((project.findProperty("appIdSuffix") as String?) ?: "")\n'
+        '        manifestPlaceholders["appLabel"] = '
+        'if (((project.findProperty("appIdSuffix") as String?) ?: "").isEmpty()) "Rookcase" else "Rookcase Dev"',
+        src, count=1)
 gradle.write_text(src)
 
 m = manifest.read_text()
-m = re.sub(r'android:label="[^"]*"', 'android:label="Rookcase"', m, count=1)
+m = re.sub(r'android:label="[^"]*"', 'android:label="${appLabel}"', m, count=1)
 if "android.permission.INTERNET" not in m:
     # necessário para importar do Chess.com/Lichess e baixar a rede do Stockfish
     m = re.sub(r"(<manifest[^>]*>)", r'\1\n    <uses-permission android:name="android.permission.INTERNET"/>', m, count=1)
@@ -92,7 +100,7 @@ if 'android:host="oauth"' not in m:
         '                <action android:name="android.intent.action.VIEW" />\n'
         '                <category android:name="android.intent.category.DEFAULT" />\n'
         '                <category android:name="android.intent.category.BROWSABLE" />\n'
-        '                <data android:scheme="com.rookcase" android:host="oauth" />\n'
+        '                <data android:scheme="${applicationId}" android:host="oauth" />\n'
         '            </intent-filter>'
     )
     m, n = re.subn(r'(<activity\b[^>]*android:name="\.MainActivity"[^>]*>)', lambda x: x.group(1) + link, m, count=1)

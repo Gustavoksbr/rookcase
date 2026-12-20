@@ -540,7 +540,7 @@ class _ExplorerPanelState extends State<ExplorerPanel> {
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(tr('Veja o que um jogador joga em cada posição, a partir das partidas de uma pasta '
-                '(ex.: a pasta de um oponente).'), textAlign: TextAlign.center),
+                '(ex.: a pasta de um jogador).'), textAlign: TextAlign.center),
             const SizedBox(height: 10),
             FilledButton.icon(
               onPressed: _chooseTreeFolder,

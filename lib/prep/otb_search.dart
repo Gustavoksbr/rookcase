@@ -32,7 +32,14 @@ class FoundTour {
     this.status = '',
     this.snr,
     this.speed = '',
-  });
+    List<String>? keys,
+  }) : keys = keys ?? [];
+
+  /// Chaves (crossKey) das partidas dele neste torneio: para criar a subpasta do torneio.
+  List<String> keys;
+
+  /// O usuário mandou pular (não baixa mais).
+  bool get isSkipped => status == 'junk:pulado';
 
   /// Ritmo do torneio (da página do chess-results): 'Clássico', 'Rápido', 'Blitz';
   /// '-' = já conferido e a página não diz; '' = ainda não conferido.
@@ -66,6 +73,7 @@ class FoundTour {
         'status': status,
         'speed': speed,
         if (snr != null) 'snr': snr,
+        if (keys.isNotEmpty) 'keys': keys,
       };
 
   factory FoundTour.fromJson(Map j) => FoundTour(
@@ -80,6 +88,7 @@ class FoundTour {
         status: '${j['status'] ?? ''}',
         speed: '${j['speed'] ?? ''}',
         snr: j['snr'] as String?,
+        keys: [for (final k in (j['keys'] as List?) ?? const []) '$k'],
       );
 }
 

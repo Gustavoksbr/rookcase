@@ -10,13 +10,15 @@ import '../db/library_db.dart';
 import '../db/models.dart';
 import '../prep/opponents.dart';
 import '../prep/otb.dart';
-import '../prep/prep_filter.dart' show folderMeta;
+import '../prep/prep_filter.dart' show folderMeta, setFolderMeta;
+import '../prep/otb_search.dart' show FoundTour;
+import '../prep/tour_folders.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../i18n.dart';
 
 /// Busca um jogador na base FIDE (por nome ou ID) e devolve o escolhido.
-/// Abre por baixo, com o mesmo campo usado em "Preparar contra oponente".
+/// Abre por baixo, com o mesmo campo usado em "Partidas de um jogador".
 Future<FidePlayer?> pickFidePlayer(BuildContext context, {String initialQuery = ''}) =>
     showModalBottomSheet<FidePlayer>(
       context: context,
@@ -461,6 +463,89 @@ class _ToursScreenState extends State<_ToursScreen> {
     }
   }
 
+  /// Toque num torneio achado: abrir, criar subpasta com as partidas dele, pular.
+  Future<void> _tourActions(FoundTour t) async {
+    final a = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(t.name, style: const TextStyle(fontWeight: FontWeight.w600), textAlign: TextAlign.center),
+          ),
+          if (t.games > 0)
+            ListTile(
+              leading: const Icon(Icons.create_new_folder_outlined),
+              title: Text(tr('Criar subpasta com as partidas')),
+              onTap: () => Navigator.pop(ctx, 'folder'),
+            ),
+          if (t.url.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.open_in_new),
+              title: Text(tr(t.source == 'lichess' ? 'Abrir no Lichess' : 'Abrir no chess-results')),
+              onTap: () => Navigator.pop(ctx, 'open'),
+            ),
+          if (t.isSkipped)
+            ListTile(
+              leading: const Icon(Icons.replay),
+              title: Text(tr('Voltar a baixar este torneio')),
+              onTap: () => Navigator.pop(ctx, 'unskip'),
+            )
+          else if (!t.isJunk && !t.isOnline)
+            ListTile(
+              leading: const Icon(Icons.skip_next),
+              title: Text(tr('Pular este torneio')),
+              subtitle: Text(tr('O app deixa de procurar as partidas dele nos próximos downloads (útil quando o torneio não tem PGN).')),
+              onTap: () => Navigator.pop(ctx, 'skip'),
+            ),
+        ]),
+      ),
+    );
+    if (a == null || !mounted) return;
+    switch (a) {
+      case 'open':
+        await _open(context, t.url);
+      case 'folder':
+        await _tourFolder(t);
+      case 'skip' || 'unskip':
+        // relê a fonte do banco: o download (em segundo plano) também grava nela
+        final db = LibraryDb.instance;
+        final src = (await db.allFolders()).firstWhere((f) => f.id == widget.source.id, orElse: () => widget.source);
+        final m = folderMeta(src);
+        final list = [
+          for (final f in (m['found'] as List?) ?? const [])
+            if (f is Map) FoundTour.fromJson(f)
+        ];
+        for (final x in list) {
+          if (x.key == t.key) x.status = a == 'skip' ? 'junk:pulado' : '';
+        }
+        m['found'] = [for (final x in list) x.toJson()];
+        setFolderMeta(src, m);
+        await db.updateFolder(src);
+        widget.source.meta = src.meta;
+        _changed = true;
+        if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> _tourFolder(FoundTour t) async {
+    final games = await gamesOfTour(widget.source, t);
+    if (!mounted) return;
+    if (games.isEmpty) {
+      toast(context, tr('Não achei as partidas deste torneio. Toque em Atualizar e tente de novo.'), important: true);
+      return;
+    }
+    final name = await askText(context,
+        title: tr('Copiar ${games.length} partida(s) para a subpasta'), initial: t.name, confirm: tr('Copiar'));
+    if (name == null || name.isEmpty || !mounted) return;
+    final db = LibraryDb.instance;
+    final parent = (await db.allFolders()).firstWhere((f) => f.id == widget.source.parentId, orElse: () => widget.source);
+    await copyToSubfolder(parent, name, [for (final g in games) g.id!]);
+    _changed = true;
+    if (mounted) toast(context, tr('${games.length} partida(s) copiadas para "$name".'), important: true);
+  }
+
   void _add(BroadcastTour t) {
     if (_tours.any((x) => x.id == t.id)) return;
     _tours = [..._tours, t];
@@ -500,7 +585,8 @@ class _ToursScreenState extends State<_ToursScreen> {
                     t.source == 'lichess' ? 'Lichess' : 'chess-results',
                     if (t.date.length >= 7) '${t.date.substring(5, 7)}/${t.date.substring(0, 4)}',
                     if (t.via == 'nome') 'achado pelo nome',
-                    if (t.isJunk) 'ignorado: ${t.status.substring(5)}',
+                    if (t.isSkipped) 'pulado',
+                    if (t.isJunk && !t.isSkipped) 'ignorado: ${t.status.substring(5)}',
                     if (t.isOnline) 'ignorado: online',
                     if (t.status.startsWith('error:')) 'erro: ${t.status.substring(6)}',
                   ].join(' · '))),
@@ -514,7 +600,7 @@ class _ToursScreenState extends State<_ToursScreen> {
                                 : (t.source == 'lichess' || t.pgn ? '0 dele' : 'só resultados')),
                     style: TextStyle(fontSize: 12, color: t.games > 0 ? AppColors.good : AppColors.textMuted),
                   ),
-                  onTap: t.url.isEmpty ? null : () => _open(context, t.url),
+                  onTap: () => _tourActions(t),
                 ),
               ),
           ],
