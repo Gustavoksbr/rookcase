@@ -169,6 +169,10 @@ class WebSession {
   final _cookies = <String, String>{};
   static DateTime _last = DateTime(2000);
 
+  /// Alguns Androids recusam o certificado de chess-results.com ("unable to get local
+  /// issuer certificate"), mas aceitam o dos servidores s1/s2/s3 (é o mesmo site).
+  static String? _crHost;
+
   Future<void> _wait() async {
     final d = pause - DateTime.now().difference(_last);
     if (d > Duration.zero) await Future<void>.delayed(d);
@@ -188,6 +192,7 @@ class WebSession {
   Future<_Resp> fetch(Uri url,
       {String method = 'GET', Map<String, String>? form, Map<String, String>? headers, bool noFollow = false, int hops = 0}) async {
     await _wait();
+    if (url.host == 'chess-results.com' && _crHost != null) url = url.replace(host: _crHost);
     final req = http.Request(method, url)
       ..followRedirects = false
       ..headers.addAll({
@@ -198,7 +203,16 @@ class WebSession {
         ...?headers,
       });
     if (form != null) req.bodyFields = form;
-    final res = await c.send(req).timeout(const Duration(seconds: 60));
+    final http.StreamedResponse res;
+    try {
+      res = await c.send(req).timeout(const Duration(seconds: 60));
+    } catch (e) {
+      if (url.host == 'chess-results.com' && RegExp('Handshake|CERTIFICATE').hasMatch('$e')) {
+        _crHost = 's1.chess-results.com';
+        return fetch(url, method: method, form: form, headers: headers, noFollow: noFollow, hops: hops);
+      }
+      rethrow;
+    }
     _store(res);
     final bytes = await res.stream.toBytes();
     if (const [301, 302, 303, 307, 308].contains(res.statusCode)) {
