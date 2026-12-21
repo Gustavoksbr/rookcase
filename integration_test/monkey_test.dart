@@ -146,6 +146,10 @@ void main() {
   testWidgets('árvore: lances aparecem sem precisar trocar de aba, mesmo depois de reabrir o app',
       (tester) async {
     errors.clear();
+    // cada teste começa sem a superfície convertida: sem isto o print falha
+    try {
+      await binding.convertFlutterSurfaceToImage();
+    } catch (_) {}
     final db = LibraryDb.instance;
     if (!(await db.allFolders()).any((f) => f.name == 'Árvore (teste)')) {
       final opp = await createOpponent(null, 'Árvore (teste)');
@@ -214,6 +218,9 @@ void main() {
 
   testWidgets('macaco: uso aleatório por alguns minutos sem erro', (tester) async {
     errors.clear();
+    try {
+      await binding.convertFlutterSurfaceToImage();
+    } catch (_) {}
     // dados para o macaco mexer
     final db = LibraryDb.instance;
     if (!(await db.allFolders()).any((f) => f.name == 'Macaco')) {

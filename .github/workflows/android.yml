@@ -141,7 +141,7 @@ jobs:
     # só quando pedido ("Run workflow" ou "[prints]" no commit) e toda madrugada
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || contains(github.event.head_commit.message, '[prints]')
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
 
@@ -196,7 +196,7 @@ jobs:
           ls -la build/app/outputs/flutter-apk/
 
       - name: Rodar no emulador (tela grande e pequena)
-        timeout-minutes: 40
+        timeout-minutes: 75
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -212,6 +212,8 @@ jobs:
             mkdir -p screenshots
             # o APK do app_test fica guardado: o teste do macaco recompila o app-debug.apk
             cp build/app/outputs/flutter-apk/app-debug.apk /tmp/app.apk
+            # pular um torneio no meio do download (FIDE de verdade: Tiago, 44747209)
+            timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/skip_test.dart -d emulator-5554 > screenshots/drive-pular.log 2>&1 || echo "falhou (pular)"
             timeout 900 flutter drive --driver=test_driver/integration_test.dart --use-application-binary=/tmp/app.apk -d emulator-5554 > screenshots/drive-grande.log 2>&1 || echo "falhou (grande)"
             # usuário real: jornada completa + "macaco" (toques aleatórios por ~6 min)
             timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/monkey_test.dart -d emulator-5554 > screenshots/drive-macaco.log 2>&1 || echo "falhou (macaco)"
@@ -222,8 +224,6 @@ jobs:
             adb shell wm density reset
             # árvore com prep de verdade (baixa 3 meses do Chess.com e mede os tempos)
             timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/tree_restart_test.dart -d emulator-5554 > screenshots/drive-arvore1.log 2>&1 || echo "falhou (árvore)"
-            # pular um torneio no meio do download (FIDE de verdade: Tiago, 44747209)
-            timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/skip_test.dart -d emulator-5554 > screenshots/drive-pular.log 2>&1 || echo "falhou (pular)"
 
       - uses: actions/upload-artifact@v4
         if: always()
