@@ -785,4 +785,5 @@ const kEn = <String, String>{
   '{} subpasta(s) criadas em "{}".': '{} subfolder(s) created in "{}".',
   'Um estudo por subpasta': 'One study per subfolder',
   '{} estudos, cada partida um capítulo (o Lichess não agrupa capítulos dentro de um estudo).': '{} studies, one chapter per game (Lichess can\'t group chapters inside a study).',
+  'Baixando: o app procura os torneios dele sozinho. Dá para acrescentar transmissões ou um PGN na fonte FIDE.': 'Downloading: the app finds their tournaments on its own. You can add broadcasts or a PGN in the FIDE source.',
 };

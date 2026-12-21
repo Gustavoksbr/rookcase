@@ -126,10 +126,10 @@ class _OpponentScreenState extends State<OpponentScreen> {
         await LibraryDb.instance.updateFolder(f);
         otb = await addOtbSource(f, fide, _fo);
       }
-      if (cc.isNotEmpty || li.isNotEmpty) PrepDownloads.instance.start(f);
-      // presencial: as transmissões e os PGNs ficam para depois, no cartão da fonte
+      // começa a baixar na hora (inclusive só com a FIDE: a busca dos torneios é automática)
+      PrepDownloads.instance.start(f);
       if (otb != null && mounted) {
-        toast(context, tr('Fonte FIDE criada: o app procura os torneios dele sozinho; dá para acrescentar transmissões ou um PGN na fonte.'), important: true);
+        toast(context, tr('Baixando: o app procura os torneios dele sozinho. Dá para acrescentar transmissões ou um PGN na fonte FIDE.'), important: true);
       }
       if (mounted) Navigator.of(context).pop<Object>(f.id);
     } finally {
