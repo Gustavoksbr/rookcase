@@ -52,9 +52,21 @@ void main() {
     // espera a lista do chess-results e pula um torneio que ainda está na fila
     String? skipped;
     String skippedName = '';
-    while (skipped == null && sw.elapsed < const Duration(minutes: 4)) {
+    var lastMsg = '';
+    while (skipped == null && sw.elapsed < const Duration(minutes: 8)) {
       await tester.pump(const Duration(seconds: 1));
+      final st = PrepDownloads.instance.stateOf(opp.id!);
+      final msg = '${st?.running} ${st?.message} ${st?.errors}';
+      if (msg != lastMsg) {
+        lastMsg = msg;
+        log('${sw.elapsed.inSeconds}s: $msg');
+      }
       final f = await db.folder(src.id!);
+      if (!(st?.running ?? false) && sw.elapsed > const Duration(seconds: 20)) {
+        log('o download parou antes de aparecer a lista; torneios: ${otbFound(f!).length}; '
+            'erros: ${folderMeta(f)['auto_errors']}');
+        break;
+      }
       final queued = otbFound(f!).where((t) => t.source == 'chess-results' && t.status.isEmpty && !t.isJunk).toList()
         ..sort((a, b) => a.date.compareTo(b.date)); // o mais antigo: é aberto por último
       if (queued.length >= 2) {
@@ -65,9 +77,9 @@ void main() {
       }
     }
     if (skipped == null) {
-      problems.add('a lista do chess-results não apareceu em 4 min');
+      problems.add('a lista do chess-results não apareceu (veja o log)');
     } else {
-      while (PrepDownloads.instance.isRunning(opp.id!) && sw.elapsed < const Duration(minutes: 9)) {
+      while (PrepDownloads.instance.isRunning(opp.id!) && sw.elapsed < const Duration(minutes: 11)) {
         await tester.pump(const Duration(seconds: 1));
       }
       final running = PrepDownloads.instance.isRunning(opp.id!);
@@ -120,5 +132,5 @@ void main() {
     }
     log('PROBLEMAS: ${problems.isEmpty ? 'nenhum' : problems.join(' | ')}');
     expect(problems, isEmpty, reason: problems.join('\n'));
-  }, timeout: const Timeout(Duration(minutes: 13)));
+  }, timeout: const Timeout(Duration(minutes: 14)));
 }

@@ -197,6 +197,9 @@ jobs:
 
       - name: Rodar no emulador (tela grande e pequena)
         timeout-minutes: 75
+        env:
+          # "[so-pular]" no commit: roda só o teste de pular torneio
+          HEAD_MSG: ${{ github.event.head_commit.message }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -213,17 +216,17 @@ jobs:
             # o APK do app_test fica guardado: o teste do macaco recompila o app-debug.apk
             cp build/app/outputs/flutter-apk/app-debug.apk /tmp/app.apk
             # pular um torneio no meio do download (FIDE de verdade: Tiago, 44747209)
-            timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/skip_test.dart -d emulator-5554 > screenshots/drive-pular.log 2>&1 || echo "falhou (pular)"
-            timeout 900 flutter drive --driver=test_driver/integration_test.dart --use-application-binary=/tmp/app.apk -d emulator-5554 > screenshots/drive-grande.log 2>&1 || echo "falhou (grande)"
+            timeout 1200 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/skip_test.dart -d emulator-5554 > screenshots/drive-pular.log 2>&1 || echo "falhou (pular)"
+            echo "$HEAD_MSG" | grep -q "\[so-pular\]" || timeout 900 flutter drive --driver=test_driver/integration_test.dart --use-application-binary=/tmp/app.apk -d emulator-5554 > screenshots/drive-grande.log 2>&1 || echo "falhou (grande)"
             # usuário real: jornada completa + "macaco" (toques aleatórios por ~6 min)
-            timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/monkey_test.dart -d emulator-5554 > screenshots/drive-macaco.log 2>&1 || echo "falhou (macaco)"
+            echo "$HEAD_MSG" | grep -q "\[so-pular\]" || timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/monkey_test.dart -d emulator-5554 > screenshots/drive-macaco.log 2>&1 || echo "falhou (macaco)"
             adb shell wm size 720x1280
             adb shell wm density 320
-            timeout 900 flutter drive --driver=test_driver/integration_test.dart --use-application-binary=/tmp/app.apk -d emulator-5554 > screenshots/drive-pequeno.log 2>&1 || echo "falhou (pequeno)"
+            echo "$HEAD_MSG" | grep -q "\[so-pular\]" || timeout 900 flutter drive --driver=test_driver/integration_test.dart --use-application-binary=/tmp/app.apk -d emulator-5554 > screenshots/drive-pequeno.log 2>&1 || echo "falhou (pequeno)"
             adb shell wm size reset
             adb shell wm density reset
             # árvore com prep de verdade (baixa 3 meses do Chess.com e mede os tempos)
-            timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/tree_restart_test.dart -d emulator-5554 > screenshots/drive-arvore1.log 2>&1 || echo "falhou (árvore)"
+            echo "$HEAD_MSG" | grep -q "\[so-pular\]" || timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/tree_restart_test.dart -d emulator-5554 > screenshots/drive-arvore1.log 2>&1 || echo "falhou (árvore)"
 
       - uses: actions/upload-artifact@v4
         if: always()
