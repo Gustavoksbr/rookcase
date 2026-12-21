@@ -142,6 +142,8 @@ class _FilterSheetState extends State<_FilterSheet> {
                 showColor: widget.showColor,
                 otb: widget.otb || _onlyOtb,
                 showUnknownSpeed: widget.unknownSpeed,
+                // baixar da FIDE: o ritmo só se conhece depois de abrir o torneio
+                showSpeed: !(widget.otb && !widget.viewActions),
               ),
               const SizedBox(height: 20),
               if (widget.viewActions) ...[
@@ -204,8 +206,10 @@ class PrepFilterFields extends StatefulWidget {
     this.otb = false,
     this.collapsible = false,
     this.showUnknownSpeed = false,
+    this.showSpeed = true,
   });
   final bool showUnknownSpeed;
+  final bool showSpeed;
   final PrepFilter filter;
   final ValueChanged<PrepFilter>? onChanged;
   final bool showColor;
@@ -271,17 +275,19 @@ class _PrepFilterFieldsState extends State<PrepFilterFields> {
           ),
           const SizedBox(height: 16),
         ],
-        Text(tr('Ritmo (nenhum marcado = todos)'), style: label),
-        const SizedBox(height: 6),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final s in speeds)
-            FilterChip(
-              label: Text(tr(s == unknownSpeed ? 'Ritmo desconhecido' : s)),
-              selected: f.speeds.contains(s),
-              onSelected: (v) => _set(() => v ? f.speeds.add(s) : f.speeds.remove(s)),
-            ),
-        ]),
-        const SizedBox(height: 16),
+        if (widget.showSpeed) ...[
+          Text(tr('Ritmo (nenhum marcado = todos)'), style: label),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final s in speeds)
+              FilterChip(
+                label: Text(tr(s == unknownSpeed ? 'Ritmo desconhecido' : s)),
+                selected: f.speeds.contains(s),
+                onSelected: (v) => _set(() => v ? f.speeds.add(s) : f.speeds.remove(s)),
+              ),
+          ]),
+          const SizedBox(height: 16),
+        ],
         Text(tr('Período (vazio = sem limite)'), style: label),
         const SizedBox(height: 6),
         Row(children: [

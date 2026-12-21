@@ -786,4 +786,10 @@ const kEn = <String, String>{
   'Um estudo por subpasta': 'One study per subfolder',
   '{} estudos, cada partida um capítulo (o Lichess não agrupa capítulos dentro de um estudo).': '{} studies, one chapter per game (Lichess can\'t group chapters inside a study).',
   'Baixando: o app procura os torneios dele sozinho. Dá para acrescentar transmissões ou um PGN na fonte FIDE.': 'Downloading: the app finds their tournaments on its own. You can add broadcasts or a PGN in the FIDE source.',
+  'Crie uma pasta, digite ou importe partidas, ou baixe as partidas de um jogador (Lichess, Chess.com ou FIDE).': 'Create a folder, type in or import games, or download a player\'s games (Lichess, Chess.com or FIDE).',
+  'O app não baixa nada dele (útil quando o torneio não tem PGN). Dá para voltar atrás aqui mesmo.': 'The app downloads nothing from it (useful when the tournament has no PGN). You can undo it right here.',
+  'Ele volta a ser baixado nesta atualização (se ainda não passou por ele) ou na próxima.': 'It will be downloaded in this update (if it hasn\'t passed it yet) or the next one.',
+  'Baixando as partidas deste torneio…': 'Downloading this tournament\'s games…',
+  'na fila': 'queued',
+  'a conferir': 'to check',
 };

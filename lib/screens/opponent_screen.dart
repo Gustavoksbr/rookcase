@@ -304,7 +304,7 @@ class _OpponentScreenState extends State<OpponentScreen> {
         // busca e troca do jogador aqui mesmo, como o usuário do Lichess e do Chess.com
         FidePlayerField(
           selected: p,
-          initialQuery: _name.text.trim(),
+          initialQuery: '',
           onPicked: _onFidePicked,
           onClear: () => setState(() => _fide = null),
         ),
@@ -317,7 +317,7 @@ class _OpponentScreenState extends State<OpponentScreen> {
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
         const SizedBox(height: 8),
         if (p != null)
-          PrepFilterFields(filter: _fo, showColor: true, otb: true, onChanged: (_) => setState(() {}))
+          PrepFilterFields(filter: _fo, showColor: true, otb: true, showSpeed: false, onChanged: (_) => setState(() {}))
         else
           _lockedFilters('Escolha o jogador na lista para liberar os filtros.'),
       ]),
@@ -339,7 +339,7 @@ class _OpponentScreenState extends State<OpponentScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 LabeledField(
-                  label: tr('Nome do jogador'),
+                  label: tr('Nome da pasta'),
                   controller: _name,
                   hint: tr('Ex.: João Silva'),
                   onChanged: (_) => setState(() {}),
@@ -475,7 +475,7 @@ Future<bool> addSourceFlow(BuildContext context, Folder opponent) async {
 Future<bool> _addOtb(BuildContext context, Folder opponent) async {
   var p = folderFide(opponent);
   if (p == null) {
-    p = await pickFidePlayer(context, initialQuery: opponent.name);
+    p = await pickFidePlayer(context, initialQuery: '');
     if (p == null || !context.mounted) return false;
     setFolderFide(opponent, p);
     await LibraryDb.instance.updateFolder(opponent);

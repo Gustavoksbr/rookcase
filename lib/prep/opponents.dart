@@ -72,6 +72,30 @@ List<FoundTour> otbFound(Folder source) => [
         if (f is Map) FoundTour.fromJson(f)
     ];
 
+/// Torneios que o usuário mandou pular: o app não baixa nada deles. Lista à parte,
+/// que o download (em segundo plano) só lê, para a escolha não ser desfeita.
+Set<String> skippedTours(Folder source) => {
+      for (final k in (folderMeta(source)['skipped'] as List?) ?? const []) '$k',
+      // builds 103–105 marcavam no próprio torneio
+      for (final f in (folderMeta(source)['found'] as List?) ?? const [])
+        if (f is Map && f['status'] == 'junk:pulado') '${f['key']}',
+    };
+
+Future<void> setTourSkipped(int sourceId, String key, bool skip) async {
+  final db = LibraryDb.instance;
+  final f = await db.folder(sourceId);
+  if (f == null) return;
+  final m = folderMeta(f);
+  final set = skippedTours(f);
+  skip ? set.add(key) : set.remove(key);
+  m['skipped'] = set.toList();
+  for (final t in (m['found'] as List?) ?? const []) {
+    if (t is Map && t['status'] == 'junk:pulado') t['status'] = ''; // agora fica em 'skipped'
+  }
+  setFolderMeta(f, m);
+  await db.updateFolder(f);
+}
+
 /// Transmissões do Lichess acompanhadas por esta fonte.
 List<BroadcastTour> otbTours(Folder source) => [
       for (final t in (folderMeta(source)['tours'] as List?) ?? const [])
@@ -622,6 +646,8 @@ class PrepDownloads extends ChangeNotifier {
     final info = SourceInfo.of(source)!;
     if (info.user.isEmpty) return;
     final filter = sourceFilter(source);
+    // FIDE: o ritmo só se sabe depois de abrir o torneio; o filtro de ritmo não vale aqui
+    if (info.isOtb) filter.speeds.clear();
     final ignored = ((folderMeta(source)['ignored'] as List?) ?? const []).map((e) => '$e').toSet();
     final existing = {for (final g in await db.gamesDeep(source.id!)) gameKey(g): g};
     final client = http.Client();
@@ -758,6 +784,12 @@ class PrepDownloads extends ChangeNotifier {
     final keys = <String>{for (final k in (m0['otb_keys'] as List?) ?? const []) '$k'};
     final aliases = <String>{if (name.isNotEmpty) name, for (final a in (m0['aliases'] as List?) ?? const []) '$a'};
     final errors = <String, String>{};
+    /// Pulado pelo usuário? Lê do banco a cada torneio: vale mesmo se mudou no meio do download.
+    Future<bool> skippedNow(String key) async {
+      final f = await db.folder(source.id!);
+      return f != null && skippedTours(f).contains(key);
+    }
+
     bool fresh(String key) => !seen.containsKey(key) || now - seen[key]! < const Duration(days: 30).inMilliseconds;
 
     // partidas dele por torneio nesta busca (o banco e a ficha somam; nada conta duas vezes)
@@ -852,7 +884,7 @@ class PrepDownloads extends ChangeNotifier {
           i++;
           final key = 'li:${t.tourSlug}';
           final old = found[key];
-          if (old != null && (old.isSkipped || !fresh(key))) continue;
+          if (await skippedNow(key) || (old != null && !fresh(key))) continue;
           if (old == null && method == 'search' && seen.containsKey(key)) continue; // candidato que já deu "não jogou"
           if (t.online || onlineRe.hasMatch('${t.tourSlug} ${t.name}')) {
             found[key] = FoundTour(key: key, name: t.name, source: 'lichess', url: 'https://lichess.org/broadcast/${t.tourSlug}', status: 'online', date: t.date);
@@ -916,7 +948,7 @@ class PrepDownloads extends ChangeNotifier {
             pgn: old?.pgn ?? false,
             speed: old?.speed ?? '',
             keys: old?.keys,
-            status: old?.isSkipped == true ? old!.status : jr != null ? 'junk:$jr' : (old?.status ?? ''),
+            status: jr != null ? 'junk:$jr' : (old?.status == 'junk:pulado' ? '' : old?.status ?? ''),
           );
         }
 
@@ -953,6 +985,7 @@ class PrepDownloads extends ChangeNotifier {
           }
           for (final e in byTour.entries) {
             checkPause();
+            if (await skippedNow(e.key)) continue;
             final n = await take(e.value.join('\n\n'), speed: await tourSpeed(cr, found[e.key]));
             final t = found[e.key];
             if (t != null) {
@@ -971,6 +1004,7 @@ class PrepDownloads extends ChangeNotifier {
         for (final t in list) {
           checkPause();
           i++;
+          if (await skippedNow(t.key)) continue;
           final tnr = t.key.substring(3);
           tick(tr('FIDE · chess-results: ${t.name} ($i de ${list.length})…'));
           try {

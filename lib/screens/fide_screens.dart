@@ -412,6 +412,35 @@ class _ToursScreenState extends State<_ToursScreen> {
   bool _loading = false;
   bool _changed = false;
   String _msg = '';
+  Timer? _poll;
+
+  @override
+  void initState() {
+    super.initState();
+    // o download grava a lista em segundo plano: relê a fonte para mostrar o andamento
+    _poll = Timer.periodic(const Duration(seconds: 2), (_) => _reload());
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _reload() async {
+    final f = await LibraryDb.instance.folder(widget.source.id!);
+    if (f == null || !mounted || f.meta == widget.source.meta) return;
+    setState(() => widget.source.meta = f.meta);
+  }
+
+  Set<String> get _skipped => skippedTours(widget.source);
+
+  /// 1 = fora (pulado, ignorado, online): vai para o fim, apagado.
+  int _off(FoundTour t) => _skipped.contains(t.key) || t.isJunk || t.isOnline ? 1 : 0;
+
+  bool get _running =>
+      PrepDownloads.instance.isRunning(widget.source.id!) ||
+      (widget.source.parentId != null && PrepDownloads.instance.isRunning(widget.source.parentId!));
 
   String _defaultQuery() {
     final n = '${folderMeta(widget.source)['name'] ?? ''}';
@@ -465,6 +494,7 @@ class _ToursScreenState extends State<_ToursScreen> {
 
   /// Toque num torneio achado: abrir, criar subpasta com as partidas dele, pular.
   Future<void> _tourActions(FoundTour t) async {
+    final skipped = skippedTours(widget.source).contains(t.key);
     final a = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -486,7 +516,7 @@ class _ToursScreenState extends State<_ToursScreen> {
               title: Text(tr(t.source == 'lichess' ? 'Abrir no Lichess' : 'Abrir no chess-results')),
               onTap: () => Navigator.pop(ctx, 'open'),
             ),
-          if (t.isSkipped)
+          if (skipped)
             ListTile(
               leading: const Icon(Icons.replay),
               title: Text(tr('Voltar a baixar este torneio')),
@@ -496,7 +526,7 @@ class _ToursScreenState extends State<_ToursScreen> {
             ListTile(
               leading: const Icon(Icons.skip_next),
               title: Text(tr('Pular este torneio')),
-              subtitle: Text(tr('O app deixa de procurar as partidas dele nos próximos downloads (útil quando o torneio não tem PGN).')),
+              subtitle: Text(tr('O app não baixa nada dele (útil quando o torneio não tem PGN). Dá para voltar atrás aqui mesmo.')),
               onTap: () => Navigator.pop(ctx, 'skip'),
             ),
         ]),
@@ -509,22 +539,20 @@ class _ToursScreenState extends State<_ToursScreen> {
       case 'folder':
         await _tourFolder(t);
       case 'skip' || 'unskip':
-        // relê a fonte do banco: o download (em segundo plano) também grava nela
-        final db = LibraryDb.instance;
-        final src = (await db.allFolders()).firstWhere((f) => f.id == widget.source.id, orElse: () => widget.source);
-        final m = folderMeta(src);
-        final list = [
-          for (final f in (m['found'] as List?) ?? const [])
-            if (f is Map) FoundTour.fromJson(f)
-        ];
-        for (final x in list) {
-          if (x.key == t.key) x.status = a == 'skip' ? 'junk:pulado' : '';
-        }
-        m['found'] = [for (final x in list) x.toJson()];
-        setFolderMeta(src, m);
-        await db.updateFolder(src);
-        widget.source.meta = src.meta;
+        await setTourSkipped(widget.source.id!, t.key, a == 'skip');
+        await _reload();
         _changed = true;
+        if (a == 'unskip' && mounted) {
+          final dl = PrepDownloads.instance;
+          final opp = widget.source.parentId == null ? null : await LibraryDb.instance.folder(widget.source.parentId!);
+          if (!mounted) return;
+          if (_running) {
+            toast(context, tr('Ele volta a ser baixado nesta atualização (se ainda não passou por ele) ou na próxima.'), important: true);
+          } else if (opp != null) {
+            dl.start(opp);
+            toast(context, tr('Baixando as partidas deste torneio…'), important: true);
+          }
+        }
         if (mounted) setState(() {});
     }
   }
@@ -572,11 +600,9 @@ class _ToursScreenState extends State<_ToursScreen> {
           if (otbFound(widget.source).isNotEmpty) ...[
             SectionHeader(tr('Encontrados automaticamente')),
             for (final t in [...otbFound(widget.source)]
-              ..sort((a, b) => (a.isJunk || a.isOnline ? 1 : 0).compareTo(b.isJunk || b.isOnline ? 1 : 0) != 0
-                  ? (a.isJunk || a.isOnline ? 1 : 0).compareTo(b.isJunk || b.isOnline ? 1 : 0)
-                  : b.date.compareTo(a.date)))
+              ..sort((a, b) => _off(a).compareTo(_off(b)) != 0 ? _off(a).compareTo(_off(b)) : b.date.compareTo(a.date)))
               Opacity(
-                opacity: t.isJunk || t.isOnline ? 0.55 : 1,
+                opacity: _off(t) == 1 ? 0.55 : 1,
                 child: ListTile(
                   dense: true,
                   leading: Icon(t.source == 'lichess' ? Icons.cell_tower : Icons.emoji_events_outlined, size: 20),
@@ -585,18 +611,18 @@ class _ToursScreenState extends State<_ToursScreen> {
                     t.source == 'lichess' ? 'Lichess' : 'chess-results',
                     if (t.date.length >= 7) '${t.date.substring(5, 7)}/${t.date.substring(0, 4)}',
                     if (t.via == 'nome') 'achado pelo nome',
-                    if (t.isSkipped) 'pulado',
-                    if (t.isJunk && !t.isSkipped) 'ignorado: ${t.status.substring(5)}',
+                    if (_skipped.contains(t.key)) 'pulado',
+                    if (t.isJunk && t.status != 'junk:pulado') 'ignorado: ${t.status.substring(5)}',
                     if (t.isOnline) 'ignorado: online',
                     if (t.status.startsWith('error:')) 'erro: ${t.status.substring(6)}',
                   ].join(' · '))),
                   trailing: Text(
                     tr(t.games > 0
                         ? '${t.games} partidas'
-                        : t.isJunk || t.isOnline
+                        : _off(t) == 1
                             ? ''
                             : t.status.isEmpty
-                                ? 'a conferir'
+                                ? (_running ? 'na fila' : 'a conferir')
                                 : (t.source == 'lichess' || t.pgn ? '0 dele' : 'só resultados')),
                     style: TextStyle(fontSize: 12, color: t.games > 0 ? AppColors.good : AppColors.textMuted),
                   ),

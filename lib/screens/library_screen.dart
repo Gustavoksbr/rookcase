@@ -221,17 +221,15 @@ class LibraryScreenState extends State<LibraryScreen> {
                   style: TextStyle(fontSize: 17, color: AppColors.textStrong, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Text(
-                tr('Crie uma pasta (ex.: "Candidatos 2024") e adicione partidas digitando no tabuleiro ou importando PGN.'),
+                tr('Crie uma pasta, digite ou importe partidas, ou baixe as partidas de um jogador (Lichess, Chess.com ou FIDE).'),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
+              // o mesmo menu do botão +: pasta, partida ou partidas de um jogador
               FilledButton.icon(
-                onPressed: () async {
-                  final id = await createFolderDialog(context, null);
-                  if (id != null) reload();
-                },
-                icon: const Icon(Icons.create_new_folder_outlined),
-                label: Text(tr('Criar pasta')),
+                onPressed: _add,
+                icon: const Icon(Icons.add),
+                label: Text(tr('Começar')),
               ),
             ],
           ),

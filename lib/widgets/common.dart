@@ -389,16 +389,14 @@ Future<bool> confirm(BuildContext context, String title, String message, {String
 /// Avisos que não são [important] só aparecem se o usuário ligou "avisos rápidos".
 void toast(BuildContext context, String msg, {bool important = false}) {
   if (!important && !AppSettings.instance.showNotices) return;
-  final mq = MediaQuery.of(context);
-  final bottom = mq.size.height - mq.padding.top - 140;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       content: Text(tr(msg)),
       behavior: SnackBarBehavior.floating,
       duration: Duration(milliseconds: important ? 3500 : 1500),
-      margin: EdgeInsets.fromLTRB(12, 0, 12, bottom > 80 ? bottom : 12),
-      dismissDirection: DismissDirection.up,
+      // embaixo, acima da barra de navegação (no topo o texto longo subia por trás da barra de status)
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
     ));
 }
 

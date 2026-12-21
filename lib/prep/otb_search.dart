@@ -38,9 +38,6 @@ class FoundTour {
   /// Chaves (crossKey) das partidas dele neste torneio: para criar a subpasta do torneio.
   List<String> keys;
 
-  /// O usuário mandou pular (não baixa mais).
-  bool get isSkipped => status == 'junk:pulado';
-
   /// Ritmo do torneio (da página do chess-results): 'Clássico', 'Rápido', 'Blitz';
   /// '-' = já conferido e a página não diz; '' = ainda não conferido.
   String speed;

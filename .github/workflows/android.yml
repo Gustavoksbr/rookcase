@@ -222,6 +222,8 @@ jobs:
             adb shell wm density reset
             # árvore com prep de verdade (baixa 3 meses do Chess.com e mede os tempos)
             timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/tree_restart_test.dart -d emulator-5554 > screenshots/drive-arvore1.log 2>&1 || echo "falhou (árvore)"
+            # pular um torneio no meio do download (FIDE de verdade: Tiago, 44747209)
+            timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/skip_test.dart -d emulator-5554 > screenshots/drive-pular.log 2>&1 || echo "falhou (pular)"
 
       - uses: actions/upload-artifact@v4
         if: always()
