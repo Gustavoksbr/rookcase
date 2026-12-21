@@ -16,6 +16,7 @@ import 'package:chess_bookcase/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:http/http.dart' as http;
 
 // ignore: avoid_print
 void log(String s) => print('[pular] $s');
@@ -39,6 +40,16 @@ void main() {
     setLang('pt');
     await binding.convertFlutterSurfaceToImage();
     final db = LibraryDb.instance;
+
+    // o chess-results responde daqui? (no CI o download deu "sem conexão")
+    for (final u in ['https://chess-results.com/SpielerSuche.aspx?lan=1', 'https://s1.chess-results.com/SpielerSuche.aspx?lan=1', 'https://lichess.org/api/status']) {
+      try {
+        final r = await http.get(Uri.parse(u)).timeout(const Duration(seconds: 20));
+        log('REDE $u -> ${r.statusCode} (${r.body.length} bytes)');
+      } catch (e) {
+        log('REDE $u -> ERRO ${e.runtimeType}: $e');
+      }
+    }
 
     final opp = await createOpponent(null, 'Tiago');
     final src = await addOtbSource(
