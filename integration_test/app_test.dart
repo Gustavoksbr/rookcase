@@ -303,6 +303,7 @@ void main() {
     await scrollVisibleTo(tester, find.text('Lichess (fulano_teste)'));
     await tap(find.text('Lichess (fulano_teste)'));
     await shot('16_conta');
+    await scrollVisibleTo(tester, find.textContaining("King's Knight")); // tela pequena: abaixo das vistas
     await tap(find.textContaining("King's Knight"), wait: 3);
     await shot('16b_partida_baixada');
     await tap(find.text('Editar'));
