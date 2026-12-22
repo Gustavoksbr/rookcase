@@ -53,6 +53,11 @@ Future<void> scrollVisibleTo(WidgetTester tester, Finder f) async {
     for (final dy in const [250.0, -250.0]) {
       try {
         await tester.scrollUntilVisible(f, dy, scrollable: find.byWidget(e.widget), maxScrolls: 30);
+        // "visível" pode ser só uma beirada sob a barra do topo: traz o item inteiro para a tela
+        try {
+          await tester.ensureVisible(f.first);
+          await tester.pump(const Duration(milliseconds: 300));
+        } catch (_) {}
         return;
       } catch (_) {}
     }
