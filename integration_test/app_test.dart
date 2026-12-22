@@ -284,7 +284,11 @@ void main() {
     }
     await tap(find.text('Fulano (teste)'));
     await shot('15_oponente');
-    await scrollTo(find.text('Lichess (fulano_teste)')); // tela pequena: a subpasta fica abaixo do cartão
+    // tela pequena: a subpasta fica abaixo do cartão
+    try {
+      await tester.scrollUntilVisible(find.text('Lichess (fulano_teste)'), 250,
+          scrollable: find.byType(Scrollable).last, maxScrolls: 20);
+    } catch (_) {}
     await tap(find.text('Lichess (fulano_teste)'));
     await shot('16_conta');
     await tap(find.textContaining("King's Knight"), wait: 3);
