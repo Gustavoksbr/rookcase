@@ -9,7 +9,7 @@
 - Atualizações saem só no GitHub ("Rookcase Dev"); a Play Store só recebe versão quando ele pedir.
 
 ## Builds e CI (`.github/workflows/android.yml`)
-- Não há `android/` no repositório: o CI roda `flutter create` e depois `tool/patch_android.py` (assinatura, permissões, intent do login do Lichess, ícones, `MainActivity.kt` de `tool/android/`).
+- Não há `android/` no repositório: o CI roda `flutter create` e depois `tool/patch_android.py` (assinatura, permissões, intent do login do Lichess, ícones, `MainActivity.kt` de `tool/android_src/`).
 - Flutter com **versão fixa** no CI (`flutter-version`); dependências travadas no `pubspec.lock`.
 - O job `build` publica a release (`v0.3.0-build.N`) com:
   - `rookcase.apk`: `STORE=github`, `applicationId com.rookcase.dev`, nome "Rookcase Dev" (tem "Verificar atualização");

@@ -119,11 +119,11 @@ if res_src.exists():
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, dst)
 
-# MainActivity com o canal do backup automático (tool/android/MainActivity.kt)
+# MainActivity com o canal do backup automático (tool/android_src/MainActivity.kt)
 acts = list((root / "android" / "app" / "src" / "main").rglob("MainActivity.kt"))
 if not acts:
     sys.exit("Não encontrei a MainActivity.kt")
 pkg = re.search(r"^package\s+([\w.]+)", acts[0].read_text(), re.M).group(1)
-acts[0].write_text((root / "tool" / "android" / "MainActivity.kt").read_text().replace("package PACKAGE", "package " + pkg, 1))
+acts[0].write_text((root / "tool" / "android_src" / "MainActivity.kt").read_text().replace("package PACKAGE", "package " + pkg, 1))
 
 print("Projeto Android ajustado.")
