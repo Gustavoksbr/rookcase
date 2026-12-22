@@ -1,5 +1,7 @@
 import 'package:chessground/chessground.dart';
 import 'package:flutter/material.dart';
+
+import 'auto_backup.dart';
 import 'package:flutter/services.dart';
 
 import 'chess/openings.dart';
@@ -31,6 +33,8 @@ Future<void> main() async {
   PositionIndexer.instance.catchUp(); // índice da árvore, em segundo plano
   DownloadService.instance.init(); // downloads com notificação, continuam com o app fechado
   runApp(const ChessBookcaseApp());
+  // backup semanal, depois que o app já abriu (não atrasa a abertura)
+  Future.delayed(const Duration(seconds: 20), AutoBackup.maybeRun);
 }
 
 class ChessBookcaseApp extends StatelessWidget {

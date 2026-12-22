@@ -379,6 +379,17 @@ void main() {
     await back();
     await _wait(tester, 1);
     expectText('Jornada', 'voltar da partida não voltou para a pasta');
+    // dentro da pasta existe o ⋮ "Mais opções da pasta"; na raiz da biblioteca, não
+    if (find.byTooltip('Mais opções da pasta').evaluate().isEmpty) {
+      // ignore: avoid_print
+      print('FALHOU: voltar da partida saiu da pasta (foi para ${find.text('Biblioteca').evaluate().isNotEmpty ? 'a biblioteca' : 'outra tela'})');
+      errors.add('voltar da partida saiu da pasta');
+      await shot('j05b_depois_de_voltar');
+      final b = find.text('Biblioteca').hitTestable();
+      if (b.evaluate().isNotEmpty) await tap(b.first);
+      final j = find.text('Jornada').hitTestable();
+      if (j.evaluate().isNotEmpty) await tap(j.first, wait: 2);
+    }
 
     // 5) apagar a pasta pelo ⋮, rolando o menu até "Excluir pasta"
     await tap(find.byTooltip('Mais opções da pasta'));

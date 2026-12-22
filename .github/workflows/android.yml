@@ -31,6 +31,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # versão fixa: uma atualização do Flutter não quebra o build sem mudança nossa
+          flutter-version: 3.50.3
           cache: true
 
       # guarda as dependências do Gradle entre um build e outro (o 1º build depois de
@@ -77,7 +79,11 @@ jobs:
           fi
 
       - run: flutter --version
-      - run: flutter pub get
+      # com o pubspec.lock no repositório, usa exatamente as versões dele
+      - run: if git ls-files --error-unmatch pubspec.lock >/dev/null 2>&1; then flutter pub get --enforce-lockfile; else flutter pub get; fi
+
+      # sem pubspec.lock no repositório: mostra o gerado, para ser copiado para o repositório
+      - run: if ! git ls-files --error-unmatch pubspec.lock >/dev/null 2>&1; then echo "=====LOCK-INICIO====="; cat pubspec.lock; echo "=====LOCK-FIM====="; fi
       - name: Build APK
         # STORE=github liga o "Verificar atualização" (a versão da Play Store sai com STORE=play)
         run: |
@@ -153,6 +159,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # versão fixa: uma atualização do Flutter não quebra o build sem mudança nossa
+          flutter-version: 3.50.3
           cache: true
 
       - uses: actions/cache@v4
@@ -216,17 +224,17 @@ jobs:
             # o APK do app_test fica guardado: o teste do macaco recompila o app-debug.apk
             cp build/app/outputs/flutter-apk/app-debug.apk /tmp/app.apk
             # pular um torneio no meio do download (FIDE de verdade: Tiago, 44747209)
-            timeout 1200 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/skip_test.dart -d emulator-5554 > screenshots/drive-pular.log 2>&1 || echo "falhou (pular)"
-            echo "$HEAD_MSG" | grep -q "\[so-pular\]" || timeout 900 flutter drive --driver=test_driver/integration_test.dart --use-application-binary=/tmp/app.apk -d emulator-5554 > screenshots/drive-grande.log 2>&1 || echo "falhou (grande)"
+            timeout 1200 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/skip_test.dart -d emulator-5554 > screenshots/drive-pular.log 2>&1 || echo "falhou (pular)" | tee -a screenshots/FALHAS.txt
+            echo "$HEAD_MSG" | grep -q "\[so-pular\]" || timeout 900 flutter drive --driver=test_driver/integration_test.dart --use-application-binary=/tmp/app.apk -d emulator-5554 > screenshots/drive-grande.log 2>&1 || echo "falhou (grande)" | tee -a screenshots/FALHAS.txt
             # usuário real: jornada completa + "macaco" (toques aleatórios por ~6 min)
-            echo "$HEAD_MSG" | grep -q "\[so-pular\]" || timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/monkey_test.dart -d emulator-5554 > screenshots/drive-macaco.log 2>&1 || echo "falhou (macaco)"
+            echo "$HEAD_MSG" | grep -q "\[so-pular\]" || timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/monkey_test.dart -d emulator-5554 > screenshots/drive-macaco.log 2>&1 || echo "falhou (macaco)" | tee -a screenshots/FALHAS.txt
             adb shell wm size 720x1280
             adb shell wm density 320
-            echo "$HEAD_MSG" | grep -q "\[so-pular\]" || timeout 900 flutter drive --driver=test_driver/integration_test.dart --use-application-binary=/tmp/app.apk -d emulator-5554 > screenshots/drive-pequeno.log 2>&1 || echo "falhou (pequeno)"
+            echo "$HEAD_MSG" | grep -q "\[so-pular\]" || timeout 900 flutter drive --driver=test_driver/integration_test.dart --use-application-binary=/tmp/app.apk -d emulator-5554 > screenshots/drive-pequeno.log 2>&1 || echo "falhou (pequeno)" | tee -a screenshots/FALHAS.txt
             adb shell wm size reset
             adb shell wm density reset
             # árvore com prep de verdade (baixa 3 meses do Chess.com e mede os tempos)
-            echo "$HEAD_MSG" | grep -q "\[so-pular\]" || timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/tree_restart_test.dart -d emulator-5554 > screenshots/drive-arvore1.log 2>&1 || echo "falhou (árvore)"
+            echo "$HEAD_MSG" | grep -q "\[so-pular\]" || timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/tree_restart_test.dart -d emulator-5554 > screenshots/drive-arvore1.log 2>&1 || echo "falhou (árvore)" | tee -a screenshots/FALHAS.txt
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -247,6 +255,15 @@ jobs:
           git add .
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Telas do build ${{ github.run_number }}"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" telas
+
+      # todos os testes rodam até o fim; se algum falhou, o job fica vermelho aqui (depois dos prints)
+      - name: Conferir se algum teste do emulador falhou
+        run: |
+          if [ -s screenshots/FALHAS.txt ]; then
+            echo "Testes que falharam:"; cat screenshots/FALHAS.txt
+            for f in screenshots/drive-*.log; do echo "== $f"; grep -E "FALHOU|PROBLEMAS|NÃO ENCONTRADO|tests failed" "$f" | head -20; done
+            exit 1
+          fi
   video:
     name: Vídeo do download (Play Store)
     # só quando pedido ("Run workflow" ou "[prints]" no commit) e toda madrugada
@@ -264,6 +281,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # versão fixa: uma atualização do Flutter não quebra o build sem mudança nossa
+          flutter-version: 3.50.3
           cache: true
 
       - uses: actions/cache@v4

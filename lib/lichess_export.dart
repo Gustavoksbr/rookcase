@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -35,10 +36,28 @@ class LichessAccount {
   String? user;
   Completer<Uri>? _pending;
 
+  /// O token fica no armazenamento seguro do Android (Keystore), não nas preferências comuns.
+  static const _secure = FlutterSecureStorage();
+
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
-    token = p.getString('lichess_token');
     user = p.getString('lichess_user');
+    try {
+      token = await _secure.read(key: 'lichess_token');
+    } catch (_) {
+      token = null; // ex.: dados restaurados de outro aparelho, que não dá para decifrar
+    }
+    // versões antigas guardavam o token em texto simples: muda para o armazenamento seguro
+    final old = p.getString('lichess_token');
+    if (old != null) {
+      if (token == null || token!.isEmpty) {
+        token = old;
+        try {
+          await _secure.write(key: 'lichess_token', value: old);
+        } catch (_) {}
+      }
+      await p.remove('lichess_token');
+    }
   }
 
   bool get connected => token != null && token!.isNotEmpty;
@@ -49,11 +68,13 @@ class LichessAccount {
     token = t;
     user = u;
     final p = await SharedPreferences.getInstance();
+    await p.remove('lichess_token'); // texto simples das versões antigas
+    try {
+      t == null ? await _secure.delete(key: 'lichess_token') : await _secure.write(key: 'lichess_token', value: t);
+    } catch (_) {}
     if (t == null) {
-      await p.remove('lichess_token');
       await p.remove('lichess_user');
     } else {
-      await p.setString('lichess_token', t);
       await p.setString('lichess_user', u ?? '');
     }
   }

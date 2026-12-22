@@ -4,6 +4,8 @@ import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart' show PieceKind;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+
+import '../auto_backup.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -317,6 +319,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           SectionHeader(tr('Backup')),
+          const _AutoBackupTile(),
           ListTile(
             leading: const Icon(Icons.download_outlined),
             title: Text(tr('Baixar backup (.pgn)')),
@@ -379,5 +382,88 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
+  }
+}
+
+/// Backup automático semanal (Download/Rookcase).
+class _AutoBackupTile extends StatefulWidget {
+  const _AutoBackupTile();
+
+  @override
+  State<_AutoBackupTile> createState() => _AutoBackupTileState();
+}
+
+class _AutoBackupTileState extends State<_AutoBackupTile> {
+  bool? _on;
+  int _last = 0;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final on = await AutoBackup.enabled();
+    final last = await AutoBackup.last();
+    if (!mounted) return;
+    setState(() {
+      _on = on;
+      _last = last;
+    });
+  }
+
+  Future<void> _now() async {
+    setState(() => _busy = true);
+    String? where;
+    Object? err;
+    try {
+      where = await AutoBackup.runNow();
+    } catch (e) {
+      err = e;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    await _load();
+    if (!mounted) return;
+    toast(
+        context,
+        tr(err != null
+            ? 'Não consegui fazer o backup: ${friendlyError(err)}'
+            : where == null
+                ? 'Nada para salvar (biblioteca vazia ou Android anterior ao 10).'
+                : 'Backup salvo em $where.'),
+        important: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final last = _last == 0 ? null : DateTime.fromMillisecondsSinceEpoch(_last);
+    String two(int n) => n.toString().padLeft(2, '0');
+    return Column(children: [
+      SwitchListTile(
+        secondary: const Icon(Icons.history),
+        value: _on ?? true,
+        onChanged: _on == null
+            ? null
+            : (v) async {
+                await AutoBackup.setEnabled(v);
+                setState(() => _on = v);
+                if (v) AutoBackup.maybeRun().then((_) => _load());
+              },
+        title: Text(tr('Backup automático semanal')),
+        subtitle: Text(tr('Na pasta Download/Rookcase do celular, fora do app: continua lá mesmo se desinstalar. Guarda os 4 últimos.')
+            + (last == null ? '' : '\n${tr('Último: ${two(last.day)}/${two(last.month)}/${last.year}')}')),
+      ),
+      if (_on ?? false)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 56),
+            child: TextButton(onPressed: _busy ? null : _now, child: Text(tr(_busy ? 'Salvando…' : 'Fazer backup agora'))),
+          ),
+        ),
+    ]);
   }
 }

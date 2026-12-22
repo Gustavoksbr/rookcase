@@ -8,6 +8,7 @@ import '../db/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
+import '../widgets/auto_save.dart';
 import '../main.dart';
 import '../i18n.dart';
 
@@ -24,7 +25,7 @@ class GameInfoScreen extends StatefulWidget {
   State<GameInfoScreen> createState() => _GameInfoScreenState();
 }
 
-class _GameInfoScreenState extends State<GameInfoScreen> {
+class _GameInfoScreenState extends State<GameInfoScreen> with AutoSave {
   GameRecord get g => widget.game;
   late final _white = TextEditingController(text: g.white);
   late final _black = TextEditingController(text: g.black);
@@ -43,24 +44,23 @@ class _GameInfoScreenState extends State<GameInfoScreen> {
   late String _date = g.date;
   late List<String> _tags = g.tagList;
   String _folderEvent = '';
-  bool _saved = false;
-
   @override
   void initState() {
     super.initState();
+    watchFields([_white, _black, _whiteElo, _blackElo, _base, _inc, _event, _site, _round, _notes]);
     LibraryDb.instance.folderPath(g.folderId).then((path) {
       for (final f in path.reversed) {
         if (f.event.isNotEmpty) {
-          if (mounted) setState(() => _folderEvent = f.event);
+          if (mounted) setStateQuiet(() => _folderEvent = f.event);
           return;
         }
       }
     });
   }
 
-  Future<void> _save() async {
-    if (_saved || widget.readOnly) return;
-    _saved = true;
+  @override
+  Future<void> autoWrite() async {
+    if (widget.readOnly) return;
     g
       ..white = _white.text.trim()
       ..black = _black.text.trim()
@@ -82,7 +82,7 @@ class _GameInfoScreenState extends State<GameInfoScreen> {
   }
 
   Future<void> _done() async {
-    await _save();
+    await flushSave();
     if (!mounted) return;
     if (widget.openGameAfter) {
       HomeShell.openGame(context, g.id!);
@@ -145,7 +145,7 @@ class _GameInfoScreenState extends State<GameInfoScreen> {
     if (widget.readOnly) return _readOnlyView();
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) _save();
+        if (didPop) flushSave();
       },
       child: Scaffold(
         appBar: AppBar(
@@ -157,10 +157,14 @@ class _GameInfoScreenState extends State<GameInfoScreen> {
                 icon: const Icon(Icons.open_in_new),
                 onPressed: () => openGameLink(context, link),
               ),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: FilledButton(onPressed: _done, child: Text(tr('Concluído'))),
-            ),
+            // partida nova: o botão leva ao tabuleiro; nas outras, só o aviso (salva sozinho)
+            if (widget.openGameAfter)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: FilledButton(onPressed: _done, child: Text(tr('Abrir partida'))),
+              )
+            else
+              const AutoSaveBadge(),
           ],
         ),
         body: ListView(

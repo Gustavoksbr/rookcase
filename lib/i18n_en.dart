@@ -792,4 +792,13 @@ const kEn = <String, String>{
   'Baixando as partidas deste torneio…': 'Downloading this tournament\'s games…',
   'na fila': 'queued',
   'a conferir': 'to check',
+  'Salvo automaticamente': 'Saved automatically',
+  'Abrir partida': 'Open game',
+  'Backup automático semanal': 'Weekly automatic backup',
+  'Na pasta Download/Rookcase do celular, fora do app: continua lá mesmo se desinstalar. Guarda os 4 últimos.': 'In the phone\'s Download/Rookcase folder, outside the app: it stays there even if you uninstall. Keeps the last 4.',
+  'Último: {}/{}/{}': 'Last: {}/{}/{}',
+  'Fazer backup agora': 'Back up now',
+  'Não consegui fazer o backup: {}': 'Couldn\'t back up: {}',
+  'Nada para salvar (biblioteca vazia ou Android anterior ao 10).': 'Nothing to save (empty library or Android older than 10).',
+  'Backup salvo em {}.': 'Backup saved to {}.',
 };

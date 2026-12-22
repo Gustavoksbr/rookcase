@@ -7,6 +7,7 @@ import '../folder_defaults.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
+import '../widgets/auto_save.dart';
 import '../i18n.dart';
 
 class FolderInfoScreen extends StatefulWidget {
@@ -17,7 +18,7 @@ class FolderInfoScreen extends StatefulWidget {
   State<FolderInfoScreen> createState() => _FolderInfoScreenState();
 }
 
-class _FolderInfoScreenState extends State<FolderInfoScreen> {
+class _FolderInfoScreenState extends State<FolderInfoScreen> with AutoSave {
   late final _d = FolderDefaults.of(widget.folder);
   late final _name = TextEditingController(text: widget.folder.name);
   late final _event = TextEditingController(text: widget.folder.event);
@@ -27,7 +28,11 @@ class _FolderInfoScreenState extends State<FolderInfoScreen> {
   late final _notes = TextEditingController(text: widget.folder.notes);
   late String _start = widget.folder.dateStart;
   late String _end = widget.folder.dateEnd;
-  bool _saved = false;
+  @override
+  void initState() {
+    super.initState();
+    watchFields([_name, _event, _site, _base, _inc, _notes]);
+  }
 
   void _collect() {
     final f = widget.folder;
@@ -43,9 +48,8 @@ class _FolderInfoScreenState extends State<FolderInfoScreen> {
     _d.saveTo(f);
   }
 
-  Future<void> _save() async {
-    if (_saved) return;
-    _saved = true;
+  @override
+  Future<void> autoWrite() async {
     _collect();
     await LibraryDb.instance.updateFolder(widget.folder);
   }
@@ -134,23 +138,12 @@ class _FolderInfoScreenState extends State<FolderInfoScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) _save();
+        if (didPop) flushSave();
       },
       child: Scaffold(
         appBar: AppBar(
           title: Text(tr('Configurar pasta')),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: FilledButton(
-                onPressed: () async {
-                  await _save();
-                  if (context.mounted) Navigator.of(context).pop();
-                },
-                child: Text(tr('Concluído')),
-              ),
-            ),
-          ],
+          actions: const [AutoSaveBadge()],
         ),
         body: ListView(
           padding: const EdgeInsets.only(bottom: 32),
