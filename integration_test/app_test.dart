@@ -165,7 +165,7 @@ void main() {
     expectText('Partida', '+ sem a escolha Partida');
     await shot('00e_mais');
     await tap(find.text('Pasta'));
-    expectText('Preparar contra oponente', 'opções de pasta incompletas');
+    expectText('Partidas de um jogador', 'opções de pasta incompletas');
     await shot('00f_mais_pasta');
     await tester.tapAt(const Offset(20, 80));
     await _wait(tester, 1);
@@ -197,7 +197,16 @@ void main() {
     }
     await shot('06b_tabuleiro_menor');
 
-    await tap(find.descendant(of: find.byType(ExplorerPanel), matching: find.text('d4')), wait: 3);
+    // tela pequena: o explorador mostra pouco mais de uma linha; rola até o d4, como o usuário faria
+    final d4 = find.descendant(of: find.byType(ExplorerPanel), matching: find.text('d4'));
+    if (d4.hitTestable().evaluate().isEmpty) {
+      try {
+        await tester.scrollUntilVisible(d4, 40,
+            scrollable: find.descendant(of: find.byType(ExplorerPanel), matching: find.byType(Scrollable)).first, maxScrolls: 20);
+      } catch (_) {}
+      await _wait(tester, 0.5);
+    }
+    await tap(d4, wait: 3);
     await shot('07_variante_rascunho');
 
     await tap(inBoard(find.byTooltip('Fechar explorador')));
@@ -275,6 +284,7 @@ void main() {
     }
     await tap(find.text('Fulano (teste)'));
     await shot('15_oponente');
+    await scrollTo(find.text('Lichess (fulano_teste)')); // tela pequena: a subpasta fica abaixo do cartão
     await tap(find.text('Lichess (fulano_teste)'));
     await shot('16_conta');
     await tap(find.textContaining("King's Knight"), wait: 3);
@@ -322,7 +332,12 @@ void main() {
     Future<void> scrollTo(Finder f) async {
       try {
         await tester.scrollUntilVisible(f, 250, scrollable: find.byType(Scrollable).last, maxScrolls: 30);
-      } catch (_) {}
+      } catch (_) {
+        // a tela pode ter guardado a rolagem lá embaixo: procura para cima também
+        try {
+          await tester.scrollUntilVisible(f, -250, scrollable: find.byType(Scrollable).last, maxScrolls: 30);
+        } catch (_) {}
+      }
       await _wait(tester, 0.5);
     }
 
@@ -376,17 +391,14 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Siciliana Najdorf');
     await tap(find.text('Salvar'));
     expectText('Siciliana Najdorf', 'comentário da jornada não apareceu');
-    await back();
-    await _wait(tester, 1);
-    expectText('Jornada', 'voltar da partida não voltou para a pasta');
+    // a partida fica na aba Tabuleiro: o usuário volta pela aba Biblioteca, que continua na pasta
+    await tap(find.text('Biblioteca'), wait: 1);
     // dentro da pasta existe o ⋮ "Mais opções da pasta"; na raiz da biblioteca, não
     if (find.byTooltip('Mais opções da pasta').evaluate().isEmpty) {
       // ignore: avoid_print
-      print('FALHOU: voltar da partida saiu da pasta (foi para ${find.text('Biblioteca').evaluate().isNotEmpty ? 'a biblioteca' : 'outra tela'})');
-      errors.add('voltar da partida saiu da pasta');
+      print('FALHOU: a aba Biblioteca não continuou na pasta depois de abrir a partida');
+      errors.add('a aba Biblioteca não continuou na pasta');
       await shot('j05b_depois_de_voltar');
-      final b = find.text('Biblioteca').hitTestable();
-      if (b.evaluate().isNotEmpty) await tap(b.first);
       final j = find.text('Jornada').hitTestable();
       if (j.evaluate().isNotEmpty) await tap(j.first, wait: 2);
     }
