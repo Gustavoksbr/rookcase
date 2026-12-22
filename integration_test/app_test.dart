@@ -315,6 +315,7 @@ void main() {
     await _wait(tester, 1);
     await back();
     await _wait(tester, 1);
+    await scrollVisibleTo(tester, find.text('Abrir árvore')); // a pasta ficou rolada para baixo
     await tap(find.text('Abrir árvore'));
     await tap(find.text('As duas cores'), wait: 3);
     // a árvore é montada em segundo plano: espera os lances aparecerem
