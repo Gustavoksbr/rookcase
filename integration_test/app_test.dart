@@ -424,13 +424,14 @@ void main() {
 
     // 6) trocar para inglês e voltar para português pelos Ajustes
     await tap(find.text('Ajustes'));
-    await scrollTo(find.text('Idioma'));
+    // o título da seção aparece em maiúsculas ("IDIOMA"): rola até o próprio idioma
+    await scrollTo(find.text('Português'));
     await tap(find.text('Português'));
     await tap(find.text('English'), wait: 2);
     expectText('Library', 'trocar para inglês não mudou a interface');
     await shot('j08_ingles');
     await tap(find.text('Settings'));
-    await scrollTo(find.text('Language'));
+    await scrollTo(find.text('English'));
     await tap(find.text('English'));
     await tap(find.text('Português'), wait: 2);
     expectText('Biblioteca', 'voltar para português não funcionou');
