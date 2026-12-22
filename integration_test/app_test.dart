@@ -44,6 +44,21 @@ O-O 9. h3 Na5 10. Bc2 c5 11. d4 Qc7 1/2-1/2
 Be7 9. Qd2 O-O 10. O-O-O Nbd7 11. g4 b5 12. g5 b4 0-1
 ''';
 
+/// Rola a lista visível (para baixo e, se não achar, para cima) até [f] aparecer.
+/// As abas guardam listas fora da tela; por isso só tenta nas listas visíveis.
+Future<void> scrollVisibleTo(WidgetTester tester, Finder f) async {
+  if (f.hitTestable().evaluate().isNotEmpty) return;
+  final lists = find.byType(Scrollable).hitTestable().evaluate().toList().reversed.toList();
+  for (final e in lists) {
+    for (final dy in const [250.0, -250.0]) {
+      try {
+        await tester.scrollUntilVisible(f, dy, scrollable: find.byWidget(e.widget), maxScrolls: 30);
+        return;
+      } catch (_) {}
+    }
+  }
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -285,10 +300,7 @@ void main() {
     await tap(find.text('Fulano (teste)'));
     await shot('15_oponente');
     // tela pequena: a subpasta fica abaixo do cartão
-    try {
-      await tester.scrollUntilVisible(find.text('Lichess (fulano_teste)'), 250,
-          scrollable: find.byType(Scrollable).last, maxScrolls: 20);
-    } catch (_) {}
+    await scrollVisibleTo(tester, find.text('Lichess (fulano_teste)'));
     await tap(find.text('Lichess (fulano_teste)'));
     await shot('16_conta');
     await tap(find.textContaining("King's Knight"), wait: 3);
@@ -334,14 +346,7 @@ void main() {
     }
 
     Future<void> scrollTo(Finder f) async {
-      try {
-        await tester.scrollUntilVisible(f, 250, scrollable: find.byType(Scrollable).last, maxScrolls: 30);
-      } catch (_) {
-        // a tela pode ter guardado a rolagem lá embaixo: procura para cima também
-        try {
-          await tester.scrollUntilVisible(f, -250, scrollable: find.byType(Scrollable).last, maxScrolls: 30);
-        } catch (_) {}
-      }
+      await scrollVisibleTo(tester, f);
       await _wait(tester, 0.5);
     }
 
