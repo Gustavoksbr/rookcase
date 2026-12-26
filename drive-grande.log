@@ -1,0 +1,391 @@
+Resolving dependencies...
+Downloading packages...
+  cross_file 0.3.5+5 (0.4.1 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  lints 5.1.1 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+6 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Installing ../../../../../tmp/app.apk...                         1,208ms
+I/flutter ( 6513): The Dart VM service is listening on http://127.0.0.1:34703/4cKeS1ub8m8=/
+D/FlutterRenderer( 6513): Width is zero. 0,0
+D/FlutterRenderer( 6513): Width is zero. 0,0
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:41705/GYawiVEWOwk=/
+VMServiceFlutterDriver: Isolate found with number: 6932625421332091
+VMServiceFlutterDriver: Isolate 6932625421332091 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+I/flutter ( 6513): 00:00 +0: fluxo principal
+VMServiceFlutterDriver: Connected to Flutter application.
+I/flutter ( 6513): Tela: 411x890 dp (grande)
+I/flutter ( 6513): [árvore] índice: 3 partidas em 63 ms
+I/flutter ( 6513): [árvore] índice: 1 partidas em 14 ms
+I/flutter ( 6513): [árvore] índice: 1 partidas em 20 ms
+D/CompatibilityChangeReporter( 6513): Compat change id reported: 236825255; UID 10193; state: ENABLED
+I/Choreographer( 6513): Skipped 33 frames!  The application may be doing too much work on its main thread.
+D/ProfileInstaller( 6513): Installing profile for com.rookcase
+I/OpenGLRenderer( 6513): Davey! duration=700ms; Flags=0, FrameTimelineVsyncId=29219, IntendedVsync=423029369050, Vsync=423579369028, InputEventId=0, HandleInputStart=423593012683, AnimationStart=423593016490, PerformTraversalsStart=423593019194, DrawStart=423593993312, FrameDeadline=423046035716, FrameInterval=423592335760, FrameStartTime=16666666, SyncQueued=423594425648, SyncStart=423594478875, IssueDrawCommandsStart=423594536552, SwapBuffers=423699525522, FrameCompleted=423730412182, DequeueBufferDuration=7944616, QueueBufferDuration=135052, GpuCompleted=423729512263, SwapBuffersCompleted=423730412182, DisplayPresentTime=0, CommandSubmissionCompleted=423699525522, 
+D/EGL_emulation( 6513): app_time_stats: avg=105.21ms min=12.95ms max=150.41ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=116.75ms min=114.03ms max=119.58ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=2045.43ms min=1389.53ms max=2701.33ms count=2
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+D/EGL_emulation( 6513): app_time_stats: avg=572.29ms min=415.76ms max=728.81ms count=2
+D/EGL_emulation( 6513): app_time_stats: avg=98.28ms min=35.13ms max=120.79ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=116.62ms min=112.02ms max=121.86ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=3217.89ms min=3217.89ms max=3217.89ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=137.52ms min=13.81ms max=419.76ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=116.93ms min=116.32ms max=119.34ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=153.84ms min=113.74ms max=417.03ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=2966.11ms min=2966.11ms max=2966.11ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=103.26ms min=26.75ms max=280.09ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=116.51ms min=114.75ms max=118.68ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=2964.05ms min=2964.05ms max=2964.05ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=205.34ms min=113.85ms max=415.15ms count=6
+W/WindowOnBackDispatcher( 6513): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 6513): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 6513): app_time_stats: avg=203.05ms min=61.86ms max=284.14ms count=5
+D/EGL_emulation( 6513): app_time_stats: avg=100.82ms min=18.15ms max=119.38ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=90.87ms min=29.71ms max=118.10ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=160.08ms min=113.63ms max=421.62ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=2338.16ms min=587.91ms max=4088.41ms count=2
+D/EGL_emulation( 6513): app_time_stats: avg=104.49ms min=27.61ms max=286.53ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=1818.85ms min=1818.85ms max=1818.85ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=204.78ms min=116.04ms max=420.07ms count=5
+D/EGL_emulation( 6513): app_time_stats: avg=90.96ms min=16.92ms max=119.02ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=1796.33ms min=1796.33ms max=1796.33ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=285.78ms min=115.75ms max=421.45ms count=4
+D/EGL_emulation( 6513): app_time_stats: avg=107.57ms min=15.43ms max=143.02ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=2217.60ms min=2217.60ms max=2217.60ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=144.35ms min=16.43ms max=418.40ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=133.89ms min=109.33ms max=263.56ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=116.57ms min=114.48ms max=118.61ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.59ms min=112.69ms max=120.74ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=4294.11ms min=4294.11ms max=4294.11ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=252.17ms min=115.63ms max=421.72ms count=4
+D/EGL_emulation( 6513): app_time_stats: avg=148.45ms min=54.67ms max=422.54ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=149.24ms min=105.25ms max=259.13ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=127.26ms min=69.57ms max=183.10ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=122.43ms min=83.18ms max=210.79ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=120.35ms min=110.74ms max=146.01ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=118.49ms min=100.18ms max=145.78ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.35ms min=114.22ms max=118.69ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.95ms min=113.47ms max=124.28ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=121.50ms min=106.01ms max=162.70ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=10954.48ms min=10954.48ms max=10954.48ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=204.21ms min=90.34ms max=417.46ms count=6
+D/EGL_emulation( 6513): app_time_stats: avg=99.78ms min=47.01ms max=120.58ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=116.22ms min=105.48ms max=130.28ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=3010.80ms min=3010.80ms max=3010.80ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=144.86ms min=43.82ms max=417.42ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=117.99ms min=85.58ms max=153.98ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=112.63ms min=50.20ms max=243.64ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=113.06ms min=89.22ms max=120.89ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=118.62ms min=109.64ms max=138.73ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=120.09ms min=94.68ms max=182.02ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.98ms min=112.71ms max=122.73ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=161.06ms min=114.06ms max=425.36ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=7892.73ms min=7892.73ms max=7892.73ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=136.05ms min=67.72ms max=377.48ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=116.75ms min=103.24ms max=129.05ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=3148.73ms min=3148.73ms max=3148.73ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=199.68ms min=113.59ms max=418.53ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=121.67ms min=49.31ms max=162.75ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=122.47ms min=91.70ms max=203.12ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.50ms min=110.20ms max=123.87ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=4534.40ms min=4534.40ms max=4534.40ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=207.55ms min=108.95ms max=450.05ms count=6
+D/EGL_emulation( 6513): app_time_stats: avg=101.67ms min=45.47ms max=137.63ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=102.54ms min=44.38ms max=175.15ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=3124.14ms min=3124.14ms max=3124.14ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=206.65ms min=86.14ms max=419.07ms count=5
+D/EGL_emulation( 6513): app_time_stats: avg=101.49ms min=65.89ms max=120.78ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=1945.79ms min=1945.79ms max=1945.79ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=178.06ms min=46.96ms max=415.06ms count=6
+D/EGL_emulation( 6513): app_time_stats: avg=128.86ms min=110.97ms max=158.50ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=115.72ms min=104.41ms max=130.37ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=119.14ms min=99.52ms max=153.35ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.54ms min=107.19ms max=122.56ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.65ms min=108.79ms max=123.99ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.79ms min=110.31ms max=121.93ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=167.29ms min=112.35ms max=422.34ms count=6
+D/EGL_emulation( 6513): app_time_stats: avg=7954.30ms min=7954.30ms max=7954.30ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=125.36ms min=57.30ms max=331.24ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=111.50ms min=28.48ms max=202.61ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=126.22ms min=94.63ms max=187.77ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=120.39ms min=111.02ms max=150.95ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=117.85ms min=113.71ms max=128.40ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=110.69ms min=67.49ms max=140.64ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=103.09ms min=22.09ms max=204.24ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=120.20ms min=107.63ms max=148.37ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.98ms min=103.15ms max=126.02ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=10775.40ms min=10775.40ms max=10775.40ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=166.69ms min=108.76ms max=445.05ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=120.32ms min=51.85ms max=308.41ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=1892.30ms min=1892.30ms max=1892.30ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=213.17ms min=108.61ms max=417.05ms count=5
+D/EGL_emulation( 6513): app_time_stats: avg=94.46ms min=45.03ms max=119.34ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=144.98ms min=42.37ms max=662.78ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=117.01ms min=80.28ms max=152.31ms count=9
+I/ImeTracker( 6513): com.rookcase:bd613d50: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+D/InputMethodManager( 6513): showSoftInput() view=io.flutter.embedding.android.FlutterView{1fe4b73 VFE...... .F....ID 0,0-1080,2337 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/ImeTracker( 6513): com.rookcase:36afd576: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+D/InputMethodManager( 6513): showSoftInput() view=io.flutter.embedding.android.FlutterView{1fe4b73 VFE...... .F....ID 0,0-1080,2337 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/AssistStructure( 6513): Flattened final assist data: 436 bytes, containing 1 windows, 3 views
+D/EGL_emulation( 6513): app_time_stats: avg=3643.31ms min=3643.31ms max=3643.31ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=102.15ms min=52.40ms max=146.91ms count=10
+I/ImeTracker( 6513): com.rookcase:1f9e0a17: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+D/InputMethodManager( 6513): showSoftInput() view=io.flutter.embedding.android.FlutterView{1fe4b73 VFE...... .F...... 0,0-1080,2337 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InsetsController( 6513): show(ime(), fromIme=true)
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+I/ImeTracker( 6513): com.rookcase:36afd576: onShown
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/EGL_emulation( 6513): app_time_stats: avg=1966.65ms min=1966.65ms max=1966.65ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=135.34ms min=50.08ms max=272.68ms count=9
+D/InsetsController( 6513): show(ime(), fromIme=true)
+I/ImeTracker( 6513): com.rookcase:1f9e0a17: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/EGL_emulation( 6513): app_time_stats: avg=509.88ms min=21.44ms max=998.31ms count=2
+I/ImeTracker( 6513): com.rookcase:e4c4a8be: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+W/WindowOnBackDispatcher( 6513): sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@12178894 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@40509d9
+D/EGL_emulation( 6513): app_time_stats: avg=225.51ms min=99.57ms max=373.12ms count=6
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+I/ImeTracker( 6513): com.rookcase:aa117e24: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+I/ImeTracker( 6513): com.rookcase:e4c4a8be: onHidden
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/EGL_emulation( 6513): app_time_stats: avg=191.78ms min=83.88ms max=312.11ms count=6
+D/EGL_emulation( 6513): app_time_stats: avg=174.08ms min=35.84ms max=627.73ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=89.47ms min=46.61ms max=122.99ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=100.62ms min=41.72ms max=141.34ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=91.69ms min=29.62ms max=138.82ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=121.69ms min=112.82ms max=156.15ms count=9
+I/flutter ( 6513): [árvore] carregar árvore #1 (pasta 1)
+I/flutter ( 6513): [árvore] tela: árvore nenhuma, posição esperando
+I/flutter ( 6513): [árvore] #1: 3 partidas lidas em 81 ms
+I/flutter ( 6513): [árvore] #1: índice conferido em 197 ms
+I/flutter ( 6513): [árvore] tela: árvore 3 partidas, posição esperando
+D/EGL_emulation( 6513): app_time_stats: avg=95.62ms min=51.11ms max=118.69ms count=11
+I/flutter ( 6513): [árvore] tela: árvore 3 partidas, posição pronta
+D/EGL_emulation( 6513): app_time_stats: avg=122.11ms min=112.50ms max=159.15ms count=9
+E/FrameTracker( 6513): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.rookcase>
+D/EGL_emulation( 6513): app_time_stats: avg=117.07ms min=114.97ms max=120.42ms count=9
+E/FrameTracker( 6513): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.rookcase>
+D/EGL_emulation( 6513): app_time_stats: avg=149.75ms min=111.99ms max=416.15ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=3890.01ms min=207.69ms max=10984.71ms count=3
+D/EGL_emulation( 6513): app_time_stats: avg=111.54ms min=48.56ms max=306.14ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=101.28ms min=62.82ms max=125.02ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=212.76ms min=113.43ms max=711.84ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=101.51ms min=33.38ms max=126.90ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=115.62ms min=102.65ms max=130.09ms count=9
+I/com.rookcase( 6513): NativeAlloc concurrent copying GC freed 14009(614KB) AllocSpace objects, 8(1216KB) LOS objects, 49% free, 2955KB/5911KB, paused 6.933ms,10us total 25.825ms
+D/EGL_emulation( 6513): app_time_stats: avg=6202.21ms min=6202.21ms max=6202.21ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=204.36ms min=32.68ms max=417.68ms count=5
+D/EGL_emulation( 6513): app_time_stats: avg=104.96ms min=40.15ms max=132.24ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=116.66ms min=108.89ms max=124.31ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=101.65ms min=22.58ms max=202.01ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=4352.63ms min=4352.63ms max=4352.63ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=252.57ms min=113.78ms max=417.44ms count=4
+D/EGL_emulation( 6513): app_time_stats: avg=116.08ms min=24.67ms max=324.10ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=2056.37ms min=2056.37ms max=2056.37ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=143.49ms min=17.70ms max=410.99ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=115.22ms min=106.52ms max=120.67ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.58ms min=113.06ms max=120.32ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=90.39ms min=21.65ms max=121.66ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=128.94ms min=18.45ms max=489.97ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=116.72ms min=114.58ms max=120.27ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=104.37ms min=49.92ms max=118.22ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=100.90ms min=25.00ms max=118.23ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=8195.03ms min=8195.03ms max=8195.03ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=147.48ms min=18.30ms max=415.71ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=150.15ms min=111.03ms max=417.69ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=1852.02ms min=1852.02ms max=1852.02ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=130.43ms min=36.14ms max=355.68ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=116.61ms min=108.69ms max=122.10ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.76ms min=99.15ms max=133.19ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=160.01ms min=108.74ms max=420.93ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=4259.39ms min=4259.39ms max=4259.39ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=108.57ms min=45.54ms max=255.41ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=1863.69ms min=1863.69ms max=1863.69ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=217.04ms min=115.21ms max=425.43ms count=5
+D/EGL_emulation( 6513): app_time_stats: avg=101.30ms min=34.60ms max=131.83ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=89.76ms min=30.06ms max=117.23ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=3038.20ms min=3038.20ms max=3038.20ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=145.78ms min=21.79ms max=416.30ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=116.77ms min=115.01ms max=118.80ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.51ms min=115.28ms max=118.19ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=90.28ms min=23.46ms max=117.93ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=116.71ms min=114.38ms max=119.79ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=88.22ms min=30.70ms max=120.24ms count=12
+I/flutter ( 6513): [árvore] carregar árvore #1 (pasta 2)
+I/flutter ( 6513): [árvore] tela: árvore nenhuma, posição esperando
+I/flutter ( 6513): [árvore] #1: 2 partidas lidas em 72 ms
+I/flutter ( 6513): [árvore] #1: índice conferido em 98 ms
+I/flutter ( 6513): [árvore] tela: árvore 2 partidas, posição esperando
+D/EGL_emulation( 6513): app_time_stats: avg=114.92ms min=25.33ms max=224.71ms count=9
+I/flutter ( 6513): [árvore] tela: árvore 2 partidas, posição pronta
+D/EGL_emulation( 6513): app_time_stats: avg=120.17ms min=108.45ms max=160.41ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.63ms min=109.82ms max=120.82ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=150.39ms min=111.76ms max=420.50ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=10296.80ms min=10296.80ms max=10296.80ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=104.82ms min=34.70ms max=275.84ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=116.82ms min=113.77ms max=120.80ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=2988.20ms min=2988.20ms max=2988.20ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=194.79ms min=113.18ms max=428.06ms count=6
+D/EGL_emulation( 6513): app_time_stats: avg=92.05ms min=33.50ms max=129.42ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=1831.44ms min=1831.44ms max=1831.44ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=147.42ms min=34.41ms max=418.98ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=115.73ms min=102.71ms max=123.77ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=98.74ms min=23.25ms max=119.67ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=88.28ms min=19.67ms max=118.36ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=4215.31ms min=4215.31ms max=4215.31ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=135.84ms min=26.35ms max=417.63ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=88.99ms min=27.41ms max=126.45ms count=12
+I/ImeTracker( 6513): com.rookcase:2fa06d2b: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+D/InputMethodManager( 6513): showSoftInput() view=io.flutter.embedding.android.FlutterView{1fe4b73 VFE...... .F...... 0,0-1080,2337 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/EGL_emulation( 6513): app_time_stats: avg=111.65ms min=64.74ms max=122.98ms count=9
+I/ImeTracker( 6513): com.rookcase:7c45738d: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+D/InputMethodManager( 6513): showSoftInput() view=io.flutter.embedding.android.FlutterView{1fe4b73 VFE...... .F...... 0,0-1080,2337 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/AssistStructure( 6513): Flattened final assist data: 476 bytes, containing 1 windows, 3 views
+D/InsetsController( 6513): show(ime(), fromIme=true)
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/InsetsController( 6513): show(ime(), fromIme=true)
+I/ImeTracker( 6513): com.rookcase:7c45738d: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+I/ImeTracker( 6513): com.rookcase:2fa06d2b: onShown
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/EGL_emulation( 6513): app_time_stats: avg=2982.08ms min=2982.08ms max=2982.08ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=112.69ms min=38.59ms max=246.18ms count=9
+I/ImeTracker( 6513): com.rookcase:c2c8ed02: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+D/InputMethodManager( 6513): showSoftInput() view=io.flutter.embedding.android.FlutterView{1fe4b73 VFE...... .F...... 0,0-1080,2337 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InsetsController( 6513): show(ime(), fromIme=true)
+I/ImeTracker( 6513): com.rookcase:c2c8ed02: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+I/ImeTracker( 6513): com.rookcase:9e4ae235: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+W/WindowOnBackDispatcher( 6513): sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@12178894 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@dbb2af6
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+I/ImeTracker( 6513): com.rookcase:1fa1d313: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+I/ImeTracker( 6513): com.rookcase:9e4ae235: onHidden
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/EGL_emulation( 6513): app_time_stats: avg=575.10ms min=87.84ms max=1062.36ms count=2
+D/EGL_emulation( 6513): app_time_stats: avg=105.69ms min=31.79ms max=270.12ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=118.31ms min=115.26ms max=132.36ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=149.99ms min=114.54ms max=417.33ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=1492.17ms min=134.36ms max=2849.98ms count=2
+D/EGL_emulation( 6513): app_time_stats: avg=120.76ms min=39.34ms max=248.60ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=124.55ms min=67.39ms max=160.47ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=3516.67ms min=3516.67ms max=3516.67ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=190.53ms min=75.25ms max=584.45ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=352.04ms min=133.78ms max=698.69ms count=3
+I/ImeTracker( 6513): com.rookcase:c4a3dc61: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+D/InputMethodManager( 6513): showSoftInput() view=io.flutter.embedding.android.FlutterView{1fe4b73 VFE...... .F...... 0,0-1080,2337 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/ImeTracker( 6513): com.rookcase:3f0bf59b: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+D/InputMethodManager( 6513): showSoftInput() view=io.flutter.embedding.android.FlutterView{1fe4b73 VFE...... .F...... 0,0-1080,2337 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/AssistStructure( 6513): Flattened final assist data: 1332 bytes, containing 1 windows, 3 views
+D/EGL_emulation( 6513): app_time_stats: avg=473.33ms min=87.60ms max=1230.69ms count=3
+D/InsetsController( 6513): show(ime(), fromIme=true)
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/EGL_emulation( 6513): app_time_stats: avg=2868.52ms min=2868.52ms max=2868.52ms count=1
+E/FrameTracker( 6513): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.rookcase>
+I/ImeTracker( 6513): com.rookcase:c4a3dc61: onShown
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/InsetsController( 6513): show(ime(), fromIme=true)
+I/ImeTracker( 6513): com.rookcase:3f0bf59b: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/EGL_emulation( 6513): app_time_stats: avg=351.65ms min=176.82ms max=463.24ms count=3
+E/FrameTracker( 6513): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.rookcase>
+I/ImeTracker( 6513): com.rookcase:92c46262: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+D/InputMethodManager( 6513): showSoftInput() view=io.flutter.embedding.android.FlutterView{1fe4b73 VFE...... .F...... 0,0-1080,2337 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InsetsController( 6513): show(ime(), fromIme=true)
+I/ImeTracker( 6513): com.rookcase:92c46262: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+I/ImeTracker( 6513): com.rookcase:d5c03849: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+W/WindowOnBackDispatcher( 6513): sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@12178894 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@ed070c1
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+I/ImeTracker( 6513): com.rookcase:751c950a: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+I/ImeTracker( 6513): com.rookcase:d5c03849: onHidden
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/EGL_emulation( 6513): app_time_stats: avg=537.43ms min=218.18ms max=856.68ms count=2
+W/FrameTracker( 6513): Missed App frame:UNKNOWN: 74, 49749, 0, CUJ=J<IME_INSETS_ANIMATION::0@1@com.rookcase>
+W/FrameTracker( 6513): Missed SF frame:UNKNOWN: 74, 49749, 0, CUJ=J<IME_INSETS_ANIMATION::0@1@com.rookcase>
+I/flutter ( 6513): [árvore] índice: 3 partidas em 54 ms
+D/EGL_emulation( 6513): app_time_stats: avg=101.09ms min=33.89ms max=163.42ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=118.33ms min=109.07ms max=135.78ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.05ms min=111.61ms max=121.40ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=150.09ms min=113.59ms max=416.57ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=1984.70ms min=95.28ms max=3874.11ms count=2
+D/EGL_emulation( 6513): app_time_stats: avg=156.42ms min=29.69ms max=627.43ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=101.83ms min=28.38ms max=118.51ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=99.60ms min=28.24ms max=123.22ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=90.50ms min=20.71ms max=135.43ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=116.81ms min=111.89ms max=121.83ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=5990.22ms min=5990.22ms max=5990.22ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=167.98ms min=37.95ms max=418.75ms count=6
+E/FrameTracker( 6513): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.rookcase>
+D/EGL_emulation( 6513): app_time_stats: avg=113.43ms min=19.28ms max=168.66ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.55ms min=110.07ms max=121.88ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=116.79ms min=112.25ms max=120.13ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=205.52ms min=52.18ms max=624.59ms count=5
+D/EGL_emulation( 6513): app_time_stats: avg=91.87ms min=45.93ms max=122.85ms count=12
+I/ImeTracker( 6513): com.rookcase:bee428e2: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+D/InputMethodManager( 6513): showSoftInput() view=io.flutter.embedding.android.FlutterView{1fe4b73 VFE...... .F...... 0,0-1080,2337 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/ImeTracker( 6513): com.rookcase:2cd0f6ff: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+D/InputMethodManager( 6513): showSoftInput() view=io.flutter.embedding.android.FlutterView{1fe4b73 VFE...... .F...... 0,0-1080,2337 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/AssistStructure( 6513): Flattened final assist data: 436 bytes, containing 1 windows, 3 views
+D/InsetsController( 6513): show(ime(), fromIme=true)
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+I/ImeTracker( 6513): com.rookcase:bee428e2: onShown
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/EGL_emulation( 6513): app_time_stats: avg=6097.90ms min=6097.90ms max=6097.90ms count=1
+D/InsetsController( 6513): show(ime(), fromIme=true)
+I/ImeTracker( 6513): com.rookcase:2cd0f6ff: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/EGL_emulation( 6513): app_time_stats: avg=117.75ms min=45.53ms max=265.20ms count=9
+I/ImeTracker( 6513): com.rookcase:c9f88140: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+D/InputMethodManager( 6513): showSoftInput() view=io.flutter.embedding.android.FlutterView{1fe4b73 VFE...... .F...... 0,0-1080,2337 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/ImeTracker( 6513): com.rookcase:acce7a9c: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+W/WindowOnBackDispatcher( 6513): sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@12178894 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@88994ef
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/EGL_emulation( 6513): app_time_stats: avg=615.52ms min=33.54ms max=1197.50ms count=2
+I/ImeTracker( 6513): com.rookcase:32d2fb50: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+I/ImeTracker( 6513): com.rookcase:acce7a9c: onHidden
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+D/FlutterJNI( 6513): Sending viewport metrics to the engine.
+W/FrameTracker( 6513): Missed App frame:UNKNOWN: 74, 52383, 0, CUJ=J<IME_INSETS_ANIMATION::0@1@com.rookcase>
+W/FrameTracker( 6513): Missed SF frame:UNKNOWN: 74, 52383, 0, CUJ=J<IME_INSETS_ANIMATION::0@1@com.rookcase>
+D/EGL_emulation( 6513): app_time_stats: avg=138.50ms min=67.50ms max=217.57ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=103.92ms min=46.07ms max=126.08ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=92.87ms min=21.21ms max=119.43ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=88.10ms min=31.28ms max=119.86ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=159.80ms min=113.65ms max=417.74ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=2374.71ms min=232.98ms max=4516.43ms count=2
+D/EGL_emulation( 6513): app_time_stats: avg=104.52ms min=21.16ms max=247.98ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=89.50ms min=26.34ms max=128.85ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=116.66ms min=112.33ms max=120.73ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=87.63ms min=20.06ms max=118.17ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=159.05ms min=114.34ms max=415.31ms count=7
+D/EGL_emulation( 6513): app_time_stats: avg=5335.89ms min=5335.89ms max=5335.89ms count=1
+E/FrameTracker( 6513): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.rookcase>
+D/EGL_emulation( 6513): app_time_stats: avg=101.74ms min=19.94ms max=253.77ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=85.01ms min=20.33ms max=316.16ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=87.73ms min=32.27ms max=119.31ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=97.81ms min=24.45ms max=147.51ms count=11
+D/EGL_emulation( 6513): app_time_stats: avg=117.05ms min=112.56ms max=120.22ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=153.99ms min=112.91ms max=418.11ms count=8
+D/EGL_emulation( 6513): app_time_stats: avg=6453.48ms min=6453.48ms max=6453.48ms count=1
+D/EGL_emulation( 6513): app_time_stats: avg=103.13ms min=24.14ms max=268.94ms count=10
+D/EGL_emulation( 6513): app_time_stats: avg=87.54ms min=18.97ms max=311.87ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=87.81ms min=27.39ms max=118.81ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=88.57ms min=18.19ms max=131.39ms count=12
+D/EGL_emulation( 6513): app_time_stats: avg=116.55ms min=114.16ms max=120.68ms count=9
+D/EGL_emulation( 6513): app_time_stats: avg=87.78ms min=22.50ms max=119.60ms count=12
+I/flutter ( 6513): ERROS DE UI (0): 
+I/flutter ( 6513): 03:29 +1: (tearDownAll)
+I/Choreographer( 6513): Skipped 38 frames!  The application may be doing too much work on its main thread.
+I/flutter ( 6513): 03:29 +2: All tests passed!
+D/EGL_emulation( 6513): app_time_stats: avg=7761.69ms min=7761.69ms max=7761.69ms count=1
+All tests passed.
