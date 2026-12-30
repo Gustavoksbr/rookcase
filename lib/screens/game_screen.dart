@@ -29,6 +29,7 @@ import 'engine_settings_screen.dart';
 import 'game_info_screen.dart';
 import '../i18n.dart';
 import '../widgets/site_icon.dart';
+import '../widgets/responsive.dart';
 
 enum GameMode { edit, analysis }
 
@@ -938,6 +939,62 @@ class _GameScreenState extends State<GameScreen> {
         // o usuário escolhe o tamanho arrastando a alça abaixo do tabuleiro
         final boardSize = minBoard + (maxBoard - minBoard) * (_boardFraction ?? _savedFraction);
         // no tabuleiro de árvore a sua linha continua visível embaixo da árvore
+
+        // PC/tela larga: como no Lichess, o tabuleiro à esquerda (na altura da tela) e, ao
+        // lado, motor, explorador/árvore, lances e botões, todos juntos
+        if (c.maxWidth >= kWideWidth && c.maxWidth > c.maxHeight * 1.2) {
+          final sideW = (c.maxWidth * 0.36).clamp(340.0, 560.0);
+          final wBoard = math.max(
+              240.0, math.min(c.maxHeight - stripH - 2 * barsH - 24, c.maxWidth - sideW - evalBar - 40));
+          final colH = wBoard + 2 * barsH;
+          return Column(
+            children: [
+              SizedBox(key: const ValueKey('strip'), height: stripH, child: _isDraftBoard ? _draftStrip() : _modeStrip()),
+              Expanded(
+                child: Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Column(mainAxisSize: MainAxisSize.min, children: [
+                        if (bars) _barRow(const ValueKey('bar-top'), _orientation.opposite, wBoard + evalBar, wClock, bClock),
+                        KeyedSubtree(key: const ValueKey('board'), child: _boardArea(wBoard, evalBar)),
+                        if (bars) _barRow(const ValueKey('bar-bottom'), _orientation, wBoard + evalBar, wClock, bClock),
+                      ]),
+                      const SizedBox(width: 12),
+                      Container(
+                        width: sideW,
+                        height: colH,
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(children: [
+                          if (_engineOn) KeyedSubtree(key: const ValueKey('engine'), child: _enginePanel(_engineExpanded, canExpand: true)),
+                          Expanded(
+                            child: !_explorerOn
+                                ? _movesView()
+                                : Column(children: [
+                                    Expanded(
+                                      flex: 3,
+                                      child: ExplorerPanel(
+                                          position: _current.position, onMove: (m) => _onMove(m), treeFolderId: _treeFolderId),
+                                    ),
+                                    _movesToggle(),
+                                    if (!_settings.movesCollapsed) Expanded(flex: 2, child: _movesView()),
+                                  ]),
+                          ),
+                          SizedBox(height: bottomH, child: _bottomBar()),
+                        ]),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
 
         return Column(
           children: [

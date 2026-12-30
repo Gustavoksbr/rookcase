@@ -101,6 +101,7 @@ if 'android:host="oauth"' not in m:
         '                <category android:name="android.intent.category.DEFAULT" />\n'
         '                <category android:name="android.intent.category.BROWSABLE" />\n'
         '                <data android:scheme="${applicationId}" android:host="oauth" />\n'
+        '                <data android:scheme="${applicationId}" android:host="login-callback" />\n'
         '            </intent-filter>'
     )
     m, n = re.subn(r'(<activity\b[^>]*android:name="\.MainActivity"[^>]*>)', lambda x: x.group(1) + link, m, count=1)

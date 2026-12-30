@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:chessground/chessground.dart';
@@ -6,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../auto_backup.dart';
+import '../cloud.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -319,6 +321,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Text(tr(LichessAccount.instance.connected ? 'Desconectar' : 'Conectar')),
             ),
           ),
+          if (Cloud.instance.available) ...[
+            SectionHeader(tr('Nuvem (opcional)')),
+            const _CloudTile(),
+          ],
           SectionHeader(tr('Backup')),
           if (!kIsWeb) const _AutoBackupTile(), // web: o backup é o botão de baixar
           ListTile(
@@ -465,6 +471,113 @@ class _AutoBackupTileState extends State<_AutoBackupTile> {
             child: TextButton(onPressed: _busy ? null : _now, child: Text(tr(_busy ? 'Salvando…' : 'Fazer backup agora'))),
           ),
         ),
+    ]);
+  }
+}
+
+/// Backup na nuvem: entrar com Google, enviar e restaurar.
+class _CloudTile extends StatefulWidget {
+  const _CloudTile();
+
+  @override
+  State<_CloudTile> createState() => _CloudTileState();
+}
+
+class _CloudTileState extends State<_CloudTile> {
+  final cloud = Cloud.instance;
+  StreamSubscription<Object>? _sub;
+  DateTime? _last;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = cloud.changes.listen((_) => _refresh());
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    DateTime? last;
+    try {
+      last = await cloud.lastBackup();
+    } catch (_) {}
+    if (mounted) setState(() => _last = last);
+  }
+
+  Future<void> _run(Future<String> Function() job) async {
+    setState(() => _busy = true);
+    String msg;
+    try {
+      msg = await job();
+    } catch (e) {
+      msg = tr('Não deu certo: ${friendlyError(e)}');
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    toast(context, msg, important: true);
+    _refresh();
+  }
+
+  String _date(DateTime d) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(d.day)}/${two(d.month)}/${d.year} ${two(d.hour)}:${two(d.minute)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final u = cloud.user;
+    if (u == null) {
+      return ListTile(
+        leading: const Icon(Icons.cloud_outlined),
+        title: Text(tr('Entrar com Google')),
+        subtitle: Text(tr('Para guardar um backup da biblioteca na sua conta e restaurar em outro aparelho ou no navegador. Sem entrar, tudo fica só neste aparelho.')),
+        onTap: _busy ? null : () => _run(() async {
+          await cloud.signIn();
+          return tr('Abrindo o login do Google…');
+        }),
+      );
+    }
+    final who = u.email ?? u.userMetadata?['full_name']?.toString() ?? '';
+    return Column(children: [
+      ListTile(
+        leading: const Icon(Icons.cloud_done_outlined),
+        title: Text(tr('Conectado: $who')),
+        subtitle: Text(_last == null ? tr('Nenhum backup na nuvem ainda.') : tr('Último backup na nuvem: ${_date(_last!)}')),
+      ),
+      ListTile(
+        leading: const Icon(Icons.cloud_upload_outlined),
+        title: Text(tr('Enviar backup para a nuvem')),
+        subtitle: Text(tr('Toda a biblioteca, com as pastas (substitui o backup anterior)')),
+        enabled: !_busy,
+        onTap: () => _run(() async => tr('${await cloud.upload()} partida(s) enviadas para a nuvem.')),
+      ),
+      ListTile(
+        leading: const Icon(Icons.cloud_download_outlined),
+        title: Text(tr('Restaurar da nuvem')),
+        subtitle: Text(tr('Importa as partidas do backup; as que já estão aqui ficam como estão')),
+        enabled: !_busy && _last != null,
+        onTap: () async {
+          final ok = await confirm(context, tr('Restaurar da nuvem'),
+              tr('Importar o backup de ${_date(_last!)}? As partidas que já estão neste aparelho ficam como estão.'),
+              action: tr('Restaurar'));
+          if (ok && mounted) _run(() async => tr('${await cloud.restore()} partida(s) importadas da nuvem, com as pastas.'));
+        },
+      ),
+      ListTile(
+        leading: const Icon(Icons.logout),
+        title: Text(tr('Sair da conta')),
+        enabled: !_busy,
+        onTap: () => _run(() async {
+          await cloud.signOut();
+          return tr('Você saiu. A biblioteca deste aparelho continua aqui.');
+        }),
+      ),
     ]);
   }
 }

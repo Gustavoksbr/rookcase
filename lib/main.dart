@@ -2,6 +2,7 @@ import 'package:chessground/chessground.dart';
 import 'package:flutter/material.dart';
 
 import 'auto_backup.dart';
+import 'cloud.dart';
 import 'platform/app_http.dart';
 import 'platform/db_factory.dart';
 import 'package:flutter/services.dart';
@@ -37,6 +38,7 @@ Future<void> _main() async {
   await LibraryDb.instance.backfillIds();
   await migrateOldOpponents();
   await LichessAccount.instance.load();
+  await Cloud.instance.init(); // nuvem opcional (Supabase): só usada se a pessoa entrar
   PositionIndexer.instance.catchUp(); // índice da árvore, em segundo plano
   DownloadService.instance.init(); // downloads com notificação, continuam com o app fechado
   runApp(const ChessBookcaseApp());
@@ -69,7 +71,7 @@ class ChessBookcaseApp extends StatelessWidget {
         // o login do Lichess volta para o app por com.rookcase://oauth/callback?code=…
         onGenerateRoute: (settings) {
           final name = settings.name ?? '';
-          if (!LichessAccount.instance.handleCallback(name)) return null;
+          if (!LichessAccount.instance.handleCallback(name) && !Cloud.instance.handleCallback(name)) return null;
           return PageRouteBuilder<void>(
             opaque: false,
             pageBuilder: (ctx, _, __) {

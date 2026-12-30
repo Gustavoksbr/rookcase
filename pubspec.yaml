@@ -19,6 +19,8 @@ dependencies:
   path_provider: ^2.1.6
   shared_preferences: ^2.5.6
   flutter_secure_storage: ^11.2.0
+  # backup na nuvem (opcional): login com Google e arquivos no Supabase
+  supabase_flutter: ^2.10.0
   device_info_plus: ^13.0.0
   share_plus: ^13.3.1
   url_launcher: ^6.3.1

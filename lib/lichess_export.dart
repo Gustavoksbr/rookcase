@@ -86,6 +86,8 @@ class LichessAccount {
   /// O navegador voltou para o app com com.rookcase://oauth/callback?code=…
   bool handleCallback(String route) {
     if (!route.contains('code=') && !route.contains('error=')) return false;
+    // com.rookcase://oauth/callback?… (o login do Google na nuvem volta em /?code=…)
+    if (route.startsWith('/') && !route.startsWith('/callback')) return false;
     final uri = Uri.parse(route.startsWith('/') ? '$kAppId://oauth$route' : route);
     final p = _pending;
     if (p != null && !p.isCompleted) p.complete(uri);

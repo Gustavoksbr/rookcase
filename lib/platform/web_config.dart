@@ -10,3 +10,7 @@ const kSupabaseAnon = String.fromEnvironment('SUPABASE_ANON',
 
 /// Sites que o navegador não consegue ler direto: vão pelo intermediário.
 final kProxiedHosts = RegExp(r'^((s\d+\.)?chess-results\.com|(www\.|ratings\.)?fide\.com)$', caseSensitive: false);
+
+/// Chave publicável (pública por definição) do projeto rookcase no Supabase.
+const kSupabasePublishable =
+    String.fromEnvironment('SUPABASE_PUBLISHABLE', defaultValue: 'sb_publishable_72H3xQ83cSc0UZaz9QL69g_6d68e91D');
