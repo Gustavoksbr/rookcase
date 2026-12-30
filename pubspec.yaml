@@ -25,6 +25,9 @@ dependencies:
   flutter_foreground_task: '>=9.1.0 <12.0.0'
   file_picker: ^13.3.2
   http: ^1.6.0
+  # versão web: SQLite em WebAssembly e APIs do navegador
+  sqflite_common_ffi_web: '>=0.4.0 <3.0.0'
+  web: '>=1.0.0 <3.0.0'
   crypto: ^3.0.6
 
 dev_dependencies:

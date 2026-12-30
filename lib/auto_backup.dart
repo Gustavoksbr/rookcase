@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'db/library_db.dart';
 import 'library_actions.dart' show gamesPgnText;
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Backup automático: uma vez por semana, um .pgn com toda a biblioteca (com as pastas)
 /// em Download/Rookcase. Fica fora do app, então sobrevive a desinstalar. Guarda os 4 últimos.
@@ -28,7 +29,7 @@ class AutoBackup {
   /// Faz o backup se estiver ligado e já passou uma semana.
   static Future<void> maybeRun() async {
     try {
-      if (!Platform.isAndroid || !await enabled()) return;
+      if (kIsWeb || !Platform.isAndroid || !await enabled()) return;
       final now = DateTime.now().millisecondsSinceEpoch;
       if (now - await last() < _every.inMilliseconds) return;
       await runNow();

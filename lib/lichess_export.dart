@@ -14,6 +14,7 @@ import 'crash_log.dart';
 import 'db/models.dart';
 import 'widgets/common.dart';
 import 'i18n.dart';
+import 'platform/oauth.dart';
 
 /// Enviar partidas para o Lichess: abrir uma partida na análise (sem conta) e criar ou
 /// completar estudos na conta do usuário (login oficial do Lichess, OAuth com PKCE: o app
@@ -26,6 +27,9 @@ const _clientId = 'rookcase';
 /// com.rookcase na Play Store; com.rookcase.dev na versão do GitHub (instala ao lado).
 const kAppId = String.fromEnvironment('APP_ID', defaultValue: 'com.rookcase');
 const redirectUri = '$kAppId://oauth/callback';
+
+/// Na web, a página oauth.html do próprio site.
+String get _redirect => oauthRedirect(redirectUri);
 const _ua = 'Rookcase (github.com/Gustavoksbr/rookcase)';
 
 class LichessAccount {
@@ -104,14 +108,15 @@ class LichessAccount {
     final url = Uri.parse('$_host/oauth').replace(queryParameters: {
       'response_type': 'code',
       'client_id': _clientId,
-      'redirect_uri': redirectUri,
+      'redirect_uri': _redirect,
       'code_challenge_method': 'S256',
       'code_challenge': challengeFor(verifier),
       'scope': 'study:read study:write',
       'state': state,
     });
     _pending = Completer<Uri>();
-    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) return 'não consegui abrir o navegador';
+    listenOAuth(handleCallback);
+    if (!await openOAuth(url)) return 'não consegui abrir o navegador';
     final Uri back;
     try {
       back = await _pending!.future.timeout(const Duration(minutes: 10));
@@ -125,7 +130,7 @@ class LichessAccount {
       'grant_type': 'authorization_code',
       'code': code,
       'code_verifier': verifier,
-      'redirect_uri': redirectUri,
+      'redirect_uri': _redirect,
       'client_id': _clientId,
     });
     if (r.statusCode != 200) return 'o Lichess recusou o login (${r.statusCode})';

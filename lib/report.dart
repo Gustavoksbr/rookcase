@@ -28,7 +28,7 @@ Future<String> diagnostics(BuildContext context) async {
     final a = await DeviceInfoPlugin().androidInfo;
     lines.add('Android ${a.version.release} (SDK ${a.version.sdkInt}) · ${a.manufacturer} ${a.model}');
   } catch (_) {
-    lines.add('${Platform.operatingSystem} ${Platform.operatingSystemVersion}');
+    lines.add(kIsWeb ? 'web' : '${Platform.operatingSystem} ${Platform.operatingSystemVersion}');
   }
   lines.add('Tela ${mq.size.width.round()}×${mq.size.height.round()} dp · fonte ${mq.textScaler.scale(1).toStringAsFixed(2)}× · '
       'idioma $appLang');

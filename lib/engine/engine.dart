@@ -1,12 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:dartchess/dartchess.dart' hide File;
+import 'package:dartchess/dartchess.dart';
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
-import 'package:multistockfish/multistockfish.dart';
-import 'package:path_provider/path_provider.dart';
+
+import 'uci_backend.dart';
 
 import '../settings.dart';
 import '../crash_log.dart';
@@ -75,7 +73,7 @@ class EngineController extends ChangeNotifier {
   /// Um único motor para o app inteiro (o plugin só permite um por versão).
   static final EngineController instance = EngineController._();
 
-  Stockfish? _sf;
+  UciProcess? _sf;
   Object? _owner;
   bool _starting = false;
   String? error;
@@ -104,7 +102,7 @@ class EngineController extends ChangeNotifier {
   EngineLine? get best => lines.isEmpty ? null : lines.first;
 
   String get engineName =>
-      AppSettings.instance.engineFlavor == EngineFlavor.full ? 'Stockfish 19' : 'Stockfish 19 lite';
+      kNnueSupported && AppSettings.instance.engineFlavor == EngineFlavor.full ? 'Stockfish 19' : 'Stockfish 19 lite';
 
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -117,19 +115,7 @@ class EngineController extends ChangeNotifier {
     _notify();
     try {
       final s = AppSettings.instance;
-      if (s.engineFlavor == EngineFlavor.full) {
-        final file = await NnueService.instance.file();
-        if (!await file.exists()) {
-          throw Exception('Baixe a rede neural completa em Ajustes › Motor, ou use a versão lite.');
-        }
-        _sf = await Stockfish.create(
-          flavor: StockfishFlavor.latestNoNNUE,
-          nnuePath: file.path,
-          onStdout: _onLine,
-        );
-      } else {
-        _sf = await Stockfish.create(flavor: StockfishFlavor.light, onStdout: _onLine);
-      }
+      _sf = await UciProcess.start(full: kNnueSupported && s.engineFlavor == EngineFlavor.full, onStdout: _onLine);
       _appliedThreads = -1;
       _appliedHash = -1;
     } catch (e) {
@@ -319,53 +305,35 @@ class NnueService extends ChangeNotifier {
   static final NnueService instance = NnueService._();
 
   static const sizeMb = 70;
-  static final url = Uri.parse('https://lichess1.org/assets/lifat/nnue/${Stockfish.latestNNUE}');
+
+  /// Na web não existe (sempre a versão lite).
+  static bool get supported => kNnueSupported;
 
   double? progress;
   String? error;
 
-  Future<File> file() async {
-    final dir = await getApplicationSupportDirectory();
-    return File('${dir.path}/${Stockfish.latestNNUE}');
-  }
-
-  Future<bool> isDownloaded() async => (await file()).exists();
+  Future<bool> isDownloaded() => nnueExists();
 
   Future<void> download() async {
     if (progress != null) return;
     progress = 0;
     error = null;
     notifyListeners();
-    final target = await file();
-    final tmp = File('${target.path}.part');
-    final client = http.Client();
     try {
-      final res = await client.send(http.Request('GET', url));
-      if (res.statusCode != 200) throw Exception('HTTP ${res.statusCode}');
-      final total = res.contentLength ?? 73087040;
-      var received = 0;
-      final sink = tmp.openWrite();
-      await for (final chunk in res.stream) {
-        sink.add(chunk);
-        received += chunk.length;
-        progress = received / total;
+      await nnueDownload((p) {
+        progress = p;
         notifyListeners();
-      }
-      await sink.close();
-      await tmp.rename(target.path);
+      });
     } catch (e) {
       error = 'Falha no download: ${friendlyError(e)}';
-      if (await tmp.exists()) await tmp.delete();
     } finally {
-      client.close();
       progress = null;
       notifyListeners();
     }
   }
 
   Future<void> delete() async {
-    final f = await file();
-    if (await f.exists()) await f.delete();
+    await nnueDelete();
     notifyListeners();
   }
 }

@@ -18,6 +18,7 @@ import 'otb_search.dart';
 import 'position_index.dart' show PositionIndexer;
 import 'prep_filter.dart';
 import '../i18n.dart';
+import '../platform/heavy.dart';
 
 const kChesscom = 'Chess.com';
 const kLichess = 'Lichess';
@@ -472,7 +473,7 @@ List<_Parsed> _parseBatch(List<(String, String)> items, String userLower, String
 
 /// Função de nível superior: o isolate recebe só estes argumentos (nada da tela).
 Future<List<_Parsed>> _parseInIsolate(List<(String, String)> items, String userLower, String tsv) =>
-    Isolate.run(() => _parseBatch(items, userLower, tsv));
+    heavy(() => _parseBatch(items, userLower, tsv));
 
 int? _gameTime(PgnGame<PgnNodeData> pg) {
   final d = RegExp(r'^(\d{4})\.(\d{2})\.(\d{2})$').firstMatch(pg.headers['UTCDate'] ?? '');

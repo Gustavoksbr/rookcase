@@ -1,9 +1,9 @@
-import 'dart:isolate';
 
 import 'package:dartchess/dartchess.dart';
 
 import '../chess/move_tree.dart';
 import '../db/models.dart';
+import '../platform/heavy.dart';
 
 /// Estatística de um lance numa posição (como no OpeningTree).
 class TreeMove {
@@ -36,13 +36,13 @@ class OpeningTree {
   static Future<OpeningTree> build(List<GameRecord> list, {int maxPly = 50}) {
     final lite = _lite(list);
     if (lite.length < 30) return Future.value(_buildSync(lite, maxPly));
-    return Isolate.run(() => _buildSync(lite, maxPly));
+    return heavy(() => _buildSync(lite, maxPly));
   }
 
   /// Monta a árvore e já devolve como PGN com variantes (tudo fora da tela principal).
   static Future<String> buildMovetext(List<GameRecord> list, {int maxPly = 50, int maxNodes = 4000}) {
     final lite = _lite(list);
-    return Isolate.run(() => _buildSync(lite, maxPly).toMoveTree(maxNodes: maxNodes).toMovetext());
+    return heavy(() => _buildSync(lite, maxPly).toMoveTree(maxNodes: maxNodes).toMovetext());
   }
 
   static List<GameRecord> _lite(List<GameRecord> list) => [

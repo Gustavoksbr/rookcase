@@ -28,7 +28,7 @@ class DownloadService implements DownloadRemote {
 
   /// Chamado no início do app.
   void init() {
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return;
     try {
       FlutterForegroundTask.initCommunicationPort();
       FlutterForegroundTask.init(

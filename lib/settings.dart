@@ -19,7 +19,7 @@ class AppSettings extends ChangeNotifier {
 
   static const hashOptions = <int>[16, 32, 64, 128, 256, 512];
 
-  int get maxThreads => max(1, Platform.numberOfProcessors);
+  int get maxThreads => kIsWeb ? 1 : max(1, Platform.numberOfProcessors); // web: Stockfish de um núcleo
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();

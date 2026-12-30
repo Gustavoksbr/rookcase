@@ -7,6 +7,7 @@ import '../chess/move_tree.dart';
 import '../db/library_db.dart';
 import '../db/models.dart';
 import 'opening_tree.dart';
+import '../platform/heavy.dart';
 
 /// Até que meio-lance cada partida entra no índice (25 lances de cada lado).
 const kIndexPlies = 50;
@@ -52,7 +53,7 @@ Map<int, List<(int, int, String)>> _rowsFor(List<(int, String, String)> games) {
 }
 
 Future<Map<int, List<(int, int, String)>>> _rowsInIsolate(List<(int, String, String)> games) =>
-    Isolate.run(() => _rowsFor(games));
+    heavy(() => _rowsFor(games));
 
 /// Mantém o índice de posições em dia, em segundo plano e fora da tela principal.
 class PositionIndexer extends ChangeNotifier {

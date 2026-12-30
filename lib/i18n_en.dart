@@ -801,4 +801,5 @@ const kEn = <String, String>{
   'Não consegui fazer o backup: {}': 'Couldn\'t back up: {}',
   'Nada para salvar (biblioteca vazia ou Android anterior ao 10).': 'Nothing to save (empty library or Android older than 10).',
   'Backup salvo em {}.': 'Backup saved to {}.',
+  'A rede neural completa não está disponível na versão web.': 'The full neural network is not available in the web version.',
 };

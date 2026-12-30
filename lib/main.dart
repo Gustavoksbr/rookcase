@@ -2,6 +2,8 @@ import 'package:chessground/chessground.dart';
 import 'package:flutter/material.dart';
 
 import 'auto_backup.dart';
+import 'platform/app_http.dart';
+import 'platform/db_factory.dart';
 import 'package:flutter/services.dart';
 
 import 'chess/openings.dart';
@@ -21,7 +23,11 @@ import 'settings.dart';
 import 'theme.dart';
 import 'i18n.dart';
 
-Future<void> main() async {
+// Na web, o HTTP passa pelo intermediário onde precisa e o banco fica no navegador.
+Future<void> main() => withAppHttp(_main);
+
+Future<void> _main() async {
+  setupDbFactory();
   WidgetsFlutterBinding.ensureInitialized();
   await CrashLog.init();
   await AppSettings.instance.load();

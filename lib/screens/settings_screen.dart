@@ -319,7 +319,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           SectionHeader(tr('Backup')),
-          const _AutoBackupTile(),
+          if (!kIsWeb) const _AutoBackupTile(), // web: o backup é o botão de baixar
           ListTile(
             leading: const Icon(Icons.download_outlined),
             title: Text(tr('Baixar backup (.pgn)')),

@@ -101,18 +101,20 @@ class _EngineSettingsScreenState extends State<EngineSettingsScreen> {
                     title: Text(tr('Stockfish 19 · lite')),
                     subtitle: Text(tr('Já vem no app · mais leve, gasta menos bateria')),
                   ),
-                  const Divider(height: 1),
-                  RadioListTile<EngineFlavor>(
+                  // na web só existe a lite (a rede completa tem 70 MB)
+                  if (NnueService.supported) const Divider(height: 1),
+                  if (NnueService.supported) RadioListTile<EngineFlavor>(
                     value: EngineFlavor.full,
                     title: Text(tr('Stockfish 19 · rede completa')),
                     subtitle: Text(tr(_hasNet
                         ? 'Mais forte · rede baixada'
                         : 'Mais forte · requer baixar ${NnueService.sizeMb} MB uma única vez')),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    child: _netControls(),
-                  ),
+                  if (NnueService.supported)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: _netControls(),
+                    ),
                 ],
               ),
             ),

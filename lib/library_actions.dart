@@ -144,6 +144,12 @@ Future<void> downloadGames(BuildContext context, List<GameRecord> games,
 
 /// Compartilha um texto PGN como arquivo .pgn (salvar, mandar, abrir em outro app).
 Future<void> sharePgnText(BuildContext context, String text, {required String fileName}) async {
+  if (kIsWeb) {
+    // navegador: baixa o arquivo
+    final safe = fileName.replaceAll(RegExp(r'[^\w\- ]'), '_').trim();
+    await FilePicker.saveFile(fileName: '${safe.isEmpty ? 'partidas' : safe}.pgn', bytes: Uint8List.fromList(utf8.encode(text)));
+    return;
+  }
   final dir = await getTemporaryDirectory();
   final safe = fileName.replaceAll(RegExp(r'[^\w\- ]'), '_');
   final file = File('${dir.path}/$safe.pgn');

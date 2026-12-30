@@ -80,10 +80,11 @@ jobs:
 
       - run: flutter --version
       # com o pubspec.lock no repositório, usa exatamente as versões dele
-      - run: if git ls-files --error-unmatch pubspec.lock >/dev/null 2>&1; then flutter pub get --enforce-lockfile; else flutter pub get; fi
+      - run: flutter pub get
 
       # sem pubspec.lock no repositório: mostra o gerado, para ser copiado para o repositório
-      - run: if ! git ls-files --error-unmatch pubspec.lock >/dev/null 2>&1; then echo "=====LOCK-INICIO====="; cat pubspec.lock; echo "=====LOCK-FIM====="; fi
+      # dependência nova: mostra o pubspec.lock atualizado, para ser copiado para o repositório
+      - run: if ! git diff --quiet -- pubspec.lock; then echo "=====LOCK-INICIO====="; cat pubspec.lock; echo "=====LOCK-FIM====="; fi
       - name: Build APK
         # STORE=github liga o "Verificar atualização" (a versão da Play Store sai com STORE=play)
         run: |
