@@ -13,6 +13,7 @@ flutter --version
 flutter create --platforms=web --project-name chess_bookcase . >/dev/null
 python3 tool/patch_web.py
 flutter pub get
+python3 tool/patch_dart2js.py
 # SQLite em WebAssembly + service worker do sqflite (vão para web/)
 dart run sqflite_common_ffi_web:setup --force
 # Stockfish 19 lite (um núcleo, 1,8 MB), em web/stockfish/

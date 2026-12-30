@@ -21,6 +21,7 @@ import 'theme.dart';
 import 'widgets/common.dart';
 import 'i18n.dart';
 import 'widgets/site_icon.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 final _db = LibraryDb.instance;
 

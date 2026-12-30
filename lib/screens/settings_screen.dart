@@ -20,6 +20,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import 'engine_settings_screen.dart';
 import '../i18n.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});

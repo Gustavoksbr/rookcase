@@ -12,6 +12,7 @@ import '../i18n.dart';
 import 'opponents.dart';
 import '../settings.dart';
 import '../crash_log.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Download das partidas num serviço do Android com notificação: continua mesmo
 /// com o app fechado. O app só manda comandos e mostra o progresso que recebe.

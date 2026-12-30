@@ -10,6 +10,7 @@ import 'i18n.dart';
 import 'lichess_export.dart' show LichessAccount;
 import 'settings.dart';
 import 'updater.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// "Relatar um problema": monta um resumo do aparelho e do app (sem partidas nem
 /// nomes) e abre um e-mail ou uma issue no GitHub já preenchidos. Nada é enviado
