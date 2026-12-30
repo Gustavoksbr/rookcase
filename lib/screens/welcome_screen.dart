@@ -89,18 +89,18 @@ class _IntroStep extends StatelessWidget {
         ? const [
             (Icons.collections_bookmark_outlined, 'A library in folders',
                 'Keep tournament games, openings and studies. Import PGN files, Lichess studies and Chess.com collections.'),
-            (Icons.person_search_outlined, 'Prep against opponents',
+            (Icons.person_search_outlined, 'Games of a player',
                 'Type their Chess.com or Lichess username or FIDE player: the app downloads their games, over-the-board ones included, and builds a tree of what they play.'),
             (Icons.insights_outlined, 'Analyze and study',
-                'Stockfish on your phone, opening explorer, variations and comments. Send games to Lichess studies whenever you want.'),
+                'Stockfish on your device, opening explorer, variations and comments. Send games to Lichess studies whenever you want.'),
           ]
         : const [
             (Icons.collections_bookmark_outlined, 'Uma biblioteca em pastas',
                 'Guarde partidas de torneios, aberturas e estudos. Importe PGN, estudos do Lichess e coleções do Chess.com.'),
-            (Icons.person_search_outlined, 'Prep contra jogadores',
+            (Icons.person_search_outlined, 'Partidas de um jogador',
                 'Digite o usuário do Chess.com ou do Lichess, ou o jogador FIDE: o app baixa as partidas dele, inclusive as presenciais, e monta a árvore do que ele joga.'),
             (Icons.insights_outlined, 'Analise e estude',
-                'Stockfish no próprio celular, explorador de aberturas, variantes e comentários. Envie partidas para estudos do Lichess quando quiser.'),
+                'Stockfish no próprio aparelho, explorador de aberturas, variantes e comentários. Envie partidas para estudos do Lichess quando quiser.'),
           ];
     return Column(
       children: [
@@ -152,8 +152,8 @@ class _IntroStep extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 en
-                    ? 'Free, no ads, open source. Your data stays on your phone.'
-                    : 'Gratuito, sem anúncios, código aberto. Seus dados ficam no seu celular.',
+                    ? 'Free, no ads, open source. Your data stays on your device.'
+                    : 'Gratuito, sem anúncios, código aberto. Seus dados ficam no seu aparelho.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
               ),

@@ -23,6 +23,7 @@ import 'folder_info_screen.dart';
 import '../main.dart';
 import '../i18n.dart';
 import '../widgets/site_icon.dart';
+import '../widgets/responsive.dart';
 
 class FolderScreen extends StatefulWidget {
   const FolderScreen({super.key, required this.folderId, this.colorView});
@@ -281,15 +282,10 @@ class _FolderScreenState extends State<FolderScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        FloatingActionButton(
-          heroTag: 'add',
-          tooltip: tr('Nova pasta ou partida'),
-          onPressed: () async {
-            await showAddMenu(context, widget.folderId);
-            _load();
-          },
-          child: const Icon(Icons.add, size: 28),
-        ),
+        addFab(context, heroTag: 'add', onPressed: () async {
+          await showAddMenu(context, widget.folderId);
+          _load();
+        }),
       ],
     );
   }

@@ -19,6 +19,14 @@ Sua estante de xadrez para Android: partidas, aberturas e o que cada jogador jog
 - **Exportar**: PGN (partida, pasta ou biblioteca inteira), backup que recria as pastas (também automático, toda semana) e envio para estudos do Lichess.
 - Gratuito, sem anúncios, código aberto. Seus dados ficam no seu celular ([política de privacidade](https://gustavoksbr.github.io/rookcase/privacy.html)).
 
+## Usar no navegador (PC ou qualquer aparelho)
+
+**[rookcase.vercel.app](https://rookcase.vercel.app)**: a mesma biblioteca, o tabuleiro, a árvore, o Stockfish e os downloads de jogadores (Lichess, Chess.com e FIDE), sem instalar nada. As partidas ficam salvas no próprio navegador; use **Ajustes › Backup** para baixar uma cópia de vez em quando, porque limpar os dados do navegador apaga a biblioteca.
+
+- Precisa de navegador recente (Chrome/Edge 119+, Firefox 120+, Safari 18.2+): o app roda em WebAssembly.
+- Na web o motor é o Stockfish 19 lite (um núcleo) e os downloads só rodam com a aba aberta.
+- No PC, setas ← → andam pelos lances, ↑ ↓ vão ao início e ao fim, F vira o tabuleiro e o clique direito abre o menu de uma pasta ou partida.
+
 ## Instalar no celular
 
 **Google Play**: [Rookcase](https://play.google.com/store/apps/details?id=com.rookcase). Por enquanto em teste fechado; o link só abre para quem está na lista de testadores.

@@ -22,6 +22,7 @@ import 'screens/settings_screen.dart';
 import 'settings.dart';
 import 'theme.dart';
 import 'i18n.dart';
+import 'widgets/responsive.dart';
 
 // Na web, o HTTP passa pelo intermediário onde precisa e o banco fica no navegador.
 Future<void> main() => withAppHttp(_main);
@@ -167,8 +168,34 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
+  /// As abas, com a mesma chave em qualquer largura: trocar entre celular e PC (ao
+  /// redimensionar a janela) não perde a tela aberta.
+  final _tabsKey = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= kWideWidth;
+    final tabs = IndexedStack(
+      key: _tabsKey,
+      index: _index,
+      children: [
+        for (var i = 0; i < 3; i++)
+          _visited.contains(i)
+              // no PC, Biblioteca e Ajustes ficam numa coluna centralizada; o Tabuleiro usa a tela toda
+              ? Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: i == 1 ? double.infinity : kContentMaxWidth),
+                    child: Navigator(
+                      key: _navKeys[i],
+                      onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => _root(i)),
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+      ],
+    );
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -185,29 +212,43 @@ class _HomeShellState extends State<HomeShell> {
       child: Scaffold(
         // cada tela decide se encolhe com o teclado (o tabuleiro não encolhe)
         resizeToAvoidBottomInset: false,
-        body: IndexedStack(
-          index: _index,
-          children: [
-            for (var i = 0; i < 3; i++)
-              _visited.contains(i)
-                  ? Navigator(
-                      key: _navKeys[i],
-                      onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => _root(i)),
-                    )
-                  : const SizedBox.shrink(),
-          ],
-        ),
-        bottomNavigationBar: NavigationBar(
-          height: 56,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          selectedIndex: _index,
-          onDestinationSelected: _select,
-          destinations: [
-            NavigationDestination(icon: Icon(Icons.collections_bookmark_outlined), label: tr('Biblioteca')),
-            NavigationDestination(icon: Icon(Icons.grid_on), label: tr('Tabuleiro')),
-            NavigationDestination(icon: Icon(Icons.settings_outlined), label: tr('Ajustes')),
-          ],
-        ),
+        body: wide
+            ? Row(children: [
+                NavigationRail(
+                  extended: width >= kRailExtendedWidth,
+                  labelType: width >= kRailExtendedWidth ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+                  selectedIndex: _index,
+                  onDestinationSelected: _select,
+                  leading: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.asset('assets/icon/logo-512.png', width: 36, height: 36),
+                    ),
+                  ),
+                  destinations: [
+                    NavigationRailDestination(icon: const Icon(Icons.collections_bookmark_outlined), label: Text(tr('Biblioteca'))),
+                    NavigationRailDestination(icon: const Icon(Icons.grid_on), label: Text(tr('Tabuleiro'))),
+                    NavigationRailDestination(icon: const Icon(Icons.settings_outlined), label: Text(tr('Ajustes'))),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: tabs),
+              ])
+            : tabs,
+        bottomNavigationBar: wide
+            ? null
+            : NavigationBar(
+                height: 56,
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                selectedIndex: _index,
+                onDestinationSelected: _select,
+                destinations: [
+                  NavigationDestination(icon: const Icon(Icons.collections_bookmark_outlined), label: tr('Biblioteca')),
+                  NavigationDestination(icon: const Icon(Icons.grid_on), label: tr('Tabuleiro')),
+                  NavigationDestination(icon: const Icon(Icons.settings_outlined), label: tr('Ajustes')),
+                ],
+              ),
       ),
     );
   }

@@ -138,6 +138,7 @@ class GameTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
+      onSecondaryTap: onLongPress, // PC: clique direito = toque longo
       child: Container(
         constraints: const BoxConstraints(minHeight: 62),
         padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
@@ -217,6 +218,7 @@ class FolderTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
+      onSecondaryTap: onLongPress, // PC: clique direito = toque longo
       child: Container(
         height: compact ? 52 : 64,
         padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),

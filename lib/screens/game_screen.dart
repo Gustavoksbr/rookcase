@@ -905,7 +905,7 @@ class _GameScreenState extends State<GameScreen> {
         ),
       );
     }
-    return Scaffold(
+    return _keys(Scaffold(
       // o teclado (ao comentar) não espreme o tabuleiro: o diálogo fica por cima
       resizeToAvoidBottomInset: false,
       appBar: _appBar(),
@@ -978,8 +978,23 @@ class _GameScreenState extends State<GameScreen> {
           ],
         );
       }),
-    );
+    ));
   }
+
+  /// Teclado (PC): ← → lance anterior/próximo, ↑ início, ↓ fim (também Home/End), F vira
+  /// o tabuleiro. Num campo de texto, as setas continuam sendo do campo.
+  Widget _keys(Widget child) => CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): _prev,
+          const SingleActivator(LogicalKeyboardKey.arrowRight): _next,
+          const SingleActivator(LogicalKeyboardKey.arrowUp): _first,
+          const SingleActivator(LogicalKeyboardKey.home): _first,
+          const SingleActivator(LogicalKeyboardKey.arrowDown): _last,
+          const SingleActivator(LogicalKeyboardKey.end): _last,
+          const SingleActivator(LogicalKeyboardKey.keyF): () => setState(() => _orientation = _orientation.opposite),
+        },
+        child: Focus(autofocus: true, child: child),
+      );
 
   /// Alça para aumentar/diminuir o tabuleiro arrastando (toque duplo: tamanho máximo).
   Widget _resizeHandle(double height, double range) {

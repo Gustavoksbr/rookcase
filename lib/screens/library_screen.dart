@@ -12,6 +12,7 @@ import '../widgets/common.dart';
 import 'folder_screen.dart';
 import '../main.dart';
 import '../i18n.dart';
+import '../widgets/responsive.dart';
 
 /// Tela inicial: pastas da raiz, partidas recentes e busca.
 class LibraryScreen extends StatefulWidget {
@@ -137,11 +138,7 @@ class LibraryScreenState extends State<LibraryScreen> {
         actions: [
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: tr('Nova pasta ou partida'),
-        onPressed: _add,
-        child: const Icon(Icons.add, size: 28),
-      ),
+      floatingActionButton: addFab(context, onPressed: _add),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
