@@ -19,6 +19,13 @@
 - Não dá para rodar Flutter no ambiente das IAs: o CI é o compilador. Depois de cada push, conferir até o passo "Publicar release".
 - Chave de assinatura só nos secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, alias `rookcase`).
 
+## Versão web (https://rookcase.vercel.app)
+- A Vercel compila a cada push na `main` (`vercel.json` → `tool/vercel_build.sh`): baixa o Flutter da mesma versão, gera `web/` (`flutter create` + `tool/patch_web.py`), junta o SQLite em WebAssembly e o Stockfish 19 lite (npm `stockfish`) e roda `flutter build web --wasm`.
+- O dartchess usa inteiros de 64 bits: o app roda em WebAssembly. O `tool/patch_dart2js.py` reescreve os literais grandes só para o dart2js (reserva em JS) compilar.
+- O que é diferente na web fica em `lib/platform/` (exports condicionais) e `lib/engine/uci_*.dart`: HTTP pelo intermediário, banco no navegador, login do Lichess por janela (`oauth.html`), Stockfish num Web Worker.
+- Intermediário: `api/proxy.js` (Vercel Function, mesmo endereço do site) repassa só chess-results e fide.com. Os dados da FIDE vêm da API do Lichess (tem CORS).
+- Supabase (projeto `rookcase`, ref `bikmzriutcqogeblowyg`): tem a mesma função em `supabase/functions/proxy` (reserva) e vai guardar o backup/sincronização na nuvem.
+
 ## Convenções do código
 - Pacote Dart: `chess_bookcase`.
 - Textos: `tr('texto em português')`; a tradução fica em `lib/i18n_en.dart` (`kEn`), com `{}` no lugar das partes variáveis. **Toda string nova precisa da tradução**, e não pode haver chave duplicada (conferir com um script antes do push).
