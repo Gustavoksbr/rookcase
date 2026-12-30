@@ -21,4 +21,5 @@ npm pack stockfish@19.0.2 --silent >/dev/null
 tar xzf stockfish-19.0.2.tgz package/bin/stockfish-19-lite-single.js package/bin/stockfish-19-lite-single.wasm
 cp package/bin/stockfish-19-lite-single.* web/stockfish/
 rm -rf package stockfish-19.0.2.tgz
-flutter build web --release --dart-define=STORE=web --no-web-resources-cdn
+# dartchess usa inteiros de 64 bits: só compila em WebAssembly (navegadores de 2024 em diante)
+flutter build web --release --wasm --dart-define=STORE=web --no-web-resources-cdn
