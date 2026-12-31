@@ -2,8 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "functions": { "api/proxy.js": { "maxDuration": 60 } },
-  "rewrites": [{ "source": "/((?!api/|assets/|stockfish/|logo).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/((?!api/|assets/|stockfish/|logo|flutter_service_worker).*)", "destination": "/index.html" }],
   "headers": [
+    { "source": "/flutter_service_worker.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
     { "source": "/stockfish/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
   ]
 }
