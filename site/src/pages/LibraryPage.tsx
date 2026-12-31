@@ -328,6 +328,9 @@ export default function LibraryPage() {
           ))}
         </div>
         <div className="toolbar">
+          <button className="btn btn-primary add-btn" title="Adicionar pasta ou partida" onClick={() => setModal({ kind: "add" })}>
+            <Icon name="add" size={20} /> Adicionar
+          </button>
           <div className="search-box">
             <Icon name="search" size={18} />
             <input className="search" placeholder={everywhere ? "Buscar em toda a biblioteca…" : "Buscar nesta pasta: jogador, evento, abertura…"} value={q} onChange={(e) => setQ(e.target.value)} />
@@ -437,16 +440,13 @@ export default function LibraryPage() {
             ) : (
               <>
                 <p>{current === null && !folders.length ? "Sua biblioteca está vazia." : "Nenhuma partida nesta pasta."}</p>
-                <p className="muted">Use o <b>+</b> para criar uma partida ou pasta, baixar as partidas de um jogador ou importar um PGN (o backup do app Android também serve). Para trazer o backup da nuvem, vá em Nuvem.</p>
+                <p className="muted">Use o <b>Adicionar</b> para criar uma partida ou pasta, baixar as partidas de um jogador ou importar um PGN (o backup do app Android também serve). Para trazer o backup da nuvem, vá em Nuvem.</p>
               </>
             )}
           </div>
         )}
       </section>
 
-      <button className="fab" title="Adicionar pasta ou partida" onClick={() => setModal({ kind: "add" })}>
-        <Icon name="add" size={30} />
-      </button>
       <input ref={file} type="file" accept=".pgn,.txt" hidden onChange={(e) => {
         const f = e.target.files?.[0];
         if (f) importFile(f);
