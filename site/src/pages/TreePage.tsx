@@ -1,7 +1,7 @@
 // Árvore de aberturas de uma pasta e página do jogador (como no app): tabuleiro à esquerda;
 // à direita as contas e o Atualizar (no jogador), as vistas Brancas/Pretas, os filtros e as
 // abas Árvore, Partidas e Torneios (FIDE).
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chessops/chess";
 import { parseUci, makeUci } from "chessops/util";
 import { makeSanAndPlay } from "chessops/san";
@@ -19,11 +19,18 @@ import {
 } from "../lib/player";
 import { emptyFilter, filterIsEmpty, filterSummary, matches, OpeningTree, treeGames, type ViewFilter } from "../lib/tree";
 import { navigate } from "../router";
+import BoardTabs from "../components/BoardTabs";
+import { addBoard } from "../lib/recent";
+import { Engine, formatEval, type EngineLine } from "../lib/engine";
+import { getSettings, useSettings } from "../lib/settings";
+import { Explorer, Tablebase } from "./AnalysisPage";
+import type { DrawShape } from "@lichess-org/chessground/draw";
+import type { Key } from "@lichess-org/chessground/types";
 import { startDownload, stopDownload, useDownload } from "../lib/downloads";
 
-type Tab = "arvore" | "partidas" | "torneios";
+type Tab = "arvore" | "partidas" | "torneios" | "mestres" | "lichess" | "tablebase";
 
-export default function TreePage({ folderId, player }: { folderId: number; player?: boolean }) {
+export default function TreePage({ folderId }: { folderId: number }) {
   const ui = useUi();
   const [folder, setFolder] = useState<db.Folder | null>(null);
   const [sources, setSources] = useState<db.Folder[]>([]);
@@ -37,6 +44,13 @@ export default function TreePage({ folderId, player }: { folderId: number; playe
   const [manage, setManage] = useState<db.Folder | "new" | null>(null);
   const [config, setConfig] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [settings] = useSettings();
+  const [engineOn, setEngineOn] = useState(() => getSettings().engineOnOpen || localStorage.getItem("engineOn") === "1");
+  const [lines, setLines] = useState<EngineLine[]>([]);
+  const [depth, setDepth] = useState(0);
+  const engine = useRef<Engine | null>(null);
+  const [flipped, setFlipped] = useState(false);
+  useEffect(() => addBoard(`t${folderId}`), [folderId]);
 
   const reload = useCallback(async () => {
     const f = await db.getFolder(folderId);
@@ -82,7 +96,7 @@ export default function TreePage({ folderId, player }: { folderId: number; playe
 
   // começa a baixar quando o jogador acabou de ser criado
   useEffect(() => {
-    if (loaded && player && new URLSearchParams(location.search).get("baixar")) {
+    if (loaded && folder?.kind === "player" && new URLSearchParams(location.search).get("baixar")) {
       history.replaceState(null, "", location.pathname);
       update();
     }
@@ -130,13 +144,61 @@ export default function TreePage({ folderId, player }: { folderId: number; playe
     return () => window.removeEventListener("keydown", onKey);
   }, [line]);
 
+  // motor (o mesmo da Análise)
+  useEffect(() => {
+    if (!engineOn) {
+      engine.current?.dispose();
+      engine.current = null;
+      setLines([]);
+      return;
+    }
+    if (!engine.current) {
+      engine.current = new Engine();
+      engine.current.multipv = settings.multiPv;
+      engine.current.depthLimit = settings.depth;
+      engine.current.onUpdate = (l, d) => {
+        setLines(l);
+        setDepth(d);
+      };
+    }
+    engine.current.analyse(pos);
+  }, [engineOn, pos]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => engine.current?.dispose(), []);
+  const toggleEngine = () =>
+    setEngineOn((on) => {
+      localStorage.setItem("engineOn", on ? "0" : "1");
+      return !on;
+    });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT") return;
+      if (e.key === "e" || e.key === "E") toggleEngine();
+      else if (e.key === "f" || e.key === "F") setFlipped((x) => !x);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const shapes = useMemo<DrawShape[]>(() => {
+    if (!engineOn || !settings.arrow) return [];
+    return lines
+      .filter((l) => l?.pv?.length)
+      .slice(0, 3)
+      .map((l, i) => ({ orig: l.pv[0].slice(0, 2) as Key, dest: l.pv[0].slice(2, 4) as Key, brush: i === 0 ? "paleBlue" : "paleGrey", modifiers: { lineWidth: i === 0 ? 10 : 6 } }));
+  }, [lines, engineOn, settings.arrow]);
+
   if (!folder) return <div className="center muted">Carregando…</div>;
-  const orientation = filter.color === "black" ? "black" : "white";
+  const player = folder.kind === "player";
+  const pieces = pos.board.occupied.size();
+  const base = filter.color === "black" ? "black" : "white";
+  const orientation = flipped ? (base === "white" ? "black" : "white") : base;
   const fide = sources.find((s) => sourceMeta(s).site === "fide");
   const total = moves.reduce((s, m) => s + m.total, 0);
   const setColor = (c: string) => setFilter((f) => ({ ...f, color: c }));
 
   return (
+    <div className="analysis-wrap">
+    <BoardTabs current={`t${folderId}`} />
     <div className="analysis tree-page">
       <section className="board-col">
         <div className="player">
@@ -146,7 +208,7 @@ export default function TreePage({ folderId, player }: { folderId: number; playe
           ))}
         </div>
         <div className="board-box">
-          <Board pos={pos} lastMove={lastUci} orientation={orientation} onMove={(m) => play(makeUci(m))} />
+          <Board pos={pos} lastMove={lastUci} orientation={orientation} shapes={shapes} onMove={(m) => play(makeUci(m))} />
         </div>
         <div className="line-path">
           <button className="link" onClick={() => setPly(0)}>início</button>
@@ -211,10 +273,38 @@ export default function TreePage({ folderId, player }: { folderId: number; playe
         </div>
         {showFilter && <FilterPanel value={filter} onChange={setFilter} sites={player ? sources.map((s) => sourceMeta(s).site) : []} />}
 
+        <div className={"engine" + (engineOn ? " on" : "")}>
+          <label className="switch" title="Motor (tecla E)">
+            <input type="checkbox" checked={engineOn} onChange={toggleEngine} />
+            <span />
+          </label>
+          {engineOn ? (
+            <>
+              <span className="eval">{formatEval(lines[0])}</span>
+              <span className="muted small">Stockfish 19 lite · profundidade {depth}</span>
+            </>
+          ) : (
+            <span className="muted small">Motor desligado (tecla E)</span>
+          )}
+        </div>
+        {engineOn && (
+          <div className="pvs">
+            {lines.map((l, i) => l ? (
+              <div key={i} className="pv" onClick={() => play(l.pv[0])}>
+                <span className="pv-eval">{formatEval(l)}</span>
+                <span className="pv-moves">{l.san}</span>
+              </div>
+            ) : null)}
+          </div>
+        )}
+
         <div className="tabs">
-          <button className={tab === "arvore" ? "active" : ""} onClick={() => setTab("arvore")}>Árvore</button>
+          <button className={"special" + (tab === "arvore" ? " active" : "")} onClick={() => setTab("arvore")}>Árvore</button>
           <button className={tab === "partidas" ? "active" : ""} onClick={() => setTab("partidas")}>Partidas ({here.length})</button>
           {fide && <button className={tab === "torneios" ? "active" : ""} onClick={() => setTab("torneios")}>Torneios</button>}
+          <button className={tab === "mestres" ? "active" : ""} onClick={() => setTab("mestres")}>Mestres</button>
+          <button className={tab === "lichess" ? "active" : ""} onClick={() => setTab("lichess")}>Lichess</button>
+          {settings.tablebase && pieces <= 7 && <button className={tab === "tablebase" ? "active" : ""} onClick={() => setTab("tablebase")}>Tablebase</button>}
         </div>
 
         <div className="tab-body">
@@ -255,6 +345,8 @@ export default function TreePage({ folderId, player }: { folderId: number; playe
           )}
           {tab === "partidas" && <GamesHere ids={here} games={games} />}
           {tab === "torneios" && fide && <Tours source={fide} playerId={folder.id!} games={all} onChange={reload} />}
+          {(tab === "mestres" || tab === "lichess") && <Explorer db={tab === "mestres" ? "masters" : "lichess"} fen={fen} onPlay={play} />}
+          {tab === "tablebase" && <Tablebase fen={fen} onPlay={play} />}
         </div>
 
         <div className="controls">
@@ -263,7 +355,8 @@ export default function TreePage({ folderId, player }: { folderId: number; playe
           <button title="Próximo (→)" onClick={() => setPly((p) => Math.min(line.length, p + 1))} disabled={ply >= line.length}>▶</button>
           <button title="Fim (↓)" onClick={() => setPly(line.length)}>⏭</button>
           <span className="spacer" />
-          <button title="Analisar esta posição" onClick={() => navigate(`/analise?fen=${encodeURIComponent(fen)}`)}><Icon name="search" /></button>
+          <button title="Virar o tabuleiro (F)" onClick={() => setFlipped((x) => !x)}>⇅</button>
+          <button title="Abrir esta posição num tabuleiro livre" onClick={() => navigate(`/analise?fen=${encodeURIComponent(fen)}`)}><Icon name="open_in_new" /></button>
         </div>
       </section>
 
@@ -271,6 +364,7 @@ export default function TreePage({ folderId, player }: { folderId: number; playe
         <SourceModal playerId={folder.id!} source={manage === "new" ? null : manage} onClose={() => setManage(null)} onChanged={() => { setManage(null); reload(); }} />
       )}
       {config && <FolderConfig folder={folder} onClose={() => { setConfig(false); reload(); }} />}
+    </div>
     </div>
   );
 }

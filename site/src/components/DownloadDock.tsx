@@ -6,14 +6,14 @@ import Icon from "./Icon";
 export default function DownloadDock() {
   const path = useRoute();
   // na página do próprio jogador o andamento já aparece no painel
-  const jobs = useDownloads().filter((j) => path !== `/jogador/${j.playerId}`);
+  const jobs = useDownloads().filter((j) => path !== `/analise/arvore/${j.playerId}`);
   if (!jobs.length) return null;
   return (
     <div className="dock">
       {jobs.map((j) => (
         <div key={j.playerId} className={"dock-item" + (j.running ? "" : " done")}>
           {j.running ? <div className="spinner small" /> : <Icon name={j.errors.length ? "info" : "check_box"} color={j.errors.length ? "#e0a040" : "var(--ok)"} />}
-          <div className="dock-text" onClick={() => navigate(`/jogador/${j.playerId}`)} title="Abrir o jogador">
+          <div className="dock-text" onClick={() => navigate(`/analise/arvore/${j.playerId}`)} title="Abrir o jogador">
             <b>{j.name}</b>
             {j.running ? (
               Object.values(j.msgs).map((m, i) => <small key={i} className="muted">{m}</small>)

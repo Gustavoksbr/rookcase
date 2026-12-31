@@ -123,7 +123,7 @@ export default function LibraryPage() {
   }, [games, found, q, sort]);
 
   const openFolder = (f: db.Folder) => {
-    if (f.kind === "player") return navigate(`/jogador/${f.id}`);
+    if (f.kind === "player") return navigate(`/analise/arvore/${f.id}`);
     setCurrent(f.id!);
     if (f.parentId !== null) setOpen((s) => new Set(s).add(f.parentId!));
   };
@@ -161,7 +161,7 @@ export default function LibraryPage() {
   };
   const folderMenu = (e: React.MouseEvent, f: db.Folder) =>
     ui.menu(e, [
-      ...(f.kind === "player" ? [{ label: "Abrir o jogador", onClick: () => navigate(`/jogador/${f.id}`) }] : [{ label: "Árvore de aberturas", onClick: () => navigate(`/arvore/${f.id}`) }]),
+      ...(f.kind === "player" ? [{ label: "Abrir o jogador", onClick: () => navigate(`/analise/arvore/${f.id}`) }] : [{ label: "Árvore de aberturas", onClick: () => navigate(`/analise/arvore/${f.id}`) }]),
       { label: "Configurar pasta", onClick: () => setModal({ kind: "config", folder: f }) },
       { label: "Nova subpasta", onClick: () => newFolder(f.id!) },
       { label: "Renomear", onClick: () => renameFolder(f) },
@@ -283,7 +283,7 @@ export default function LibraryPage() {
           <div
             className={"tree-row" + (current === f.id ? " active" : "")}
             style={{ paddingLeft: 8 + depth * 16 }}
-            onClick={() => (f.kind === "player" ? navigate(`/jogador/${f.id}`) : setCurrent(f.id!))}
+            onClick={() => (f.kind === "player" ? navigate(`/analise/arvore/${f.id}`) : setCurrent(f.id!))}
             onContextMenu={(e) => folderMenu(e, f)}
           >
             <span className={"caret" + (kids ? "" : " none")} onClick={(e) => {
@@ -348,7 +348,7 @@ export default function LibraryPage() {
           <span className="spacer" />
           {here && here.kind !== "source" && (
             <>
-              <button className="btn" onClick={() => navigate(`/arvore/${here.id}`)}><Icon name="account_tree" /> Árvore</button>
+              <button className="btn" onClick={() => navigate(`/analise/arvore/${here.id}`)}><Icon name="account_tree" /> Árvore</button>
               <button className="btn" onClick={() => setModal({ kind: "config", folder: here })}><Icon name="tune" /> Configurar</button>
             </>
           )}
@@ -468,7 +468,7 @@ export default function LibraryPage() {
         <PlayerWizard parentId={here?.kind === "source" ? null : current} onClose={() => setModal(null)} onCreated={(id) => {
           setModal(null);
           startDownload(id);
-          navigate(`/jogador/${id}`);
+          navigate(`/analise/arvore/${id}`);
         }} />
       )}
       {modal?.kind === "online" && (

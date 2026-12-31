@@ -14,7 +14,8 @@ import { Engine, formatEval, type EngineLine } from "../lib/engine";
 import { fetchExplorer, type ExplorerData, type ExplorerDb } from "../lib/explorer";
 import { download, exportPgn, recordFromPgn } from "../lib/pgn";
 import { getSettings, useSettings } from "../lib/settings";
-import { addBoard, closeBoard, lastPathFor, openBoards, setLastOpened } from "../lib/recent";
+import { addBoard, lastPathFor, setLastOpened } from "../lib/recent";
+import BoardTabs from "../components/BoardTabs";
 import { OpeningTree, treeGames } from "../lib/tree";
 import * as lichess from "../lib/lichess";
 import GameInfo from "../components/GameInfo";
@@ -36,7 +37,6 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
   const [settings] = useSettings();
   const [engineOn, setEngineOn] = useState(() => getSettings().engineOnOpen || localStorage.getItem("engineOn") === "1");
   const [modal, setModal] = useState<null | "info" | "study">(null);
-  const [boards, setBoards] = useState<number[]>(openBoards());
   const [lines, setLines] = useState<EngineLine[]>([]);
   const [depth, setDepth] = useState(0);
   const [tab, setTab] = useState<Tab>("lances");
@@ -87,7 +87,6 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
       setPath(ok ? back : []);
       setLoaded(true);
       addBoard(gameId);
-      setBoards(openBoards());
       bump();
     });
   }, [gameId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -343,11 +342,7 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
 
   return (
     <div className="analysis-wrap">
-      {boards.length > 1 && <BoardTabs boards={boards} current={record?.id} onClose={(id) => {
-        const rest = closeBoard(id);
-        setBoards(rest);
-        if (id === record?.id) navigate(rest.length ? `/analise/${rest.at(-1)}` : "/analise");
-      }} />}
+      <BoardTabs current={record?.id ? String(record.id) : ""} />
     <div className="analysis">
       <section className="board-col">
         <PlayerBar {...top} />
@@ -507,28 +502,6 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
   );
 }
 
-/** Abas dos tabuleiros abertos (vários tabuleiros, como no app). */
-function BoardTabs({ boards, current, onClose }: { boards: number[]; current?: number; onClose: (id: number) => void }) {
-  const [names, setNames] = useState<Record<number, string>>({});
-  useEffect(() => {
-    Promise.all(boards.map((id) => db.getGame(id))).then((gs) => {
-      const n: Record<number, string> = {};
-      gs.forEach((g, i) => (n[boards[i]] = g ? `${g.white || "Brancas"} × ${g.black || "Pretas"}` : "Partida apagada"));
-      setNames(n);
-    });
-  }, [boards.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <div className="board-tabs">
-      {boards.map((id) => (
-        <div key={id} className={"board-tab" + (id === current ? " on" : "")} onClick={() => navigate(`/analise/${id}`)}>
-          <span>{names[id] ?? "…"}</span>
-          <button title="Fechar" onClick={(e) => { e.stopPropagation(); onClose(id); }}>✕</button>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /** Árvore da pasta da partida: os lances das outras partidas da mesma pasta nesta posição. */
 function FolderTree({ folderId, fen, onPlay }: { folderId: number | null; fen: string; onPlay: (uci: string) => void }) {
   const [tree, setTree] = useState<OpeningTree | null>(null);
@@ -557,7 +530,7 @@ function FolderTree({ folderId, fen, onPlay }: { folderId: number | null; fen: s
   );
 }
 
-function Wdl({ w, d, b }: { w: number; d: number; b: number }) {
+export function Wdl({ w, d, b }: { w: number; d: number; b: number }) {
   const n = w + d + b;
   const pct = (x: number) => (n ? (100 * x) / n : 0);
   return (
@@ -570,7 +543,7 @@ function Wdl({ w, d, b }: { w: number; d: number; b: number }) {
 }
 
 /** Tablebase do Lichess (até 7 peças): o resultado exato de cada lance. */
-function Tablebase({ fen, onPlay }: { fen: string; onPlay: (uci: string) => void }) {
+export function Tablebase({ fen, onPlay }: { fen: string; onPlay: (uci: string) => void }) {
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -734,7 +707,7 @@ function Moves({ an, path, onGo, onMenu, ver }: {
   );
 }
 
-function Explorer({ db: which, fen, onPlay }: { db: ExplorerDb; fen: string; onPlay: (uci: string) => void }) {
+export function Explorer({ db: which, fen, onPlay }: { db: ExplorerDb; fen: string; onPlay: (uci: string) => void }) {
   const [data, setData] = useState<ExplorerData | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {

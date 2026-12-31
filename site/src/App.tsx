@@ -23,9 +23,9 @@ function LichessCallback() {
 
 export default function App() {
   const path = useRoute();
-  const m = path.match(/^\/analise(?:\/(\d+))?/);
-  const tree = path.match(/^\/(arvore|jogador)\/(\d+)/);
-  const page = m ? "analise" : tree ? "biblioteca" : path.startsWith("/nuvem") ? "nuvem" : path.startsWith("/ajustes") ? "ajustes" : path.startsWith("/lichess") ? "lichess" : "biblioteca";
+  const tree = path.match(/^\/(?:analise\/arvore|arvore|jogador)\/(\d+)/);
+  const m = tree ? null : path.match(/^\/analise(?:\/(\d+))?/);
+  const page = m || tree ? "analise" : path.startsWith("/nuvem") ? "nuvem" : path.startsWith("/ajustes") ? "ajustes" : path.startsWith("/lichess") ? "lichess" : "biblioteca";
   const link = (to: string, label: string, active: boolean, icon?: string) => (
     <a href={to} className={active ? "active" : ""} onClick={(e) => { e.preventDefault(); navigate(to); }}>
       {icon && <Icon name={icon} size={16} />} {label}
@@ -46,8 +46,8 @@ export default function App() {
         </nav>
       </header>
       <main className="page">
-        {page === "biblioteca" && !tree && <LibraryPage />}
-        {tree && <TreePage key={path} folderId={Number(tree[2])} player={tree[1] === "jogador"} />}
+        {page === "biblioteca" && <LibraryPage />}
+        {tree && <TreePage key={tree[1]} folderId={Number(tree[1])} />}
         {page === "analise" && <AnalysisPage key={m?.[1] ?? "nova" + location.search} gameId={m?.[1] ? Number(m[1]) : undefined} />}
         {page === "nuvem" && <CloudPage />}
         {page === "ajustes" && <SettingsPage />}

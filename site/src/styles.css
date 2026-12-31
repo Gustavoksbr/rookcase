@@ -454,3 +454,8 @@ table.games.compact { border-radius: 0; }
 .acc-block .field input { background: var(--surface); }
 .acc-filter .link { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
 .dl-filter.compact { display: grid; grid-template-columns: 1fr 180px; gap: 12px; align-items: start; }
+.board-tab.special { border-color: #3d4f66; }
+.board-tab.special.on { box-shadow: inset 0 2px 0 var(--red-soft); }
+.tabs button.special.active { color: var(--text-strong); box-shadow: inset 0 -2px 0 var(--red-soft); }
+.tree-page .tabs { overflow-x: auto; }
+.tree-page .tabs button { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
