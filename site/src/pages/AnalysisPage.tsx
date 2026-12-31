@@ -42,11 +42,16 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
   const [tab, setTab] = useState<Tab>("lances");
   const [saved, setSaved] = useState<"" | "salvando" | "salvo">("");
   const engine = useRef<Engine | null>(null);
+  // modos (como no app): Editar salva sozinho na partida; Analisar é um rascunho
+  const [mode, setModeState] = useState<"edit" | "analysis">("analysis");
+  const [readOnly, setReadOnly] = useState(false);
+  const snapshot = useRef("");
+  const [draftDirty, setDraftDirty] = useState(false);
 
   // abre a partida da biblioteca
   useEffect(() => {
     if (gameId === undefined) return;
-    db.getGame(gameId).then((g) => {
+    db.getGame(gameId).then(async (g) => {
       if (!g) {
         ui.toast("Partida não encontrada.");
         navigate("/analise");
@@ -54,6 +59,23 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
       }
       an.current = Analysis.fromPgn(g.pgn);
       setRecord(g);
+      const folder = g.folderId === null ? undefined : await db.getFolder(g.folderId);
+      const ro = folder?.kind === "source";
+      setReadOnly(ro);
+      snapshot.current = g.pgn;
+      const draft = loadDraft(gameId);
+      const wantEdit = new URLSearchParams(location.search).get("editar") === "1" || modeOf(gameId) === "edit";
+      if (draft && draft.base === g.pgn) {
+        an.current = Analysis.fromPgn(draft.pgn);
+        setModeState("analysis");
+        setDraftDirty(true);
+      } else {
+        if (draft) clearDraft(gameId);
+        setModeState(wantEdit && !ro ? "edit" : "analysis");
+        if (wantEdit && !ro) rememberMode(gameId, "edit");
+        if (location.search.includes("editar")) history.replaceState(null, "", location.pathname);
+        setDraftDirty(false);
+      }
       // continua no lance em que parou (se ele ainda existe)
       const back = lastPathFor(gameId) ?? [];
       let ok = true;
@@ -119,21 +141,78 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
   // salva sozinho a partida da biblioteca (meio segundo depois da última mudança)
   const dirty = useRef(false);
   useEffect(() => {
-    if (!record || !dirty.current) return;
+    if (!record || !dirty.current || mode !== "edit") return;
     setSaved("salvando");
     const t = setTimeout(async () => {
       const game = parsePgn(an.current.pgn())[0];
       const next = { ...record, ...recordFromPgn(game, record.folderId), id: record.id, uid: record.uid };
       await db.putGame(next);
       dirty.current = false;
+      snapshot.current = next.pgn;
       setSaved("salvo");
     }, 500);
     return () => clearTimeout(t);
-  }, [ver, record]);
+  }, [ver, record, mode]);
 
   const changed = () => {
-    dirty.current = true;
+    if (record && mode === "analysis") {
+      setDraftDirty(true);
+      saveDraft(record.id!, snapshot.current, an.current.pgn());
+    } else {
+      dirty.current = true;
+    }
     bump();
+  };
+
+  // rascunho guardado no navegador: volta se fechar a aba e abrir de novo
+  useEffect(() => {
+    if (record && mode === "analysis" && draftDirty) saveDraft(record.id!, snapshot.current, an.current.pgn());
+  }, [ver]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const discardDraft = () => {
+    if (!record) return;
+    an.current = Analysis.fromPgn(snapshot.current);
+    clearDraft(record.id!);
+    setDraftDirty(false);
+    setPath((p) => {
+      try {
+        an.current.positionAt(p);
+        return p;
+      } catch {
+        return [];
+      }
+    });
+    bump();
+  };
+
+  const saveDraftToGame = async () => {
+    if (!record) return;
+    const game = parsePgn(an.current.pgn())[0];
+    const next = { ...record, ...recordFromPgn(game, record.folderId), id: record.id, uid: record.uid };
+    await db.putGame(next);
+    snapshot.current = next.pgn;
+    setRecord(next);
+    clearDraft(record.id!);
+    setDraftDirty(false);
+    ui.toast("Análise salva na partida.");
+  };
+
+  const setMode = async (m: "edit" | "analysis") => {
+    if (!record || m === mode) return;
+    if (m === "edit" && readOnly) {
+      return ui.toast("Partida baixada do site: fica como foi jogada. Para estudar linhas, use Analisar ou copie a partida para outra pasta.");
+    }
+    if (m === "edit" && draftDirty) {
+      const choice = await ui.choose("Você fez alterações no modo Analisar. O que fazer com elas?", [
+        { value: "save", label: "Salvar na partida" },
+        { value: "discard", label: "Descartar" },
+      ]);
+      if (!choice) return;
+      if (choice === "save") await saveDraftToGame();
+      else discardDraft();
+    }
+    rememberMode(record.id!, m);
+    setModeState(m);
   };
 
   const go = useCallback((p: Path) => setPath(p), []);
@@ -284,7 +363,7 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
             {record ? (
               <>
                 <b>{white} × {black}</b>
-                <span className="muted small"> {h.get("Result") ?? "*"} {saved === "salvando" ? "· salvando…" : saved === "salvo" ? "· salvo" : ""}</span>
+                <span className="muted small"> {h.get("Result") ?? "*"}</span>
               </>
             ) : (
               <b>Análise livre</b>
@@ -296,6 +375,29 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
           </div>
         </div>
 
+        {record && (
+          <div className={"mode-strip" + (mode === "analysis" && draftDirty ? " draft" : "")}>
+            <div className="seg mode-seg">
+              <button className={mode === "edit" ? "on edit" : ""} onClick={() => setMode("edit")} title="As mudanças entram na partida salva">
+                <Icon name={readOnly ? "lock" : "edit"} size={15} /> Editar
+              </button>
+              <button className={mode === "analysis" ? "on analysis" : ""} onClick={() => setMode("analysis")} title="Rascunho: não altera a partida">
+                <Icon name="search" size={15} /> Analisar
+              </button>
+            </div>
+            <span className="spacer" />
+            {mode === "edit" ? (
+              <span className="mode-note ok">{saved === "salvando" ? "Salvando…" : "✓ Salvo"}</span>
+            ) : draftDirty ? (
+              <>
+                <button className="btn small" onClick={discardDraft}>Descartar</button>
+                {!readOnly && <button className="btn small btn-analysis" onClick={saveDraftToGame}>Salvar na partida</button>}
+              </>
+            ) : (
+              <span className="mode-note analysis">{readOnly ? "Partida baixada · só leitura" : "Rascunho: não altera a partida"}</span>
+            )}
+          </div>
+        )}
         <div className={"engine" + (engineOn ? " on" : "")}>
           <label className="switch" title="Motor (tecla E)">
             <input type="checkbox" checked={engineOn} onChange={toggleEngine} />
@@ -681,4 +783,36 @@ function Explorer({ db: which, fen, onPlay }: { db: ExplorerDb; fen: string; onP
       </table>
     </div>
   );
+}
+
+// rascunhos do modo Analisar e o último modo de cada partida (no navegador)
+const DRAFT = (id: number) => `rookcase.draft.${id}`;
+function loadDraft(id: number): { base: string; pgn: string } | null {
+  try {
+    return JSON.parse(localStorage.getItem(DRAFT(id)) ?? "null");
+  } catch {
+    return null;
+  }
+}
+function saveDraft(id: number, base: string, pgn: string) {
+  try {
+    localStorage.setItem(DRAFT(id), JSON.stringify({ base, pgn }));
+  } catch { /* sem armazenamento */ }
+}
+function clearDraft(id: number) {
+  localStorage.removeItem(DRAFT(id));
+}
+function modeOf(id: number): string | undefined {
+  try {
+    return JSON.parse(localStorage.getItem("rookcase.modes") ?? "{}")[id];
+  } catch {
+    return undefined;
+  }
+}
+function rememberMode(id: number, m: string) {
+  try {
+    const all = JSON.parse(localStorage.getItem("rookcase.modes") ?? "{}");
+    all[id] = m;
+    localStorage.setItem("rookcase.modes", JSON.stringify(all));
+  } catch { /* sem armazenamento */ }
 }

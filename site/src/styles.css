@@ -426,3 +426,13 @@ table.games.compact { border-radius: 0; }
 }
 .google-btn:hover { background: #f2f2f2; box-shadow: 0 1px 3px #0005; }
 .add-btn { display: inline-flex; align-items: center; gap: 4px; padding: 7px 16px 7px 10px; font-weight: 600; }
+.mode-strip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+.mode-strip.draft { background: #3a2e17; }
+.mode-seg button { font-weight: 700; }
+.mode-seg button.on.edit { background: var(--green); color: #fff; }
+.mode-seg button.on.analysis { background: #d59120; color: #161512; }
+.mode-note { font-size: 12px; }
+.mode-note.ok { color: var(--ok); }
+.mode-note.analysis { color: #d59120; }
+.btn-analysis { background: #d59120; border-color: #d59120; color: #161512; font-weight: 700; }
+.btn-analysis:hover:not(:disabled) { background: #e6a43a; color: #161512; }

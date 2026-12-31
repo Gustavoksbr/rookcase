@@ -237,7 +237,7 @@ export default function LibraryPage() {
         fileMode.current = a === "file" ? "here" : "folder";
         return file.current?.click();
       case "board":
-        return navigate(`/analise/${await newGame(current)}`);
+        return navigate(`/analise/${await newGame(current)}?editar=1`);
       case "paste": {
         let clip = "";
         try {
@@ -249,14 +249,14 @@ export default function LibraryPage() {
         const r = await importText(t, current);
         if (r.added === 1) {
           const g = (await db.gamesIn(current)).find((x) => !before.has(x.id));
-          if (g) navigate(`/analise/${g.id}`);
+          if (g) navigate(`/analise/${g.id}?editar=1`);
         }
         return;
       }
       case "fen": {
         const fen = await ui.askText("FEN da posição", "", "Criar partida");
         if (!fen) return;
-        return navigate(`/analise/${await newGame(current, fen.trim())}`);
+        return navigate(`/analise/${await newGame(current, fen.trim())}?editar=1`);
       }
     }
   };
