@@ -67,6 +67,7 @@ Future<void> checkForUpdateQuietly(BuildContext context) async {
   if (u == null || u.build <= kBuild || !context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
     duration: const Duration(seconds: 12),
+    showCloseIcon: true, // o X fecha o aviso
     content: Text(tr('Nova versão disponível: build ${u.build}')),
     action: SnackBarAction(label: tr('Atualizar'), onPressed: () => downloadUpdate(u)),
   ));

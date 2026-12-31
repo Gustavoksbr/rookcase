@@ -26,6 +26,8 @@ export class Engine {
   depth = 0;
   onUpdate: (lines: EngineLine[], depth: number) => void = () => {};
   multipv = 3;
+  /** profundidade máxima (0 = sem limite) */
+  depthLimit = 0;
 
   private send(cmd: string) {
     if (!this.w) return;
@@ -96,7 +98,7 @@ export class Engine {
     if (pos.isEnd()) return;
     this.send("stop");
     this.send(`position fen ${fen}`);
-    this.send("go depth 99");
+    this.send(`go depth ${this.depthLimit || 99}`);
   }
 
   setMultiPv(n: number) {

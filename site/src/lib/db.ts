@@ -7,6 +7,10 @@ export interface Folder {
   parentId: number | null;
   name: string;
   createdAt: number;
+  /** '' = pasta comum; 'player' = jogador estudado; 'source' = conta de onde vêm as partidas dele */
+  kind?: string;
+  /** dados da pasta: contas, filtros, torneios, padrões das partidas… */
+  meta?: Record<string, any>;
 }
 
 export interface Game {
@@ -25,6 +29,16 @@ export interface Game {
   /** identidade estável (cabeçalho BookcaseUid), para não duplicar ao restaurar */
   uid: string;
   updatedAt: number;
+  /** Clássico, Rápido, Blitz, Bullet, Correspondência ('' = não se sabe) */
+  speed?: string;
+  /** cor do jogador estudado nesta partida (cabeçalho BookcaseSubject) */
+  subject?: string;
+  /** identidade da partida na fonte (para não baixar de novo) */
+  key?: string;
+  /** torneio de onde veio (FIDE) */
+  tour?: string;
+  round?: string;
+  site?: string;
 }
 
 let _db: Promise<IDBPDatabase> | null = null;
@@ -149,6 +163,54 @@ export function folderPath(id: number | null, folders: Folder[]): Folder[] {
     if (!f) break;
     out.unshift(f);
     cur = f.parentId;
+  }
+  return out;
+}
+
+export async function getFolder(id: number): Promise<Folder | undefined> {
+  const f = (await (await db()).get("folders", id)) as Folder | undefined;
+  return f && { ...f, parentId: unkey(f.parentId as number) };
+}
+
+/** Grava várias partidas de uma vez (uma transação só). Devolve os ids. */
+export async function putGames(list: Game[]): Promise<number[]> {
+  if (!list.length) return [];
+  const tx = (await db()).transaction("games", "readwrite");
+  const ids: number[] = [];
+  for (const g of list) ids.push((await tx.store.put({ ...g, folderId: key(g.folderId), updatedAt: Date.now() })) as number);
+  await tx.done;
+  return ids;
+}
+
+/** Ids da pasta e de todas as subpastas dela. */
+export function descendantIds(id: number, folders: Folder[]): Set<number> {
+  const ids = new Set<number>([id]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const f of folders) {
+      if (f.parentId !== null && ids.has(f.parentId) && !ids.has(f.id!)) {
+        ids.add(f.id!);
+        grew = true;
+      }
+    }
+  }
+  return ids;
+}
+
+export async function deleteGamesIn(folderId: number) {
+  const d = await db();
+  const tx = d.transaction("games", "readwrite");
+  for (const k of await tx.store.index("folderId").getAllKeys(folderId)) await tx.store.delete(k);
+  await tx.done;
+}
+
+export async function getGames(ids: number[]): Promise<Game[]> {
+  const d = await db();
+  const out: Game[] = [];
+  for (const id of ids) {
+    const g = (await d.get("games", id)) as Game | undefined;
+    if (g) out.push({ ...g, folderId: unkey(g.folderId as number) });
   }
   return out;
 }

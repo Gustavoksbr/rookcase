@@ -1,8 +1,10 @@
-// Vercel Function do Rookcase web: o navegador não pode ler o chess-results nem a FIDE
-// (sem CORS). Repassa o pedido só para esses sites e devolve a resposta, com status,
+// Vercel Function do Rookcase web: o navegador não pode ler o chess-results, a FIDE nem as
+// coleções da biblioteca do Chess.com (sem CORS). Repassa o pedido só para esses sites e devolve a resposta, com status,
 // redirecionamento e cookies em cabeçalhos x-* (o navegador seguiria o redirecionamento
 // sozinho e não deixa ler Set-Cookie). Mesmo protocolo de supabase/functions/proxy.
-const HOSTS = /^((s\d+\.)?chess-results\.com|(www\.|ratings\.)?fide\.com)$/i;
+const HOSTS = /^((s\d+\.)?chess-results\.com|(www\.|ratings\.)?fide\.com|www\.chess\.com)$/i;
+// no Chess.com, só as coleções da biblioteca
+const CHESSCOM_PATHS = /^\/(callback\/library\/collections\/|library\/collections\/|c\/)/;
 const UA =
   "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36";
 
@@ -15,6 +17,9 @@ async function handle(req) {
   }
   if (!/^https?:$/.test(target.protocol) || !HOSTS.test(target.hostname)) {
     return new Response("site não permitido", { status: 403 });
+  }
+  if (/chess\.com$/i.test(target.hostname) && !CHESSCOM_PATHS.test(target.pathname)) {
+    return new Response("endereço não permitido", { status: 403 });
   }
 
   // cabeçalhos originais do app (Cookie, User-Agent, Referer... que o navegador não deixa mandar)

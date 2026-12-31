@@ -23,7 +23,7 @@
 - Projeto próprio para o PC, separado do app: TypeScript + React + Vite, `@lichess-org/chessground` (o tabuleiro do Lichess), `chessops` (regras e PGN), Stockfish 19 lite (npm `stockfish`, WebAssembly), partidas no IndexedDB. Ver `site/README.md`.
 - Mesmo formato de backup do app (PGN com `BookcaseFolder`, `BookcaseUid` para não duplicar) e a mesma nuvem (Supabase, projeto `rookcase`, ref `bikmzriutcqogeblowyg`, `backups/<conta>/rookcase.pgn`).
 - Na Vercel (projeto `rookcase`, raiz `site/`): só compila quando `site/` muda. O CI do Android ignora `site/**` (mexer só no site não gera versão do app).
-- `site/api/proxy.js`: Vercel Function que repassa só chess-results e fide.com (o navegador não lê esses sites direto).
+- `site/api/proxy.js`: Vercel Function que repassa só chess-results, fide.com e as coleções do Chess.com (o navegador não lê esses sites direto). `site/api/fide/[...route].js` + `site/server/fide-worker.js`: a busca FIDE do FIDE Tree (torneios, fichas e partidas do chess-results e transmissões do Lichess).
 - Dá para testar de verdade aqui: `npm run build` e `npx vite preview`, com o Chrome headless (Playwright).
 - O Flutter na web foi aposentado: o código condicional em `lib/platform/` ficou, mas não há mais build web do app. `supabase/functions/proxy` é a reserva do intermediário.
 

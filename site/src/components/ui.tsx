@@ -19,6 +19,8 @@ interface Ui {
   choose: (title: string, options: { value: string; label: string }[]) => Promise<string | null>;
   menu: (e: React.MouseEvent, items: MenuItem[]) => void;
   toast: (msg: string) => void;
+  /** Mostra um aviso de "trabalhando…" enquanto [job] roda (com botão Parar). */
+  task: <T>(title: string, job: (tick: (msg: string) => void, signal: AbortSignal) => Promise<T>) => Promise<T | undefined>;
 }
 
 const Ctx = createContext<Ui | null>(null);
@@ -28,6 +30,7 @@ export function UiHost({ children }: { children: ReactNode }) {
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const [toasts, setToasts] = useState<{ id: number; msg: string }[]>([]);
+  const [busy, setBusy] = useState<{ title: string; msg: string; stop: () => void } | null>(null);
 
   const ui: Ui = {
     askText: (title, value = "", ok = "OK", multiline = false) =>
@@ -43,8 +46,21 @@ export function UiHost({ children }: { children: ReactNode }) {
     toast: useCallback((msg: string) => {
       const id = Date.now() + Math.random();
       setToasts((t) => [...t, { id, msg }]);
-      setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4000);
+      setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4500);
     }, []),
+    task: async (title, job) => {
+      const ctl = new AbortController();
+      setBusy({ title, msg: "", stop: () => ctl.abort() });
+      try {
+        return await job((msg) => setBusy((b) => (b ? { ...b, msg } : b)), ctl.signal);
+      } catch (e) {
+        if ((e as Error).name === "AbortError") ui.toast("Parado. O que já foi baixado ficou salvo.");
+        else ui.toast(`Não deu certo: ${(e as Error).message ?? e}`);
+        return undefined;
+      } finally {
+        setBusy(null);
+      }
+    },
   };
 
   useEffect(() => {
@@ -73,6 +89,18 @@ export function UiHost({ children }: { children: ReactNode }) {
         </div>
       )}
       {dialog && <DialogView d={dialog} close={() => setDialog(null)} />}
+      {busy && (
+        <div className="modal-bg busy-bg">
+          <div className="modal busy">
+            <div className="spinner" />
+            <div>
+              <b>{busy.title}</b>
+              <p className="muted small">{busy.msg || "…"}</p>
+            </div>
+            <button className="btn" onClick={busy.stop}>Parar</button>
+          </div>
+        </div>
+      )}
       <div className="toasts">
         {toasts.map((t) => (
           <div key={t.id} className="toast">{t.msg}</div>
@@ -128,6 +156,37 @@ function DialogView({ d, close }: { d: Dialog; close: () => void }) {
             </button>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Janela no centro da tela para telas maiores (assistentes, configurações). */
+export function Modal({ title, onClose, children, wide, footer, onBack }: {
+  title: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+  wide?: boolean;
+  footer?: ReactNode;
+  onBack?: () => void;
+}) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [onClose]);
+  return (
+    <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={"modal" + (wide ? " wide" : "")} role="dialog">
+        <div className="modal-head">
+          {onBack && (
+            <button className="icon-btn" title="Voltar" onClick={onBack}>←</button>
+          )}
+          <h3>{title}</h3>
+          <button className="icon-btn" title="Fechar" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">{children}</div>
+        {footer && <div className="modal-actions">{footer}</div>}
       </div>
     </div>
   );

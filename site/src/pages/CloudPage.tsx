@@ -43,7 +43,10 @@ export default function CloudPage() {
       {user === undefined ? (
         <p className="muted">Carregando…</p>
       ) : user === null ? (
-        <button className="btn btn-primary big" onClick={() => cloud.signIn()}>Entrar com Google</button>
+        <button className="google-btn" onClick={() => cloud.signIn()}>
+          <img src="/google.svg" alt="" width={20} height={20} />
+          <span>Entrar com Google</span>
+        </button>
       ) : (
         <div className="card">
           <p>Conectado: <b>{user.email}</b></p>
@@ -71,7 +74,7 @@ export default function CloudPage() {
       <h2>Sobre este site</h2>
       <p className="muted">
         As partidas ficam salvas no próprio navegador. Limpar os dados do navegador apaga a biblioteca: exporte um backup
-        (Biblioteca › Exportar) ou use a nuvem de vez em quando.
+        (Ajustes › Backup) ou use a nuvem de vez em quando.
       </p>
       <p className="muted small">
         Atalhos no tabuleiro: ← → lances · ↑ ↓ início e fim · F vira o tabuleiro · E liga o motor · clique direito num lance

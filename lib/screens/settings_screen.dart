@@ -534,7 +534,14 @@ class _CloudTileState extends State<_CloudTile> {
     final u = cloud.user;
     if (u == null) {
       return ListTile(
-        leading: const Icon(Icons.cloud_outlined),
+        // O "G" do Google num círculo branco, como nos botões oficiais.
+        leading: Container(
+          width: 32,
+          height: 32,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+          child: Image.asset('assets/icon/sites/google.png', width: 20, height: 20, semanticLabel: 'Google'),
+        ),
         title: Text(tr('Entrar com Google')),
         subtitle: Text(tr('Para guardar um backup da biblioteca na sua conta e restaurar em outro aparelho ou no navegador. Sem entrar, tudo fica só neste aparelho.')),
         onTap: _busy ? null : () => _run(() async {

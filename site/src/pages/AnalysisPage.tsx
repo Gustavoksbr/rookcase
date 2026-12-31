@@ -12,10 +12,17 @@ import { Analysis, isPrefix, samePath, type Path } from "../lib/analysis";
 import * as db from "../lib/db";
 import { Engine, formatEval, type EngineLine } from "../lib/engine";
 import { fetchExplorer, type ExplorerData, type ExplorerDb } from "../lib/explorer";
-import { recordFromPgn } from "../lib/pgn";
+import { download, exportPgn, recordFromPgn } from "../lib/pgn";
+import { getSettings, useSettings } from "../lib/settings";
+import { addBoard, closeBoard, lastPathFor, openBoards, setLastOpened } from "../lib/recent";
+import { OpeningTree, treeGames } from "../lib/tree";
+import * as lichess from "../lib/lichess";
+import GameInfo from "../components/GameInfo";
+import StudyExport from "../components/StudyExport";
+import Icon from "../components/Icon";
 import { navigate } from "../router";
 
-type Tab = "lances" | "mestres" | "lichess";
+type Tab = "lances" | "pasta" | "mestres" | "lichess" | "tablebase";
 
 export default function AnalysisPage({ gameId }: { gameId?: number }) {
   const ui = useUi();
@@ -26,7 +33,10 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
   const [orientation, setOrientation] = useState<"white" | "black">("white");
   const [record, setRecord] = useState<db.Game | null>(null);
   const [loaded, setLoaded] = useState(gameId === undefined);
-  const [engineOn, setEngineOn] = useState(() => localStorage.getItem("engineOn") === "1");
+  const [settings] = useSettings();
+  const [engineOn, setEngineOn] = useState(() => getSettings().engineOnOpen || localStorage.getItem("engineOn") === "1");
+  const [modal, setModal] = useState<null | "info" | "study">(null);
+  const [boards, setBoards] = useState<number[]>(openBoards());
   const [lines, setLines] = useState<EngineLine[]>([]);
   const [depth, setDepth] = useState(0);
   const [tab, setTab] = useState<Tab>("lances");
@@ -44,11 +54,36 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
       }
       an.current = Analysis.fromPgn(g.pgn);
       setRecord(g);
-      setPath([]);
+      // continua no lance em que parou (se ele ainda existe)
+      const back = lastPathFor(gameId) ?? [];
+      let ok = true;
+      try {
+        an.current.positionAt(back);
+      } catch {
+        ok = false;
+      }
+      setPath(ok ? back : []);
       setLoaded(true);
+      addBoard(gameId);
+      setBoards(openBoards());
       bump();
     });
   }, [gameId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // posição vinda da árvore (/analise?fen=…)
+  useEffect(() => {
+    if (gameId !== undefined) return;
+    const fen = new URLSearchParams(location.search).get("fen");
+    if (fen && parseFen(fen).isOk) {
+      an.current = Analysis.fromPgn(`[FEN "${fen}"]\n[SetUp "1"]\n\n*`);
+      setPath([]);
+      bump();
+    }
+  }, [gameId]);
+
+  useEffect(() => {
+    if (record?.id) setLastOpened(record.id, path);
+  }, [record?.id, path]);
 
   const steps = useMemo(() => an.current.steps(path), [path, ver]);
   const pos = useMemo(() => an.current.positionAt(path), [path, ver]);
@@ -65,6 +100,8 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
     }
     if (!engine.current) {
       engine.current = new Engine();
+      engine.current.multipv = settings.multiPv;
+      engine.current.depthLimit = settings.depth;
       engine.current.onUpdate = (l, d) => {
         setLines(l);
         setDepth(d);
@@ -73,6 +110,11 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
     engine.current.analyse(pos);
   }, [engineOn, pos]);
   useEffect(() => () => engine.current?.dispose(), []);
+  useEffect(() => {
+    if (!engine.current) return;
+    engine.current.depthLimit = settings.depth;
+    if (engine.current.multipv !== settings.multiPv) engine.current.setMultiPv(settings.multiPv);
+  }, [settings.multiPv, settings.depth]);
 
   // salva sozinho a partida da biblioteca (meio segundo depois da última mudança)
   const dirty = useRef(false);
@@ -81,7 +123,7 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
     setSaved("salvando");
     const t = setTimeout(async () => {
       const game = parsePgn(an.current.pgn())[0];
-      const next = { ...recordFromPgn(game, record.folderId), id: record.id, uid: record.uid };
+      const next = { ...record, ...recordFromPgn(game, record.folderId), id: record.id, uid: record.uid };
       await db.putGame(next);
       dirty.current = false;
       setSaved("salvo");
@@ -135,7 +177,7 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
 
   // setas do motor no tabuleiro
   const shapes = useMemo<DrawShape[]>(() => {
-    if (!engineOn) return [];
+    if (!engineOn || !settings.arrow) return [];
     return lines
       .filter((l) => l?.pv?.length)
       .slice(0, 3)
@@ -145,7 +187,7 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
         brush: i === 0 ? "paleBlue" : "paleGrey",
         modifiers: { lineWidth: i === 0 ? 10 : 6 },
       }));
-  }, [lines, engineOn]);
+  }, [lines, engineOn, settings.arrow]);
 
   const importText = async () => {
     const t = await ui.askText("Colar PGN ou FEN", "", "Abrir", true);
@@ -209,7 +251,24 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
   const top = orientation === "white" ? { name: black, elo: h.get("BlackElo") } : { name: white, elo: h.get("WhiteElo") };
   const bottom = orientation === "white" ? { name: white, elo: h.get("WhiteElo") } : { name: black, elo: h.get("BlackElo") };
 
+  const pieces = pos.board.occupied.size();
+  const tabs: Tab[] = ["lances", ...(record ? (["pasta"] as Tab[]) : []), "mestres", "lichess", ...(settings.tablebase && pieces <= 7 ? (["tablebase"] as Tab[]) : [])];
+  const tabLabel = { lances: "Lances", pasta: "Pasta", mestres: "Mestres", lichess: "Lichess", tablebase: "Tablebase" };
+  const playUci = (uci: string) => {
+    const p = an.current.playUci(path, uci);
+    if (p) {
+      changed();
+      setPath(p);
+    }
+  };
+
   return (
+    <div className="analysis-wrap">
+      {boards.length > 1 && <BoardTabs boards={boards} current={record?.id} onClose={(id) => {
+        const rest = closeBoard(id);
+        setBoards(rest);
+        if (id === record?.id) navigate(rest.length ? `/analise/${rest.at(-1)}` : "/analise");
+      }} />}
     <div className="analysis">
       <section className="board-col">
         <PlayerBar {...top} />
@@ -268,21 +327,20 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
         )}
 
         <div className="tabs">
-          {(["lances", "mestres", "lichess"] as Tab[]).map((t) => (
-            <button key={t} className={tab === t ? "active" : ""} onClick={() => setTab(t)}>
-              {t === "lances" ? "Lances" : t === "mestres" ? "Mestres" : "Lichess"}
-            </button>
+          {tabs.map((t) => (
+            <button key={t} className={tab === t ? "active" : ""} onClick={() => setTab(t)}>{tabLabel[t]}</button>
           ))}
         </div>
 
         <div className="tab-body">
-          {tab === "lances" ? (
+          {tab === "lances" || !tabs.includes(tab) ? (
             <Moves an={an.current} path={path} onGo={go} onMenu={moveMenu} ver={ver} />
+          ) : tab === "pasta" && record ? (
+            <FolderTree folderId={record.folderId} fen={an.current.fenAt(path)} onPlay={playUci} />
+          ) : tab === "tablebase" ? (
+            <Tablebase fen={an.current.fenAt(path)} onPlay={playUci} />
           ) : (
-            <Explorer db={tab === "mestres" ? "masters" : "lichess"} fen={an.current.fenAt(path)} onPlay={(uci) => {
-              const p = an.current.playUci(path, uci);
-              if (p) { changed(); setPath(p); }
-            }} />
+            <Explorer db={tab === "mestres" ? "masters" : "lichess"} fen={an.current.fenAt(path)} onPlay={playUci} />
           )}
         </div>
 
@@ -303,19 +361,157 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
           <button title="Fim (↓)" onClick={lastP}>⏭</button>
           <span className="spacer" />
           <button title="Virar o tabuleiro (F)" onClick={() => setOrientation((o) => (o === "white" ? "black" : "white"))}>⇅</button>
-          <button title="Informações da partida" onClick={(e) =>
+          {record && <button title="Informações da partida" onClick={() => setModal("info")}><Icon name="info" /></button>}
+          <button title="Mais" onClick={(e) =>
             ui.menu(e, [
-              { label: "Brancas…", onClick: () => editHeader("White", "Brancas") },
-              { label: "Pretas…", onClick: () => editHeader("Black", "Pretas") },
-              { label: "Resultado…", onClick: () => editHeader("Result", "Resultado (1-0, 0-1, 1/2-1/2, *)") },
-              { label: "Evento…", onClick: () => editHeader("Event", "Evento") },
-              { label: "Data…", onClick: () => editHeader("Date", "Data (AAAA.MM.DD)") },
+              ...(record ? [{ label: "Informações da partida…", onClick: () => setModal("info") }] : [
+                { label: "Brancas…", onClick: () => editHeader("White", "Brancas") },
+                { label: "Pretas…", onClick: () => editHeader("Black", "Pretas") },
+                { label: "Resultado…", onClick: () => editHeader("Result", "Resultado (1-0, 0-1, 1/2-1/2, *)") },
+              ]),
               { label: "Copiar PGN", onClick: () => { navigator.clipboard.writeText(an.current.pgn()); ui.toast("PGN copiado."); } },
               { label: "Copiar FEN", onClick: () => { navigator.clipboard.writeText(an.current.fenAt(path)); ui.toast("FEN copiado."); } },
+              { label: "Baixar PGN", onClick: async () => download(record ? await exportPgn([record], false) : an.current.pgn(), `${white} x ${black}.pgn`) },
+              { label: "Abrir no Lichess", onClick: async () => {
+                const w = window.open("about:blank", "_blank");
+                try {
+                  const url = await lichess.importGame(an.current.pgn());
+                  if (w) w.location.href = url;
+                  else window.open(url, "_blank");
+                } catch (e) {
+                  w?.close();
+                  ui.toast(`Lichess: ${(e as Error).message}`);
+                }
+              } },
+              { label: "Enviar para estudo do Lichess", onClick: () => setModal("study") },
+              { label: "Novo tabuleiro vazio", onClick: () => navigate("/analise") },
             ])
           }>⋯</button>
         </div>
       </section>
+    </div>
+      {modal === "info" && record && (
+        <GameInfo game={record} onClose={() => setModal(null)} onSaved={(g) => {
+          setRecord(g);
+          const fresh = parsePgn(g.pgn)[0];
+          if (fresh) an.current.game.headers = fresh.headers;
+          bump();
+        }} />
+      )}
+      {modal === "study" && (
+        <StudyExport name={`${white} × ${black}`} groups={[{ name: `${white} × ${black}`, pgns: [an.current.pgn()] }]} onClose={() => setModal(null)} />
+      )}
+    </div>
+  );
+}
+
+/** Abas dos tabuleiros abertos (vários tabuleiros, como no app). */
+function BoardTabs({ boards, current, onClose }: { boards: number[]; current?: number; onClose: (id: number) => void }) {
+  const [names, setNames] = useState<Record<number, string>>({});
+  useEffect(() => {
+    Promise.all(boards.map((id) => db.getGame(id))).then((gs) => {
+      const n: Record<number, string> = {};
+      gs.forEach((g, i) => (n[boards[i]] = g ? `${g.white || "Brancas"} × ${g.black || "Pretas"}` : "Partida apagada"));
+      setNames(n);
+    });
+  }, [boards.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="board-tabs">
+      {boards.map((id) => (
+        <div key={id} className={"board-tab" + (id === current ? " on" : "")} onClick={() => navigate(`/analise/${id}`)}>
+          <span>{names[id] ?? "…"}</span>
+          <button title="Fechar" onClick={(e) => { e.stopPropagation(); onClose(id); }}>✕</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Árvore da pasta da partida: os lances das outras partidas da mesma pasta nesta posição. */
+function FolderTree({ folderId, fen, onPlay }: { folderId: number | null; fen: string; onPlay: (uci: string) => void }) {
+  const [tree, setTree] = useState<OpeningTree | null>(null);
+  useEffect(() => {
+    treeGames(folderId).then((t) => setTree(new OpeningTree(t.games)));
+  }, [folderId]);
+  if (!tree) return <div className="muted pad">Carregando…</div>;
+  const moves = tree.movesAt(fen);
+  const total = moves.reduce((s, m) => s + m.total, 0);
+  return (
+    <div className="explorer">
+      <div className="opening muted small">{tree.count} partida(s) na pasta {folderId === null ? "Biblioteca" : ""}</div>
+      <table>
+        <tbody>
+          {moves.map((m) => (
+            <tr key={m.uci} onClick={() => onPlay(m.uci)}>
+              <td className="san">{m.san}</td>
+              <td className="num">{total ? Math.round((100 * m.total) / total) : 0}% · {m.total}</td>
+              <td><Wdl w={m.white} d={m.draws} b={m.black} /></td>
+            </tr>
+          ))}
+          {!moves.length && <tr><td colSpan={3} className="muted">Nenhuma outra partida da pasta chega aqui.</td></tr>}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Wdl({ w, d, b }: { w: number; d: number; b: number }) {
+  const n = w + d + b;
+  const pct = (x: number) => (n ? (100 * x) / n : 0);
+  return (
+    <div className="wdl">
+      <span className="w" style={{ width: pct(w) + "%" }}>{pct(w) >= 14 ? Math.round(pct(w)) + "%" : ""}</span>
+      <span className="d" style={{ width: pct(d) + "%" }}>{pct(d) >= 14 ? Math.round(pct(d)) + "%" : ""}</span>
+      <span className="b" style={{ width: pct(b) + "%" }}>{pct(b) >= 14 ? Math.round(pct(b)) + "%" : ""}</span>
+    </div>
+  );
+}
+
+/** Tablebase do Lichess (até 7 peças): o resultado exato de cada lance. */
+function Tablebase({ fen, onPlay }: { fen: string; onPlay: (uci: string) => void }) {
+  const [data, setData] = useState<any>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const ac = new AbortController();
+    setData(null);
+    setError("");
+    fetch(`https://tablebase.lichess.ovh/standard?fen=${encodeURIComponent(fen)}`, { signal: ac.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`a tablebase respondeu ${r.status}`))))
+      .then(setData)
+      .catch((e) => !ac.signal.aborted && setError(String(e.message ?? e)));
+    return () => ac.abort();
+  }, [fen]);
+  if (error) return <div className="muted pad">{error}</div>;
+  if (!data) return <div className="muted pad">Carregando…</div>;
+  // a categoria do lance é do ponto de vista de quem joga depois dele
+  const forMover: Record<string, [string, string]> = {
+    loss: ["Ganha", "win"],
+    "blessed-loss": ["Ganha, mas empata pela regra dos 50 lances", "draw"],
+    "maybe-loss": ["Provavelmente ganha", "win"],
+    draw: ["Empata", "draw"],
+    "cursed-win": ["Perde, mas empata pela regra dos 50 lances", "draw"],
+    "maybe-win": ["Provavelmente perde", "loss"],
+    win: ["Perde", "loss"],
+    unknown: ["?", ""],
+  };
+  const now: Record<string, string> = { win: "Ganha", loss: "Perde", draw: "Empate", "cursed-win": "Ganha (mas a regra dos 50 lances empata)", "blessed-loss": "Perde (mas a regra dos 50 lances empata)" };
+  return (
+    <div className="explorer tablebase">
+      <div className="opening">Quem joga: <b>{now[data.category] ?? data.category}</b>{data.dtm != null ? ` · mate em ${Math.abs(data.dtm)}` : ""}</div>
+      <table>
+        <tbody>
+          {(data.moves ?? []).map((m: any) => {
+            const [label, cls] = forMover[m.category] ?? [m.category, ""];
+            return (
+              <tr key={m.uci} onClick={() => onPlay(m.uci)}>
+                <td className="san">{m.san}</td>
+                <td className={"tb-" + cls}>{label}</td>
+                <td className="num">{m.dtm != null ? `DTM ${Math.abs(m.dtm)}` : m.dtz != null ? `DTZ ${Math.abs(m.dtz)}` : ""}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

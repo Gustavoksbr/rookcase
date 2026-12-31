@@ -34,7 +34,72 @@ export function recordFromPgn(g: PgnGame<PgnNodeData>, folderId: number | null):
     blackElo: clean(h.get("BlackElo")),
     uid,
     updatedAt: Date.now(),
+    speed: speedOf(h),
+    subject: clean(h.get(SUBJECT_HEADER)),
+    round: clean(h.get("Round")),
+    site: clean(h.get("Site")),
   };
+}
+
+/** Cabeçalho com a cor que o jogador estudado jogou (o mesmo do app). */
+export const SUBJECT_HEADER = "BookcaseSubject";
+
+export const SPEEDS = ["Clássico", "Rápido", "Blitz", "Bullet", "Correspondência"];
+
+/** Ritmo como o Lichess estima: tempo base + 40 × incremento (as mesmas regras do app). */
+export function speedFor(base: number, inc: number): string {
+  const est = base + 40 * inc;
+  if (est < 180) return "Bullet";
+  if (est < 480) return "Blitz";
+  if (est < 1500) return "Rápido";
+  return "Clássico";
+}
+
+export function speedOf(h: Map<string, string>): string {
+  const own = clean(h.get("BookcaseSpeed"));
+  if (own) return own;
+  const tc = clean(h.get("TimeControl"));
+  let m = tc.match(/^(\d+)\s*\+\s*(\d+)$/);
+  if (m) return speedFor(Number(m[1]) * (tc.includes(" ") ? 60 : 1), Number(m[2]));
+  if (/^\d+$/.test(tc)) return speedFor(Number(tc), 0);
+  m = tc.split(":")[0].trim().match(/^(\d+)\/(\d+)(?:\+(\d+))?$/);
+  if (m && Number(m[2]) < 86400) return speedFor(Number(m[2]), Number(m[3] ?? 0));
+  if (tc === "-" || tc.includes("/")) return "Correspondência";
+  return "";
+}
+
+/** Separa um texto com várias partidas PGN (sem ler os lances). */
+export function splitPgn(text: string): string[] {
+  const t = text.replace(/\r\n?/g, "\n").replace(/^\uFEFF/, "");
+  const out: string[] = [];
+  let cur: string[] = [];
+  let moves = false;
+  for (const line of t.split("\n")) {
+    const header = /^\s*\[\w+\s+".*"\]\s*$/.test(line);
+    if (header && moves) {
+      out.push(cur.join("\n").trim());
+      cur = [];
+      moves = false;
+    }
+    if (!header && line.trim()) moves = true;
+    cur.push(line);
+  }
+  if (cur.join("").trim()) out.push(cur.join("\n").trim());
+  return out.filter(Boolean);
+}
+
+/** Cabeçalhos de uma partida PGN (texto), sem ler os lances. */
+export function pgnHeaders(text: string): Record<string, string> {
+  const h: Record<string, string> = {};
+  for (const m of text.matchAll(/^\s*\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]/gm)) h[m[1]] = m[2].replace(/\\(.)/g, "$1");
+  return h;
+}
+
+/** Põe (ou troca) um cabeçalho no texto PGN. */
+export function setHeader(text: string, name: string, value: string): string {
+  const line = `[${name} "${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"]`;
+  const re = new RegExp(`^\\s*\\[${name}\\s+"[^"]*"\\]\\s*$`, "m");
+  return re.test(text) ? text.replace(re, line) : `${line}\n${text}`;
 }
 
 /** Importa um texto PGN (uma ou várias partidas) para a pasta, recriando as subpastas do
@@ -104,4 +169,22 @@ export function download(text: string, fileName: string) {
   a.download = fileName.replace(/[^\w\- .]/g, "_");
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/** Troca cabeçalhos da partida (vazio = tira) e atualiza os campos da lista. */
+export function withHeaders(rec: db.Game, changes: Record<string, string>): db.Game {
+  const g = parsePgn(rec.pgn)[0];
+  if (!g) return rec;
+  for (const [k, v] of Object.entries(changes)) {
+    if (v.trim()) g.headers.set(k, v.trim());
+    else if (["Event", "Site", "Date", "Round", "White", "Black", "Result"].includes(k)) g.headers.set(k, k === "Result" ? "*" : k === "Date" ? "????.??.??" : "?");
+    else g.headers.delete(k);
+  }
+  const fresh = recordFromPgn(g, rec.folderId);
+  return { ...rec, ...fresh, id: rec.id, uid: rec.uid || fresh.uid, key: rec.key, tour: rec.tour };
+}
+
+/** Cabeçalhos da partida (lidos do PGN guardado). */
+export function headersOf(rec: db.Game): Map<string, string> {
+  return parsePgn(rec.pgn)[0]?.headers ?? new Map();
 }

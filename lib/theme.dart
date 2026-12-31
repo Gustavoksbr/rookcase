@@ -72,7 +72,15 @@ ThemeData buildTheme() {
       indicatorColor: AppColors.accent.withValues(alpha: 0.18),
       labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 12)),
     ),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    // avisos escuros com texto claro (o padrão do tema escuro era um fundo claro, e os
+    // textos claros do app ficavam brancos sobre branco)
+    snackBarTheme: const SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: Color(0xFF3A3835),
+      contentTextStyle: TextStyle(color: Color(0xFFE5E5E5), fontSize: 14),
+      actionTextColor: AppColors.accent,
+      closeIconColor: Color(0xFFBABABA),
+    ),
     dialogTheme: const DialogThemeData(backgroundColor: AppColors.surface),
     bottomSheetTheme: const BottomSheetThemeData(backgroundColor: AppColors.surface),
     popupMenuTheme: const PopupMenuThemeData(color: AppColors.surface2),

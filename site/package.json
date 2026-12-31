@@ -20,6 +20,7 @@
     "stockfish": "19.0.2"
   },
   "devDependencies": {
+    "@material-design-icons/svg": "^0.14.15",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.4.0",
