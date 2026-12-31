@@ -8,7 +8,7 @@ e a mesma nuvem (Supabase, `backups/<conta>/rookcase.pgn`).
 - **Tecnologia:** TypeScript, React e Vite; tabuleiro `@lichess-org/chessground`, regras e PGN
   `chessops`, motor Stockfish 19 lite (WebAssembly, npm `stockfish`), partidas no IndexedDB.
 - **Rodar:** `npm install` e `npm run dev`. Build: `npm run build` (gera `dist/`).
-- **Publicação:** projeto próprio na Vercel com a pasta `site/` como raiz; só compila quando
-  algo em `site/` muda. Mexer só aqui não gera versão nova do app Android (o CI ignora `site/**`).
-- `api/proxy.js`: o intermediário do chess-results/FIDE (cópia do da raiz), para quando os
-  downloads de jogadores chegarem aqui.
+- **Publicação:** https://rookcase.vercel.app (projeto `rookcase` na Vercel, raiz `site/`); só
+  compila quando algo em `site/` muda. Mexer só aqui não gera versão nova do app Android (o CI
+  ignora `site/**`).
+- `api/proxy.js`: o intermediário do chess-results/FIDE, para os downloads de jogadores.
