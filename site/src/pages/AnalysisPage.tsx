@@ -1,0 +1,488 @@
+// Tabuleiro de análise, no formato do Lichess: tabuleiro à esquerda; à direita o motor,
+// os lances (com variantes e comentários) ou o explorador, e os controles.
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { DrawShape } from "@lichess-org/chessground/draw";
+import type { Key } from "@lichess-org/chessground/types";
+import type { ChildNode, PgnNodeData } from "chessops/pgn";
+import { parsePgn } from "chessops/pgn";
+import { parseFen } from "chessops/fen";
+import Board from "../components/Board";
+import { useUi } from "../components/ui";
+import { Analysis, isPrefix, samePath, type Path } from "../lib/analysis";
+import * as db from "../lib/db";
+import { Engine, formatEval, type EngineLine } from "../lib/engine";
+import { fetchExplorer, type ExplorerData, type ExplorerDb } from "../lib/explorer";
+import { recordFromPgn } from "../lib/pgn";
+import { navigate } from "../router";
+
+type Tab = "lances" | "mestres" | "lichess";
+
+export default function AnalysisPage({ gameId }: { gameId?: number }) {
+  const ui = useUi();
+  const an = useRef(new Analysis());
+  const [ver, setVer] = useState(0);
+  const bump = () => setVer((v) => v + 1);
+  const [path, setPath] = useState<Path>([]);
+  const [orientation, setOrientation] = useState<"white" | "black">("white");
+  const [record, setRecord] = useState<db.Game | null>(null);
+  const [loaded, setLoaded] = useState(gameId === undefined);
+  const [engineOn, setEngineOn] = useState(() => localStorage.getItem("engineOn") === "1");
+  const [lines, setLines] = useState<EngineLine[]>([]);
+  const [depth, setDepth] = useState(0);
+  const [tab, setTab] = useState<Tab>("lances");
+  const [saved, setSaved] = useState<"" | "salvando" | "salvo">("");
+  const engine = useRef<Engine | null>(null);
+
+  // abre a partida da biblioteca
+  useEffect(() => {
+    if (gameId === undefined) return;
+    db.getGame(gameId).then((g) => {
+      if (!g) {
+        ui.toast("Partida não encontrada.");
+        navigate("/analise");
+        return;
+      }
+      an.current = Analysis.fromPgn(g.pgn);
+      setRecord(g);
+      setPath([]);
+      setLoaded(true);
+      bump();
+    });
+  }, [gameId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const steps = useMemo(() => an.current.steps(path), [path, ver]);
+  const pos = useMemo(() => an.current.positionAt(path), [path, ver]);
+  const last = steps[steps.length - 1];
+  const node = an.current.nodeAt(path);
+
+  // motor
+  useEffect(() => {
+    if (!engineOn) {
+      engine.current?.dispose();
+      engine.current = null;
+      setLines([]);
+      return;
+    }
+    if (!engine.current) {
+      engine.current = new Engine();
+      engine.current.onUpdate = (l, d) => {
+        setLines(l);
+        setDepth(d);
+      };
+    }
+    engine.current.analyse(pos);
+  }, [engineOn, pos]);
+  useEffect(() => () => engine.current?.dispose(), []);
+
+  // salva sozinho a partida da biblioteca (meio segundo depois da última mudança)
+  const dirty = useRef(false);
+  useEffect(() => {
+    if (!record || !dirty.current) return;
+    setSaved("salvando");
+    const t = setTimeout(async () => {
+      const game = parsePgn(an.current.pgn())[0];
+      const next = { ...recordFromPgn(game, record.folderId), id: record.id, uid: record.uid };
+      await db.putGame(next);
+      dirty.current = false;
+      setSaved("salvo");
+    }, 500);
+    return () => clearTimeout(t);
+  }, [ver, record]);
+
+  const changed = () => {
+    dirty.current = true;
+    bump();
+  };
+
+  const go = useCallback((p: Path) => setPath(p), []);
+  const prev = () => setPath((p) => p.slice(0, -1));
+  const next = () => setPath((p) => (an.current.nodeAt(p).children.length ? [...p, 0] : p));
+  const first = () => setPath([]);
+  const lastP = () => setPath((p) => an.current.mainlineFrom(p));
+
+  const onMove = (m: { from: number; to: number; promotion?: "queen" | "rook" | "bishop" | "knight" | "pawn" | "king" }) => {
+    const before = an.current.nodeAt(path).children.length;
+    const p = an.current.play(path, m as never);
+    if (!p) return;
+    if (an.current.nodeAt(path).children.length !== before) changed();
+    else bump();
+    setPath(p);
+  };
+
+  // teclado: ← → ↑ ↓ (Home/End), F vira, E liga o motor
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "ArrowLeft") prev();
+      else if (e.key === "ArrowRight") next();
+      else if (e.key === "ArrowUp" || e.key === "Home") first();
+      else if (e.key === "ArrowDown" || e.key === "End") lastP();
+      else if (e.key === "f") setOrientation((o) => (o === "white" ? "black" : "white"));
+      else if (e.key === "e") toggleEngine();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const toggleEngine = () =>
+    setEngineOn((on) => {
+      localStorage.setItem("engineOn", on ? "0" : "1");
+      return !on;
+    });
+
+  // setas do motor no tabuleiro
+  const shapes = useMemo<DrawShape[]>(() => {
+    if (!engineOn) return [];
+    return lines
+      .filter((l) => l?.pv?.length)
+      .slice(0, 3)
+      .map((l, i) => ({
+        orig: l.pv[0].slice(0, 2) as Key,
+        dest: l.pv[0].slice(2, 4) as Key,
+        brush: i === 0 ? "paleBlue" : "paleGrey",
+        modifiers: { lineWidth: i === 0 ? 10 : 6 },
+      }));
+  }, [lines, engineOn]);
+
+  const importText = async () => {
+    const t = await ui.askText("Colar PGN ou FEN", "", "Abrir", true);
+    if (!t) return;
+    const text = t.trim();
+    if (!text.includes("[") && parseFen(text).isOk) {
+      an.current = Analysis.fromPgn(`[FEN "${text}"]\n[SetUp "1"]\n\n*`);
+    } else {
+      const g = parsePgn(text)[0];
+      if (!g) return ui.toast("Não reconheci esse PGN.");
+      an.current = Analysis.fromPgn(text);
+    }
+    setRecord(null);
+    setPath([]);
+    bump();
+    if (gameId !== undefined) navigate("/analise");
+  };
+
+  const saveToLibrary = async () => {
+    const folders = await db.allFolders();
+    const options = [{ value: "root", label: "Biblioteca (sem pasta)" }].concat(
+      folders
+        .map((f) => ({ value: String(f.id), label: db.folderPath(f.id!, folders).map((x) => x.name).join(" / ") }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    );
+    const v = await ui.choose("Salvar em qual pasta?", options);
+    if (!v) return;
+    const game = parsePgn(an.current.pgn())[0];
+    const rec = recordFromPgn(game, v === "root" ? null : Number(v));
+    const id = await db.putGame(rec);
+    ui.toast("Partida salva na biblioteca.");
+    navigate(`/analise/${id}`);
+  };
+
+  const editHeader = async (key: string, label: string) => {
+    const v = await ui.askText(label, an.current.game.headers.get(key) ?? "", "Salvar");
+    if (v === null) return;
+    an.current.game.headers.set(key, v);
+    changed();
+  };
+
+  const editComment = async () => {
+    const v = await ui.askText("Comentário", an.current.comment(path), "Salvar", true);
+    if (v === null) return;
+    an.current.setComment(path, v.trim());
+    changed();
+  };
+
+  const moveMenu = (e: React.MouseEvent, p: Path) =>
+    ui.menu(e, [
+      { label: "Comentar", onClick: () => { setPath(p); setTimeout(editComment); } },
+      { label: "Promover variante", onClick: () => { setPath(an.current.promote(p)); changed(); } },
+      { label: "Apagar daqui em diante", danger: true, onClick: () => { setPath(an.current.deleteAt(p)); changed(); } },
+    ]);
+
+  if (!loaded) return <div className="center muted">Carregando…</div>;
+
+  const h = an.current.game.headers;
+  const white = h.get("White") && h.get("White") !== "?" ? h.get("White")! : "Brancas";
+  const black = h.get("Black") && h.get("Black") !== "?" ? h.get("Black")! : "Pretas";
+  const top = orientation === "white" ? { name: black, elo: h.get("BlackElo") } : { name: white, elo: h.get("WhiteElo") };
+  const bottom = orientation === "white" ? { name: white, elo: h.get("WhiteElo") } : { name: black, elo: h.get("BlackElo") };
+
+  return (
+    <div className="analysis">
+      <section className="board-col">
+        <PlayerBar {...top} />
+        <div className="board-box">
+          <Board pos={pos} lastMove={last?.uci} orientation={orientation} shapes={shapes} onMove={onMove} />
+        </div>
+        <PlayerBar {...bottom} />
+      </section>
+
+      <section className="side">
+        <div className="side-head">
+          <div className="title">
+            {record ? (
+              <>
+                <b>{white} × {black}</b>
+                <span className="muted small"> {h.get("Result") ?? "*"} {saved === "salvando" ? "· salvando…" : saved === "salvo" ? "· salvo" : ""}</span>
+              </>
+            ) : (
+              <b>Análise livre</b>
+            )}
+          </div>
+          <div className="head-actions">
+            {!record && <button className="btn btn-primary" onClick={saveToLibrary}>Salvar na biblioteca</button>}
+            <button className="btn" onClick={importText}>Colar PGN/FEN</button>
+          </div>
+        </div>
+
+        <div className={"engine" + (engineOn ? " on" : "")}>
+          <label className="switch" title="Motor (tecla E)">
+            <input type="checkbox" checked={engineOn} onChange={toggleEngine} />
+            <span />
+          </label>
+          {engineOn ? (
+            <>
+              <span className="eval">{formatEval(lines[0])}</span>
+              <span className="muted small">Stockfish 19 lite · profundidade {depth}</span>
+            </>
+          ) : (
+            <span className="muted small">Motor desligado (tecla E)</span>
+          )}
+        </div>
+        {engineOn && (
+          <div className="pvs">
+            {lines.map((l, i) =>
+              l ? (
+                <div key={i} className="pv" onClick={() => {
+                  const p = an.current.playUci(path, l.pv[0]);
+                  if (p) { changed(); setPath(p); }
+                }}>
+                  <span className="pv-eval">{formatEval(l)}</span>
+                  <span className="pv-moves">{l.san}</span>
+                </div>
+              ) : null,
+            )}
+          </div>
+        )}
+
+        <div className="tabs">
+          {(["lances", "mestres", "lichess"] as Tab[]).map((t) => (
+            <button key={t} className={tab === t ? "active" : ""} onClick={() => setTab(t)}>
+              {t === "lances" ? "Lances" : t === "mestres" ? "Mestres" : "Lichess"}
+            </button>
+          ))}
+        </div>
+
+        <div className="tab-body">
+          {tab === "lances" ? (
+            <Moves an={an.current} path={path} onGo={go} onMenu={moveMenu} ver={ver} />
+          ) : (
+            <Explorer db={tab === "mestres" ? "masters" : "lichess"} fen={an.current.fenAt(path)} onPlay={(uci) => {
+              const p = an.current.playUci(path, uci);
+              if (p) { changed(); setPath(p); }
+            }} />
+          )}
+        </div>
+
+        {tab === "lances" && (
+          <div className="comment-row">
+            {an.current.comment(path) ? (
+              <p className="comment" onClick={editComment}>{an.current.comment(path)}</p>
+            ) : (
+              <button className="link" onClick={editComment}>+ comentário neste lance</button>
+            )}
+          </div>
+        )}
+
+        <div className="controls">
+          <button title="Início (↑)" onClick={first}>⏮</button>
+          <button title="Anterior (←)" onClick={prev}>◀</button>
+          <button title="Próximo (→)" onClick={next} disabled={!node.children.length}>▶</button>
+          <button title="Fim (↓)" onClick={lastP}>⏭</button>
+          <span className="spacer" />
+          <button title="Virar o tabuleiro (F)" onClick={() => setOrientation((o) => (o === "white" ? "black" : "white"))}>⇅</button>
+          <button title="Informações da partida" onClick={(e) =>
+            ui.menu(e, [
+              { label: "Brancas…", onClick: () => editHeader("White", "Brancas") },
+              { label: "Pretas…", onClick: () => editHeader("Black", "Pretas") },
+              { label: "Resultado…", onClick: () => editHeader("Result", "Resultado (1-0, 0-1, 1/2-1/2, *)") },
+              { label: "Evento…", onClick: () => editHeader("Event", "Evento") },
+              { label: "Data…", onClick: () => editHeader("Date", "Data (AAAA.MM.DD)") },
+              { label: "Copiar PGN", onClick: () => { navigator.clipboard.writeText(an.current.pgn()); ui.toast("PGN copiado."); } },
+              { label: "Copiar FEN", onClick: () => { navigator.clipboard.writeText(an.current.fenAt(path)); ui.toast("FEN copiado."); } },
+            ])
+          }>⋯</button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function PlayerBar({ name, elo }: { name: string; elo?: string }) {
+  return (
+    <div className="player">
+      <span>{name}</span>
+      {elo && elo !== "?" && <span className="muted"> ({elo})</span>}
+    </div>
+  );
+}
+
+/** Lista de lances no estilo do Lichess: linha principal em colunas, variantes recuadas. */
+function Moves({ an, path, onGo, onMenu, ver }: {
+  an: Analysis;
+  path: Path;
+  onGo: (p: Path) => void;
+  onMenu: (e: React.MouseEvent, p: Path) => void;
+  ver: number;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    box.current?.querySelector(".mv.cur")?.scrollIntoView({ block: "nearest" });
+  }, [path, ver]);
+  const startPly = an.startPly();
+
+  const mv = (n: ChildNode<PgnNodeData>, p: Path, ply: number, showNum: boolean) => (
+    <Fragment key={p.join(".")}>
+      {showNum && <span className="num">{Math.floor((ply - 1) / 2) + 1}.{ply % 2 === 0 ? ".." : ""}</span>}
+      <span
+        className={"mv" + (samePath(p, path) ? " cur" : isPrefix(p, path) ? " on-path" : "")}
+        onClick={() => onGo(p)}
+        onContextMenu={(e) => onMenu(e, p)}
+      >
+        {n.data.san}
+      </span>
+      {n.data.comments?.length ? <span className="cmt">{n.data.comments.join(" ")}</span> : null}
+    </Fragment>
+  );
+
+  // variante: tudo em linha, com sub-variantes entre parênteses
+  const inline = (n: ChildNode<PgnNodeData>, p: Path, ply: number, forceNum: boolean): React.ReactNode[] => {
+    const out: React.ReactNode[] = [mv(n, p, ply, forceNum || ply % 2 === 1)];
+    let cur = n;
+    let cp = p;
+    let cply = ply;
+    let needNum = false;
+    while (cur.children.length) {
+      const [main, ...alts] = cur.children as ChildNode<PgnNodeData>[];
+      const mp = [...cp, 0];
+      out.push(mv(main, mp, cply + 1, needNum || (cply + 1) % 2 === 1));
+      needNum = false;
+      for (let i = 0; i < alts.length; i++) {
+        out.push(
+          <span key={`v${mp.join(".")}-${i}`} className="paren">
+            ({inline(alts[i], [...cp, i + 1], cply + 1, true)})
+          </span>,
+        );
+        needNum = true;
+      }
+      cur = main;
+      cp = mp;
+      cply++;
+    }
+    return out;
+  };
+
+  // linha principal: um lance por célula (brancas | pretas), variantes em bloco abaixo
+  const rows: React.ReactNode[] = [];
+  let parent = an.game.moves;
+  let pp: Path = [];
+  let ply = startPly;
+  if (an.game.comments?.length) rows.push(<div key="c0" className="cmt-block">{an.game.comments.join(" ")}</div>);
+  if (ply % 2 === 1 && parent.children.length) {
+    rows.push(<span key="n0" className="idx">{Math.floor(ply / 2) + 1}</span>, <span key="e0" className="cell empty">…</span>);
+  }
+  while (parent.children.length) {
+    const [main, ...alts] = parent.children as ChildNode<PgnNodeData>[];
+    const p = [...pp, 0];
+    const white = ply % 2 === 0;
+    if (white) rows.push(<span key={`i${ply}`} className="idx">{ply / 2 + 1}</span>);
+    rows.push(
+      <span
+        key={p.join(".")}
+        className={"cell mv" + (samePath(p, path) ? " cur" : isPrefix(p, path) ? " on-path" : "")}
+        onClick={() => onGo(p)}
+        onContextMenu={(e) => onMenu(e, p)}
+      >
+        {main.data.san}
+      </span>,
+    );
+    const hasExtra = alts.length > 0 || (main.data.comments?.length ?? 0) > 0;
+    if (hasExtra) {
+      if (white) rows.push(<span key={`f${ply}`} className="cell empty">…</span>);
+      rows.push(
+        <div key={`x${ply}`} className="extra">
+          {main.data.comments?.length ? <div className="cmt-block">{main.data.comments.join(" ")}</div> : null}
+          {alts.map((a, i) => (
+            <div key={i} className="variation">{inline(a, [...pp, i + 1], ply + 1, true)}</div>
+          ))}
+        </div>,
+      );
+      if (white && main.children.length) rows.push(<span key={`n${ply}`} className="idx">{ply / 2 + 1}</span>, <span key={`e${ply}`} className="cell empty">…</span>);
+    }
+    parent = main;
+    pp = p;
+    ply++;
+  }
+  if (!an.game.moves.children.length) {
+    return <div className="moves empty-moves muted">Faça um lance no tabuleiro, ou cole um PGN.</div>;
+  }
+  return (
+    <div className="moves" ref={box}>
+      <div className="grid">{rows}</div>
+      {(an.game.headers.get("Result") ?? "*") !== "*" && <div className="result">{an.game.headers.get("Result")}</div>}
+    </div>
+  );
+}
+
+function Explorer({ db: which, fen, onPlay }: { db: ExplorerDb; fen: string; onPlay: (uci: string) => void }) {
+  const [data, setData] = useState<ExplorerData | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const ac = new AbortController();
+    setError("");
+    const t = setTimeout(() => {
+      fetchExplorer(which, fen, ac.signal)
+        .then(setData)
+        .catch((e) => !ac.signal.aborted && setError(String(e.message ?? e)));
+    }, 200);
+    return () => {
+      clearTimeout(t);
+      ac.abort();
+    };
+  }, [which, fen]);
+  if (error) return <div className="muted pad">{error}</div>;
+  if (!data) return <div className="muted pad">Carregando…</div>;
+  const total = data.white + data.draws + data.black;
+  return (
+    <div className="explorer">
+      {data.opening && <div className="opening">{data.opening.eco} {data.opening.name}</div>}
+      <table>
+        <thead>
+          <tr><th>Lance</th><th>Partidas</th><th>Brancas / Empate / Pretas</th></tr>
+        </thead>
+        <tbody>
+          {data.moves.map((m) => {
+            const n = m.white + m.draws + m.black;
+            const pct = (x: number) => (n ? (100 * x) / n : 0);
+            return (
+              <tr key={m.uci} onClick={() => onPlay(m.uci)}>
+                <td className="san">{m.san}</td>
+                <td className="num">{total ? Math.round((100 * n) / total) : 0}% · {n.toLocaleString("pt-BR")}</td>
+                <td>
+                  <div className="wdl">
+                    <span className="w" style={{ width: pct(m.white) + "%" }}>{pct(m.white) >= 12 ? Math.round(pct(m.white)) + "%" : ""}</span>
+                    <span className="d" style={{ width: pct(m.draws) + "%" }}>{pct(m.draws) >= 12 ? Math.round(pct(m.draws)) + "%" : ""}</span>
+                    <span className="b" style={{ width: pct(m.black) + "%" }}>{pct(m.black) >= 12 ? Math.round(pct(m.black)) + "%" : ""}</span>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+          {!data.moves.length && <tr><td colSpan={3} className="muted">Nenhuma partida nesta posição.</td></tr>}
+        </tbody>
+      </table>
+    </div>
+  );
+}

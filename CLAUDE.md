@@ -26,6 +26,12 @@
 - Intermediário: `api/proxy.js` (Vercel Function, mesmo endereço do site) repassa só chess-results e fide.com. Os dados da FIDE vêm da API do Lichess (tem CORS).
 - Supabase (projeto `rookcase`, ref `bikmzriutcqogeblowyg`): tem a mesma função em `supabase/functions/proxy` (reserva) e vai guardar o backup/sincronização na nuvem.
 
+## Site novo (`site/`, em construção)
+- Projeto próprio para o PC: TypeScript + React + Vite, `@lichess-org/chessground`, `chessops`, Stockfish 19 lite (npm), IndexedDB. Ver `site/README.md`.
+- Mesmo formato de backup do app (PGN com `BookcaseFolder`, `BookcaseUid` para não duplicar) e a mesma nuvem.
+- O CI do Android ignora `site/**` (não gera versão do app). Na Vercel é outro projeto (`rookcase-site`), com raiz `site/`, que só compila quando `site/` muda; quando cobrir o básico, assume o endereço `rookcase.vercel.app` no lugar do Flutter web.
+- Dá para testar de verdade aqui: `npm run build` e `npx vite preview`, com o Chrome headless (Playwright).
+
 ## Convenções do código
 - Pacote Dart: `chess_bookcase`.
 - Textos: `tr('texto em português')`; a tradução fica em `lib/i18n_en.dart` (`kEn`), com `{}` no lugar das partes variáveis. **Toda string nova precisa da tradução**, e não pode haver chave duplicada (conferir com um script antes do push).

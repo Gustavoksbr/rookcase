@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "functions": { "api/proxy.js": { "maxDuration": 60 } },
+  "rewrites": [{ "source": "/((?!api/|assets/|stockfish/|logo).*)", "destination": "/index.html" }],
+  "headers": [
+    { "source": "/stockfish/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
+}
