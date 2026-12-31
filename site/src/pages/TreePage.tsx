@@ -14,11 +14,12 @@ import FolderConfig from "../components/FolderConfig";
 import * as db from "../lib/db";
 import { SPEEDS } from "../lib/pgn";
 import {
-  addSource, downloadSource, setDownloadFilter, setTourSkipped, siteLabel, sourceMeta, sourcesOf, tourToSubfolder,
+  addSource, setDownloadFilter, setTourSkipped, siteLabel, sourceMeta, sourcesOf, tourToSubfolder,
   verifyAccount, type DownloadFilter, type Site, type Tour,
 } from "../lib/player";
 import { emptyFilter, filterIsEmpty, filterSummary, matches, OpeningTree, treeGames, type ViewFilter } from "../lib/tree";
 import { navigate } from "../router";
+import { startDownload, stopDownload, useDownload } from "../lib/downloads";
 
 type Tab = "arvore" | "partidas" | "torneios";
 
@@ -66,24 +67,18 @@ export default function TreePage({ folderId, player }: { folderId: number; playe
     return () => clearTimeout(t);
   }, [filter]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // o download roda em segundo plano; a árvore se atualiza enquanto as partidas chegam
+  const job = useDownload(folderId);
   const update = async () => {
     const list = await sourcesOf(folderId);
     if (!list.length) return ui.toast("Ponha uma conta primeiro (Lichess, Chess.com ou FIDE).");
-    let total = 0;
-    const errors: string[] = [];
-    await ui.task("Atualizando as partidas", async (tick, signal) => {
-      for (const s of list) {
-        try {
-          total += await downloadSource(s, tick, signal);
-        } catch (e) {
-          if ((e as Error).name === "AbortError") throw e;
-          errors.push(`${s.name}: ${(e as Error).message}`);
-        }
-      }
-    });
-    ui.toast(errors.length ? `${total} nova(s). Erros: ${errors.join("; ")}` : `${total} partida(s) nova(s).`);
-    reload();
+    startDownload(folderId);
   };
+  useEffect(() => {
+    if (!job || !loaded) return;
+    const t = setTimeout(reload, job.running ? 2500 : 0);
+    return () => clearTimeout(t);
+  }, [job?.tick, job?.running]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // começa a baixar quando o jogador acabou de ser criado
   useEffect(() => {
@@ -170,11 +165,21 @@ export default function TreePage({ folderId, player }: { folderId: number; playe
             <span className="muted small"> · {all.length} partida(s){!filterIsEmpty(filter) || filter.color ? ` · ${games.length} no filtro` : ""}</span>
           </div>
           <div className="head-actions">
-            {player && <button className="btn btn-primary" onClick={update}><Icon name="sync" /> Atualizar</button>}
+            {player && (job?.running ? (
+              <button className="btn" onClick={() => stopDownload(folderId)}><span className="spinner small inline" /> Parar</button>
+            ) : (
+              <button className="btn btn-primary" onClick={update}><Icon name="sync" /> Atualizar</button>
+            ))}
             <button className="btn" title="Configurar pasta" onClick={() => setConfig(true)}><Icon name="tune" /></button>
           </div>
         </div>
 
+        {job?.running && (
+          <div className="dl-strip">
+            {Object.values(job.msgs).map((m, i) => <small key={i}>{m}</small>)}
+            <small className="muted">Pode usar o site enquanto baixa; a árvore se atualiza sozinha.</small>
+          </div>
+        )}
         {player && (
           <div className="sources">
             {sources.map((s) => {
@@ -239,7 +244,7 @@ export default function TreePage({ folderId, player }: { folderId: number; playe
                   })}
                   {!moves.length && (
                     <tr><td colSpan={4} className="muted">
-                      {!all.length ? (player ? "Sem partidas ainda: toque em Atualizar." : "Esta pasta não tem partidas.")
+                      {!all.length ? (player ? (job?.running ? "Baixando… as partidas aparecem aqui conforme chegam." : "Sem partidas ainda: toque em Atualizar.") : "Esta pasta não tem partidas.")
                         : filter.color && !player && !games.length ? "Para separar Brancas e Pretas, ponha os seus nomes em Ajustes (ou marque \"Eu joguei de\" nas informações da partida)."
                         : "Nenhuma partida chega aqui com este filtro."}
                     </td></tr>
@@ -455,7 +460,7 @@ function SourceModal({ playerId, source, onClose, onChanged }: { playerId: numbe
           {m.lastRun ? `Atualizado em ${new Date(m.lastRun).toLocaleString("pt-BR")}.` : "Ainda não baixado."} {m.lastError ? `Último erro: ${m.lastError}` : ""}
         </p>
       )}
-      <DownloadFilterFields value={dl} onChange={setDl} />
+      <DownloadFilterFields site={source ? m!.site : site} value={dl} onChange={setDl} />
     </Modal>
   );
 }

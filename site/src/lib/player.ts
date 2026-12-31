@@ -90,14 +90,15 @@ export async function createPlayer(
   parentId: number | null,
   name: string,
   accounts: { lichess?: string; chesscom?: string; fide?: FidePlayer },
-  dl: DownloadFilter,
+  dls: Partial<Record<Site, DownloadFilter>>,
 ): Promise<number> {
+  const none: DownloadFilter = { speeds: [], from: "" };
   const id = await db.addFolder(parentId, name);
   const f = (await db.getFolder(id))!;
   await db.updateFolder({ ...f, kind: "player", meta: { fideId: accounts.fide?.id ?? null } });
-  if (accounts.lichess) await addSource(id, "lichess", accounts.lichess.trim(), dl);
-  if (accounts.chesscom) await addSource(id, "chesscom", accounts.chesscom.trim(), dl);
-  if (accounts.fide) await addSource(id, "fide", String(accounts.fide.id), dl, accounts.fide.name);
+  if (accounts.lichess) await addSource(id, "lichess", accounts.lichess.trim(), dls.lichess ?? none);
+  if (accounts.chesscom) await addSource(id, "chesscom", accounts.chesscom.trim(), dls.chesscom ?? none);
+  if (accounts.fide) await addSource(id, "fide", String(accounts.fide.id), dls.fide ?? none, accounts.fide.name);
   await db.addFolder(id, "Prep");
   return id;
 }

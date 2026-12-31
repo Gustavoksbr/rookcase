@@ -2,8 +2,8 @@
 // filtro de download. Depois de criar, abre a página dele e começa a baixar.
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "./ui";
-import { SiteLogo } from "./Icon";
-import { createPlayer, verifyAccount, type DownloadFilter } from "../lib/player";
+import Icon, { SiteLogo } from "./Icon";
+import { createPlayer, verifyAccount, type DownloadFilter, type Site } from "../lib/player";
 import { searchFide, type FidePlayer } from "../lib/net";
 import { SPEEDS } from "../lib/pgn";
 
@@ -85,25 +85,44 @@ function FideField({ value, onChange }: { value: FidePlayer | null; onChange: (p
   );
 }
 
-export function DownloadFilterFields({ value, onChange }: { value: DownloadFilter; onChange: (v: DownloadFilter) => void }) {
+/** Ritmos que cada site tem (FIDE: só clássico, rápido e blitz). */
+export const speedsFor = (site: Site) => (site === "fide" ? ["Clássico", "Rápido", "Blitz"] : SPEEDS);
+
+export function DownloadFilterFields({ value, onChange, site = "lichess", compact }: { value: DownloadFilter; onChange: (v: DownloadFilter) => void; site?: Site; compact?: boolean }) {
   const toggle = (s: string) => onChange({ ...value, speeds: value.speeds.includes(s) ? value.speeds.filter((x) => x !== s) : [...value.speeds, s] });
   return (
-    <>
+    <div className={compact ? "dl-filter compact" : "dl-filter"}>
       <div className="field">
         <span className="field-label">Ritmos para baixar</span>
         <div className="chips">
-          {SPEEDS.map((s) => (
+          {speedsFor(site).map((s) => (
             <button key={s} className={"chip" + (value.speeds.includes(s) ? " on" : "")} onClick={() => toggle(s)}>{s}</button>
           ))}
         </div>
-        <small className="muted">{value.speeds.length ? "Só esses ritmos são baixados." : "Nenhum marcado: baixa todos."}</small>
+        {!compact && <small className="muted">{value.speeds.length ? "Só esses ritmos são baixados." : "Nenhum marcado: baixa todos."}</small>}
       </div>
       <label className="field">
         <span className="field-label">Desde</span>
         <input type="date" value={value.from.replace(/\./g, "-")} onChange={(e) => onChange({ ...value, from: e.target.value.replace(/-/g, ".") })} />
-        <small className="muted">Vazio: todas as partidas. Nas contas com muitas partidas, um período menor baixa bem mais rápido.</small>
+        {!compact && <small className="muted">Vazio: todas as partidas. Nas contas com muitas partidas, um período menor baixa bem mais rápido.</small>}
       </label>
-    </>
+    </div>
+  );
+}
+
+const summary = (d: DownloadFilter) =>
+  `${d.speeds.length ? d.speeds.join(", ") : "todos os ritmos"} · ${d.from ? `desde ${d.from.split(".").reverse().join("/")}` : "desde sempre"}`;
+
+/** O filtro de download de uma conta, recolhido num resumo que abre ao clicar. */
+function AccountFilter({ site, value, onChange }: { site: Site; value: DownloadFilter; onChange: (v: DownloadFilter) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="acc-filter">
+      <button className="link small" onClick={() => setOpen((o) => !o)}>
+        <Icon name="filter_alt" size={14} /> Baixar: {summary(value)} {open ? "▴" : "▾"}
+      </button>
+      {open && <DownloadFilterFields site={site} value={value} onChange={onChange} compact />}
+    </div>
   );
 }
 
@@ -112,7 +131,9 @@ export default function PlayerWizard({ parentId, onClose, onCreated }: { parentI
   const [lichess, setLichess] = useState("");
   const [chesscom, setChesscom] = useState("");
   const [fide, setFide] = useState<FidePlayer | null>(null);
-  const [dl, setDl] = useState<DownloadFilter>({ speeds: [], from: "" });
+  const empty = (): DownloadFilter => ({ speeds: [], from: "" });
+  const [dls, setDls] = useState<Record<Site, DownloadFilter>>({ lichess: empty(), chesscom: empty(), fide: empty() });
+  const setDl = (site: Site) => (v: DownloadFilter) => setDls((d) => ({ ...d, [site]: v }));
   const [busy, setBusy] = useState(false);
   const shownName = name.trim() || fide?.name || lichess.trim() || chesscom.trim();
   const ok = !!shownName && (lichess.trim() || chesscom.trim() || fide);
@@ -126,7 +147,7 @@ export default function PlayerWizard({ parentId, onClose, onCreated }: { parentI
           <button className="btn" onClick={onClose}>Cancelar</button>
           <button className="btn btn-primary" disabled={!ok || busy} onClick={async () => {
             setBusy(true);
-            const id = await createPlayer(parentId, shownName, { lichess: lichess.trim() || undefined, chesscom: chesscom.trim() || undefined, fide: fide ?? undefined }, dl);
+            const id = await createPlayer(parentId, shownName, { lichess: lichess.trim() || undefined, chesscom: chesscom.trim() || undefined, fide: fide ?? undefined }, dls);
             onCreated(id);
           }}>
             Criar e baixar
@@ -134,17 +155,23 @@ export default function PlayerWizard({ parentId, onClose, onCreated }: { parentI
         </>
       }
     >
-      <p className="muted small">Ponha pelo menos uma conta. A árvore junta as partidas de todas, e o botão Atualizar baixa só as novas.</p>
+      <p className="muted small">Ponha pelo menos uma conta. Cada conta tem o seu filtro de download. A árvore junta as partidas de todas, e o Atualizar baixa só as novas, em segundo plano.</p>
       <label className="field">
         <span className="field-label">Nome</span>
         <input value={name} placeholder={shownName || "Ex.: Magnus Carlsen"} onChange={(e) => setName(e.target.value)} autoFocus />
       </label>
-      <div className="grid2">
+      <div className="acc-block">
         <AccountField site="lichess" value={lichess} onChange={setLichess} />
-        <AccountField site="chesscom" value={chesscom} onChange={setChesscom} />
+        {lichess.trim() && <AccountFilter site="lichess" value={dls.lichess} onChange={setDl("lichess")} />}
       </div>
-      <FideField value={fide} onChange={setFide} />
-      <DownloadFilterFields value={dl} onChange={setDl} />
+      <div className="acc-block">
+        <AccountField site="chesscom" value={chesscom} onChange={setChesscom} />
+        {chesscom.trim() && <AccountFilter site="chesscom" value={dls.chesscom} onChange={setDl("chesscom")} />}
+      </div>
+      <div className="acc-block">
+        <FideField value={fide} onChange={setFide} />
+        {fide && <AccountFilter site="fide" value={dls.fide} onChange={setDl("fide")} />}
+      </div>
     </Modal>
   );
 }

@@ -8,6 +8,7 @@ import CloudPage from "./pages/CloudPage";
 import TreePage from "./pages/TreePage";
 import SettingsPage from "./pages/SettingsPage";
 import { finishLogin } from "./lib/lichess";
+import DownloadDock from "./components/DownloadDock";
 
 /** Volta do login do Lichess (/lichess?code=…). */
 function LichessCallback() {
@@ -52,6 +53,7 @@ export default function App() {
         {page === "ajustes" && <SettingsPage />}
         {page === "lichess" && <LichessCallback />}
       </main>
+      <DownloadDock />
     </UiHost>
   );
 }

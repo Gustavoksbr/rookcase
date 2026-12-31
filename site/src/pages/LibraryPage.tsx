@@ -13,6 +13,7 @@ import { download, exportPgn, gamesDeep, importPgnText, recordFromPgn, setHeader
 import { effectiveDefaults } from "../lib/defaults";
 import { sourceMeta } from "../lib/player";
 import { lastOpened } from "../lib/recent";
+import { startDownload, useDownloads } from "../lib/downloads";
 import { parsePgn } from "chessops/pgn";
 import { navigate } from "../router";
 
@@ -60,6 +61,7 @@ export default function LibraryPage() {
   const [modal, setModal] = useState<null | { kind: "add" } | { kind: "player" } | { kind: "online"; newFolder: boolean } | { kind: "study"; name: string; groups: StudyGroup[] } | { kind: "config"; folder: db.Folder }>(null);
   const [cont, setCont] = useState<db.Game | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const downloads = useDownloads();
   const fileMode = useRef<"here" | "folder">("here");
 
   const setCurrent = (id: number | null) => {
@@ -81,6 +83,13 @@ export default function LibraryPage() {
     reload();
   }, [current, reload]);
   useEffect(() => localStorage.setItem("openFolders", JSON.stringify([...open])), [open]);
+  // contagens atualizadas enquanto um jogador baixa em segundo plano
+  const dlTick = downloads.reduce((s, j) => s + j.tick + (j.running ? 0 : 100000), 0);
+  useEffect(() => {
+    if (!dlTick) return;
+    const t = setTimeout(reload, 2000);
+    return () => clearTimeout(t);
+  }, [dlTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // busca em toda a biblioteca
   useEffect(() => {
@@ -362,16 +371,17 @@ export default function LibraryPage() {
         {!found && subfolders.length > 0 && (
           <div className="subfolders">
             {subfolders.map((f) => (
-              <div key={f.id} className={"folder-card" + (f.kind === "player" ? " player" : "")} onClick={() => openFolder(f)} onContextMenu={(e) => folderMenu(e, f)}>
-                <span className="icon-line">{folderIcon(f, 20)} <span className="name">{f.name}</span></span>
-                {f.kind === "player" ? (
-                  <span className="row tight">
-                    {children(f.id!).filter((s) => s.kind === "source").map((s) => <SiteLogo key={s.id} site={sourceMeta(s).site} size={16} />)}
-                    <span className="muted small">{deepCount(f.id!)} partida(s)</span>
+              <div key={f.id} className={"folder-card" + (f.kind === "player" ? " player-card" : "")} onClick={() => openFolder(f)} onContextMenu={(e) => folderMenu(e, f)}>
+                <div className="fc-title">
+                  {folderIcon(f, 20)}
+                  <span className="fc-name">{f.name}</span>
+                </div>
+                <div className="fc-sub">
+                  {f.kind === "player" && children(f.id!).filter((s) => s.kind === "source").map((s) => <SiteLogo key={s.id} site={sourceMeta(s).site} size={15} />)}
+                  <span className="muted small">
+                    {deepCount(f.id!)} partida(s){downloads.some((j) => j.playerId === f.id && j.running) ? " · baixando…" : ""}
                   </span>
-                ) : (
-                  <span className="muted small">{deepCount(f.id!)} partida(s)</span>
-                )}
+                </div>
               </div>
             ))}
           </div>
@@ -457,7 +467,8 @@ export default function LibraryPage() {
       {modal?.kind === "player" && (
         <PlayerWizard parentId={here?.kind === "source" ? null : current} onClose={() => setModal(null)} onCreated={(id) => {
           setModal(null);
-          navigate(`/jogador/${id}?baixar=1`);
+          startDownload(id);
+          navigate(`/jogador/${id}`);
         }} />
       )}
       {modal?.kind === "online" && (
