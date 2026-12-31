@@ -35,4 +35,18 @@ for d in dirs:
             f.write_text(t)
             n += 1
 print(f"dart2js: {n} arquivo(s) ajustado(s) em {[str(d) for d in dirs]}")
+
+# chessground: a peça arrastada é desenhada no Overlay mais próximo (o da aba), mas com
+# posição global; no PC a aba começa depois da navegação lateral e a peça saía deslocada.
+# Usa o Overlay da raiz, que começa no canto da tela.
+for p in cfg["packages"]:
+    if p["name"] == "chessground":
+        uri = p["rootUri"]
+        base = pathlib.Path(uri[7:] if uri.startswith("file://") else (root / ".dart_tool" / uri).resolve())
+        for f in (base / "lib").rglob("*.dart"):
+            s = f.read_text()
+            t = s.replace("Overlay.of(context, debugRequiredFor: widget)", "Overlay.of(context, rootOverlay: true, debugRequiredFor: widget)")
+            if t != s:
+                f.write_text(t)
+                print(f"chessground: overlay da raiz em {f.name}")
 sys.exit(0 if len(dirs) > 1 else 1)

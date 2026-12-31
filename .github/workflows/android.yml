@@ -3,6 +3,9 @@ name: Android APK
 on:
   push:
     branches: [main]
+    # o site novo (site/) tem build próprio na Vercel: mexer só nele não gera versão do app
+    paths-ignore:
+      - 'site/**'
   workflow_dispatch:
   # toda madrugada (03:17 de Brasília) roda tudo, inclusive o emulador e o "macaco",
   # para pegar problemas antes de alguém esbarrar neles; não publica release

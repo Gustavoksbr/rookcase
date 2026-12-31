@@ -1,4 +1,5 @@
 import 'package:chessground/chessground.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'auto_backup.dart';
@@ -31,6 +32,8 @@ Future<void> main() => withAppHttp(_main);
 Future<void> _main() async {
   setupDbFactory();
   WidgetsFlutterBinding.ensureInitialized();
+  // web: o clique direito abre só o menu do Rookcase (não o do navegador)
+  if (kIsWeb) await BrowserContextMenu.disableContextMenu();
   await CrashLog.init();
   await AppSettings.instance.load();
   setLang(AppSettings.instance.lang ?? (WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'pt' ? 'pt' : 'en'));
