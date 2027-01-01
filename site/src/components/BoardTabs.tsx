@@ -23,7 +23,7 @@ export default function BoardTabs({ current }: { current: string }) {
     ).then((list) => setNames(Object.fromEntries(list)));
   }, [tabs.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (tabs.length < 2 && !tabs.some((t) => t.startsWith("t"))) return null;
+  if (!tabs.length) return <div className="board-tabs" />;
   // árvores primeiro (abas especiais), depois as partidas
   const ordered = [...tabs.filter((t) => t.startsWith("t")), ...tabs.filter((t) => !t.startsWith("t"))];
   const close = (k: string) => {

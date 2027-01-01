@@ -1,17 +1,18 @@
 // Biblioteca: pastas à esquerda (árvore), partidas da pasta escolhida à direita. O "+"
 // abre a janela de adicionar (como no app). Clique direito numa pasta ou partida abre o menu.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useUi } from "../components/ui";
+import { MoreButton, useUi } from "../components/ui";
+import StudyExport, { type StudyGroup } from "../components/StudyExport";
+import FolderSidebar, { FolderIcon } from "../components/FolderSidebar";
+import { useActions } from "../components/useActions";
 import Icon, { SiteLogo } from "../components/Icon";
 import AddModal, { type AddAction } from "../components/AddModal";
 import PlayerWizard from "../components/PlayerWizard";
 import OnlineImport from "../components/OnlineImport";
-import StudyExport, { type StudyGroup } from "../components/StudyExport";
-import FolderConfig from "../components/FolderConfig";
 import * as db from "../lib/db";
 import { download, exportPgn, gamesDeep, importPgnText, recordFromPgn, setHeader } from "../lib/pgn";
 import { effectiveDefaults } from "../lib/defaults";
-import { sourceMeta } from "../lib/player";
+import { repairPlayers, sourceMeta } from "../lib/player";
 import { lastOpened } from "../lib/recent";
 import { startDownload, useDownloads } from "../lib/downloads";
 import { parsePgn } from "chessops/pgn";
@@ -27,21 +28,7 @@ export async function newGame(folderId: number | null, fen = ""): Promise<number
   return db.putGame(recordFromPgn(parsePgn(text)[0], folderId));
 }
 
-/** Grupos para "enviar para estudo": a pasta e cada subpasta com partidas. */
-export async function studyGroups(folderId: number | null, name: string): Promise<StudyGroup[]> {
-  const all = await db.allFolders();
-  const ids = folderId === null ? [null, ...all.map((f) => f.id!)] : [...db.descendantIds(folderId, all)];
-  const groups: StudyGroup[] = [];
-  for (const id of ids) {
-    const games = await db.gamesIn(id);
-    if (!games.length) continue;
-    const path = db.folderPath(id, all);
-    const idx = folderId === null ? -1 : path.findIndex((f) => f.id === folderId);
-    const rel = path.slice(idx + 1).map((f) => f.name).join(" · ");
-    groups.push({ name: rel || name, pgns: games.map((g) => g.pgn.trim()) });
-  }
-  return groups;
-}
+export { studyGroups } from "../components/useActions";
 
 export default function LibraryPage() {
   const ui = useUi();
@@ -58,18 +45,21 @@ export default function LibraryPage() {
   const [found, setFound] = useState<db.Game[] | null>(null);
   const [sort, setSort] = useState<{ key: keyof db.Game; dir: 1 | -1 }>({ key: "date", dir: -1 });
   const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [modal, setModal] = useState<null | { kind: "add" } | { kind: "player" } | { kind: "online"; newFolder: boolean } | { kind: "study"; name: string; groups: StudyGroup[] } | { kind: "config"; folder: db.Folder }>(null);
+  const [modal, setModal] = useState<null | { kind: "add" } | { kind: "player" } | { kind: "online"; newFolder: boolean } | { kind: "study"; name: string; groups: StudyGroup[] }>(null);
   const [cont, setCont] = useState<db.Game | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const downloads = useDownloads();
   const fileMode = useRef<"here" | "folder">("here");
 
+  const [limit, setLimit] = useState(300);
   const setCurrent = (id: number | null) => {
+    setLimit(300);
     setCurrentRaw(id);
     setSelected(new Set());
   };
 
   const reload = useCallback(async () => {
+    await repairPlayers();
     const [f, c, g] = await Promise.all([db.allFolders(), db.countsByFolder(), db.gamesIn(current)]);
     setFolders(f);
     setCounts(c);
@@ -128,88 +118,37 @@ export default function LibraryPage() {
     if (f.parentId !== null) setOpen((s) => new Set(s).add(f.parentId!));
   };
 
-  // ------------------------------------------------------------- pastas
+  // ------------------------------------------------- pastas e partidas
+  const [version, setVersion] = useState(0);
+  const changed = () => {
+    setSelected(new Set());
+    setVersion((v) => v + 1);
+    reload();
+  };
+  const actions = useActions(changed, "library");
   const newFolder = async (parent: number | null) => {
-    const name = await ui.askText(parent === null ? "Nova pasta" : "Nova subpasta", "", "Criar");
-    if (!name) return;
-    const id = await db.addFolder(parent, name.trim());
+    const id = await actions.newFolder(parent);
+    if (id === undefined) return;
     if (parent !== null) setOpen((s) => new Set(s).add(parent));
     setCurrent(id);
   };
-  const renameFolder = async (f: db.Folder) => {
-    const name = await ui.askText("Renomear pasta", f.name, "Salvar");
-    if (!name) return;
-    await db.updateFolder({ ...f, name: name.trim() });
-    reload();
-  };
-  const deleteFolder = async (f: db.Folder) => {
-    const n = deepCount(f.id!);
-    if (!(await ui.confirm("Excluir pasta", `Excluir "${f.name}", as subpastas e ${n} partida(s)? Não dá para desfazer.`, "Excluir", true))) return;
-    await db.deleteFolder(f.id!);
-    if (current !== null && (current === f.id || db.folderPath(current, folders).some((x) => x.id === f.id))) setCurrent(f.parentId);
-    reload();
-  };
-  const exportFolder = async (id: number | null, name: string) => {
-    const list = await gamesDeep(id);
-    if (!list.length) return ui.toast("Nenhuma partida para exportar.");
-    download(await exportPgn(list, true, id), `${name || "rookcase"}.pgn`);
-  };
-  const toStudy = async (id: number | null, name: string) => {
-    const groups = await studyGroups(id, name);
-    if (!groups.length) return ui.toast("Nenhuma partida para enviar.");
-    setModal({ kind: "study", name, groups });
-  };
-  const folderMenu = (e: React.MouseEvent, f: db.Folder) =>
-    ui.menu(e, [
-      ...(f.kind === "player" ? [{ label: "Abrir o jogador", onClick: () => navigate(`/analise/arvore/${f.id}`) }] : [{ label: "Árvore de aberturas", onClick: () => navigate(`/analise/arvore/${f.id}`) }]),
-      { label: "Configurar pasta", onClick: () => setModal({ kind: "config", folder: f }) },
-      { label: "Nova subpasta", onClick: () => newFolder(f.id!) },
-      { label: "Renomear", onClick: () => renameFolder(f) },
-      { label: "Exportar PGN (com subpastas)", onClick: () => exportFolder(f.id!, f.name) },
-      { label: "Enviar para estudo do Lichess", onClick: () => toStudy(f.id!, f.name) },
-      { label: "Excluir pasta", danger: true, onClick: () => deleteFolder(f) },
-    ]);
-
-  // ------------------------------------------------------------ partidas
-  const chooseFolder = async (title: string) => {
-    const options = [{ value: "root", label: "Biblioteca (sem pasta)" }].concat(
-      folders
-        .filter((f) => f.kind !== "source")
-        .map((f) => ({ value: String(f.id), label: db.folderPath(f.id!, folders).map((x) => x.name).join(" / ") }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    );
-    const v = await ui.choose(title, options);
-    return v === null ? undefined : v === "root" ? null : Number(v);
-  };
-  const moveGames = async (list: db.Game[], copy: boolean) => {
-    const to = await chooseFolder(copy ? `Copiar ${list.length} partida(s) para qual pasta?` : `Mover ${list.length} partida(s) para qual pasta?`);
-    if (to === undefined) return;
-    if (copy) {
-      await db.putGames(list.map(({ id: _id, ...g }) => {
-        const uid = crypto.randomUUID();
-        return { ...g, folderId: to, uid, key: undefined, tour: undefined, pgn: setHeader(g.pgn, "BookcaseUid", uid) };
-      }));
-    } else {
-      await db.putGames(list.map((g) => ({ ...g, folderId: to })));
-    }
-    ui.toast(`${list.length} partida(s) ${copy ? "copiada(s)" : "movida(s)"}.`);
-    setSelected(new Set());
-    reload();
-  };
-  const deleteMany = async (list: db.Game[]) => {
-    if (!(await ui.confirm("Excluir partidas", `Excluir ${list.length} partida(s)? Não dá para desfazer.`, "Excluir", true))) return;
-    await db.deleteGames(list.map((g) => g.id!));
-    setSelected(new Set());
-    reload();
-  };
-  const gameMenu = (e: React.MouseEvent, g: db.Game) =>
-    ui.menu(e, [
-      { label: "Abrir", onClick: () => navigate(`/analise/${g.id}`) },
-      { label: "Mover para…", onClick: () => moveGames([g], false) },
-      { label: "Copiar para…", onClick: () => moveGames([g], true) },
-      { label: "Baixar PGN", onClick: async () => download(await exportPgn([g], false), `${g.white || "Brancas"} x ${g.black || "Pretas"}.pgn`) },
-      { label: "Excluir partida", danger: true, onClick: () => deleteMany([g]) },
-    ]);
+  const folderItems = (f: db.Folder) =>
+    actions.folderItems(f, {
+      onDeleted: () => {
+        if (current !== null && (current === f.id || db.folderPath(current, folders).some((x) => x.id === f.id))) setCurrent(f.parentId);
+      },
+    });
+  const rootItems = () => [
+    { label: "Nova pasta", onClick: () => newFolder(null) },
+    { label: "Exportar tudo (backup .pgn)", onClick: () => actions.exportFolder(null, "rookcase-backup") },
+    { label: "Enviar tudo para estudo do Lichess", onClick: () => actions.toStudy(null, "Rookcase") },
+  ];
+  const folderMenu = (e: React.MouseEvent, f: db.Folder) => ui.menu(e, folderItems(f));
+  const gameMenu = (e: React.MouseEvent, g: db.Game) => ui.menu(e, actions.gameItems(g));
+  const moveGames = (list: db.Game[], copy: boolean) => actions.moveGames(list, copy);
+  const deleteMany = (list: db.Game[]) => actions.deleteGames(list);
+  const exportFolder = actions.exportFolder;
+  const toStudy = actions.toStudy;
 
   const importText = async (text: string, folderId: number | null) => {
     const r = await importPgnText(text, folderId);
@@ -248,11 +187,7 @@ export default function LibraryPage() {
       case "board":
         return navigate(`/analise/${await newGame(current)}?editar=1`);
       case "paste": {
-        let clip = "";
-        try {
-          clip = await navigator.clipboard.readText();
-        } catch { /* sem permissão */ }
-        const t = await ui.askText("Colar PGN (uma ou várias partidas)", clip.includes("1.") ? clip : "", "Importar", true);
+        const t = await ui.askText("Colar PGN (uma ou várias partidas)", "", "Importar", true);
         if (!t) return;
         const before = new Set(games.map((g) => g.id));
         const r = await importText(t, current);
@@ -271,40 +206,7 @@ export default function LibraryPage() {
   };
 
   // ---------------------------------------------------------------- vista
-  const folderIcon = (f: db.Folder, size = 16) =>
-    f.kind === "player" ? <Icon name="track_changes" size={size} color="var(--red-soft)" /> : f.kind === "source" ? <SiteLogo site={sourceMeta(f).site} size={size} /> : <Icon name="folder" size={size} color="var(--muted)" />;
-
-  const tree = (parent: number | null, depth: number): React.ReactNode =>
-    children(parent).map((f) => {
-      const kids = children(f.id!).length > 0;
-      const isOpen = open.has(f.id!);
-      return (
-        <div key={f.id}>
-          <div
-            className={"tree-row" + (current === f.id ? " active" : "")}
-            style={{ paddingLeft: 8 + depth * 16 }}
-            onClick={() => (f.kind === "player" ? navigate(`/analise/arvore/${f.id}`) : setCurrent(f.id!))}
-            onContextMenu={(e) => folderMenu(e, f)}
-          >
-            <span className={"caret" + (kids ? "" : " none")} onClick={(e) => {
-              e.stopPropagation();
-              setOpen((s) => {
-                const n = new Set(s);
-                if (n.has(f.id!)) n.delete(f.id!);
-                else n.add(f.id!);
-                return n;
-              });
-            }}>
-              {kids ? (isOpen ? "▾" : "▸") : ""}
-            </span>
-            {folderIcon(f, 15)}
-            <span className="name">{f.name}</span>
-            <span className="count">{deepCount(f.id!) || ""}</span>
-          </div>
-          {kids && isOpen && tree(f.id!, depth + 1)}
-        </div>
-      );
-    });
+  const folderIcon = (f: db.Folder, size = 16) => <FolderIcon f={f} size={size} />;
 
   const th = (key: keyof db.Game, label: string) => (
     <th onClick={() => setSort((s) => ({ key, dir: s.key === key ? ((-s.dir) as 1 | -1) : 1 }))}>
@@ -316,18 +218,14 @@ export default function LibraryPage() {
 
   return (
     <div className="library">
-      <aside className="folders">
-        <div className={"tree-row root" + (current === null ? " active" : "")} onClick={() => setCurrent(null)}
-          onContextMenu={(e) => ui.menu(e, [
-            { label: "Nova pasta", onClick: () => newFolder(null) },
-            { label: "Exportar tudo (backup .pgn)", onClick: () => exportFolder(null, "rookcase-backup") },
-          ])}>
-          <Icon name="menu_book" size={16} />
-          <span className="name">Biblioteca</span>
-          <span className="count">{[...counts.values()].reduce((a, b) => a + b, 0) || ""}</span>
-        </div>
-        {tree(null, 0)}
-      </aside>
+      <FolderSidebar
+        currentFolder={current}
+        version={version + folders.length + [...counts.values()].reduce((a, b) => a + b, 0)}
+        onFolder={(f) => (f.kind === "player" ? navigate(`/analise/arvore/${f.id}`) : setCurrent(f.id!))}
+        onRoot={() => setCurrent(null)}
+        folderItems={folderItems}
+        rootItems={rootItems}
+      />
 
       <section className="content">
         <div className="crumbs">
@@ -349,7 +247,7 @@ export default function LibraryPage() {
           {here && here.kind !== "source" && (
             <>
               <button className="btn" onClick={() => navigate(`/analise/arvore/${here.id}`)}><Icon name="account_tree" /> Árvore</button>
-              <button className="btn" onClick={() => setModal({ kind: "config", folder: here })}><Icon name="tune" /> Configurar</button>
+              <button className="btn" onClick={() => actions.openConfig(here)}><Icon name="tune" /> Configurar</button>
             </>
           )}
           <button className="btn" onClick={() => ui.menu({ preventDefault() {}, stopPropagation() {}, clientX: innerWidth - 260, clientY: 150 } as React.MouseEvent, [
@@ -371,12 +269,15 @@ export default function LibraryPage() {
         {!found && subfolders.length > 0 && (
           <div className="subfolders">
             {subfolders.map((f) => (
-              <div key={f.id} className={"folder-card" + (f.kind === "player" ? " player-card" : "")} onClick={() => openFolder(f)} onContextMenu={(e) => folderMenu(e, f)}>
+              <div key={f.id} className={"folder-card" + (f.kind === "player" ? " player-card" : f.kind === "source" ? " source-card" : "")} onClick={() => openFolder(f)} onContextMenu={(e) => folderMenu(e, f)}>
                 <div className="fc-title">
                   {folderIcon(f, 20)}
                   <span className="fc-name">{f.name}</span>
+                  <MoreButton items={() => folderItems(f)} />
                 </div>
                 <div className="fc-sub">
+                  {f.kind === "player" && <span className="kind-tag player">Jogador</span>}
+                  {f.kind === "source" && <span className="kind-tag source">Conta {sourceMeta(f).site === "fide" ? "FIDE" : sourceMeta(f).site === "chesscom" ? "Chess.com" : "Lichess"}</span>}
                   {f.kind === "player" && children(f.id!).filter((s) => s.kind === "source").map((s) => <SiteLogo key={s.id} site={sourceMeta(s).site} size={15} />)}
                   <span className="muted small">
                     {deepCount(f.id!)} partida(s){downloads.some((j) => j.playerId === f.id && j.running) ? " · baixando…" : ""}
@@ -403,6 +304,7 @@ export default function LibraryPage() {
         )}
 
         {shown.length ? (
+          <>
           <table className="games">
             <thead>
               <tr>
@@ -416,10 +318,11 @@ export default function LibraryPage() {
                 {th("date", "Data")}
                 {th("opening", "Abertura")}
                 {found && <th>Pasta</th>}
+                <th className="more-col" />
               </tr>
             </thead>
             <tbody>
-              {shown.map((g) => (
+              {shown.slice(0, limit).map((g) => (
                 <tr key={g.id} className={selected.has(g.id!) ? "on" : ""} onClick={() => navigate(`/analise/${g.id}`)} onContextMenu={(e) => gameMenu(e, g)}>
                   <td className="sel" onClick={(e) => {
                     e.stopPropagation();
@@ -439,10 +342,18 @@ export default function LibraryPage() {
                   <td className="nowrap">{g.date.replace(/\.\?\?/g, "")}</td>
                   <td className="muted">{[g.eco, g.opening].filter(Boolean).join(" ")}</td>
                   {found && <td className="muted small">{db.folderPath(g.folderId, folders).map((f) => f.name).join(" / ") || "Biblioteca"}</td>}
+                  <td className="more-col"><MoreButton items={() => actions.gameItems(g)} /></td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {shown.length > limit && (
+            <div className="show-more">
+              <span className="muted">Mostrando {limit} de {shown.length}.</span>
+              <button className="btn small" onClick={() => setLimit((l) => l + 500)}>Mostrar mais 500</button>
+            </div>
+          )}
+          </>
         ) : (
           <div className="empty">
             {q ? (
@@ -481,7 +392,7 @@ export default function LibraryPage() {
         }} />
       )}
       {modal?.kind === "study" && <StudyExport name={modal.name} groups={modal.groups} onClose={() => setModal(null)} />}
-      {modal?.kind === "config" && <FolderConfig folder={modal.folder} onClose={() => { setModal(null); reload(); }} />}
+      {actions.element}
     </div>
   );
 }

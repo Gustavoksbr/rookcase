@@ -15,8 +15,9 @@ import { fetchExplorer, type ExplorerData, type ExplorerDb } from "../lib/explor
 import { download, exportPgn, recordFromPgn } from "../lib/pgn";
 import { getSettings, useSettings } from "../lib/settings";
 import { addBoard, lastPathFor, setLastOpened } from "../lib/recent";
-import BoardTabs from "../components/BoardTabs";
-import { OpeningTree, treeGames } from "../lib/tree";
+import AnalysisShell from "../components/AnalysisShell";
+import { useActions } from "../components/useActions";
+import { treeGames, useOpeningTree, useTreeAt } from "../lib/tree";
 import * as lichess from "../lib/lichess";
 import GameInfo from "../components/GameInfo";
 import StudyExport from "../components/StudyExport";
@@ -37,6 +38,7 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
   const [settings] = useSettings();
   const [engineOn, setEngineOn] = useState(() => getSettings().engineOnOpen || localStorage.getItem("engineOn") === "1");
   const [modal, setModal] = useState<null | "info" | "study">(null);
+  const gameActions = useActions(() => {}, "analysis");
   const [lines, setLines] = useState<EngineLine[]>([]);
   const [depth, setDepth] = useState(0);
   const [tab, setTab] = useState<Tab>("lances");
@@ -341,8 +343,7 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
   };
 
   return (
-    <div className="analysis-wrap">
-      <BoardTabs current={record?.id ? String(record.id) : ""} />
+    <AnalysisShell tab={record?.id ? String(record.id) : ""} gameId={record?.id} refresh={record?.updatedAt}>
     <div className="analysis">
       <section className="board-col">
         <PlayerBar {...top} />
@@ -394,7 +395,7 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
           </div>
         )}
         <div className={"engine" + (engineOn ? " on" : "")}>
-          <label className="switch" title="Motor (tecla E)">
+          <label className="switch" title="Motor">
             <input type="checkbox" checked={engineOn} onChange={toggleEngine} />
             <span />
           </label>
@@ -404,7 +405,7 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
               <span className="muted small">Stockfish 19 lite · profundidade {depth}</span>
             </>
           ) : (
-            <span className="muted small">Motor desligado (tecla E)</span>
+            <span className="muted small">Motor desligado</span>
           )}
         </div>
         {engineOn && (
@@ -452,12 +453,12 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
         )}
 
         <div className="controls">
-          <button title="Início (↑)" onClick={first}>⏮</button>
-          <button title="Anterior (←)" onClick={prev}>◀</button>
-          <button title="Próximo (→)" onClick={next} disabled={!node.children.length}>▶</button>
-          <button title="Fim (↓)" onClick={lastP}>⏭</button>
+          <button title="Início" onClick={first}>⏮</button>
+          <button title="Anterior" onClick={prev}>◀</button>
+          <button title="Próximo" onClick={next} disabled={!node.children.length}>▶</button>
+          <button title="Fim" onClick={lastP}>⏭</button>
           <span className="spacer" />
-          <button title="Virar o tabuleiro (F)" onClick={() => setOrientation((o) => (o === "white" ? "black" : "white"))}>⇅</button>
+          <button title="Virar o tabuleiro" onClick={() => setOrientation((o) => (o === "white" ? "black" : "white"))}>⇅</button>
           {record && <button title="Informações da partida" onClick={() => setModal("info")}><Icon name="info" /></button>}
           <button title="Mais" onClick={(e) =>
             ui.menu(e, [
@@ -488,7 +489,7 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
       </section>
     </div>
       {modal === "info" && record && (
-        <GameInfo game={record} onClose={() => setModal(null)} onSaved={(g) => {
+        <GameInfo game={record} actions={gameActions.gameItems(record, { inInfo: true, open: false, onDeleted: () => navigate("/") })} onClose={() => setModal(null)} onSaved={(g) => {
           setRecord(g);
           const fresh = parsePgn(g.pgn)[0];
           if (fresh) an.current.game.headers = fresh.headers;
@@ -498,22 +499,26 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
       {modal === "study" && (
         <StudyExport name={`${white} × ${black}`} groups={[{ name: `${white} × ${black}`, pgns: [an.current.pgn()] }]} onClose={() => setModal(null)} />
       )}
-    </div>
+      {gameActions.element}
+    </AnalysisShell>
   );
 }
 
 /** Árvore da pasta da partida: os lances das outras partidas da mesma pasta nesta posição. */
 function FolderTree({ folderId, fen, onPlay }: { folderId: number | null; fen: string; onPlay: (uci: string) => void }) {
-  const [tree, setTree] = useState<OpeningTree | null>(null);
+  const [games, setGames] = useState<db.Game[]>([]);
   useEffect(() => {
-    treeGames(folderId).then((t) => setTree(new OpeningTree(t.games)));
+    treeGames(folderId).then((t) => setGames(t.games));
   }, [folderId]);
-  if (!tree) return <div className="muted pad">Carregando…</div>;
-  const moves = tree.movesAt(fen);
+  const tree = useOpeningTree(games, games);
+  const { moves } = useTreeAt(tree, fen);
   const total = moves.reduce((s, m) => s + m.total, 0);
+  if (tree.building && !tree.version) {
+    return <div className="muted pad"><span className="spinner small inline" /> {tree.progress ? `Lendo as partidas: ${tree.progress.done} de ${tree.progress.total}…` : "Montando a árvore da pasta…"}</div>;
+  }
   return (
     <div className="explorer">
-      <div className="opening muted small">{tree.count} partida(s) na pasta {folderId === null ? "Biblioteca" : ""}</div>
+      <div className="opening muted small">{games.length} partida(s) na pasta{folderId === null ? " Biblioteca" : ""}</div>
       <table>
         <tbody>
           {moves.map((m) => (

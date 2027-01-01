@@ -198,3 +198,122 @@ export async function treeGames(folderId: number | null): Promise<{ games: db.Ga
   const games = ids ? (await Promise.all([...ids].map((id) => db.gamesIn(id)))).flat() : await db.allGames();
   return { games, folders };
 }
+
+// ------------------------------------------------------------- em segundo plano
+import { useEffect, useRef, useState } from "react";
+import { parseFen } from "chessops/fen";
+import { Chess } from "chessops/chess";
+import { makeSan } from "chessops/san";
+import type { NormalMove, Role } from "chessops/types";
+
+const ROLES: (Role | undefined)[] = [undefined, "knight", "bishop", "rook", "queen", "king"];
+
+/** Conversa com o worker da árvore (tree.worker.ts). */
+class TreeWorker {
+  private w = new Worker(new URL("./tree.worker.ts", import.meta.url), { type: "module" });
+  private seq = 0;
+  private waiting = new Map<number, { res: (v: any) => void; rej: (e: Error) => void; progress?: (d: number, t: number) => void }>();
+
+  constructor() {
+    this.w.onmessage = (ev) => {
+      const m = ev.data;
+      const p = this.waiting.get(m.reqId);
+      if (!p) return;
+      if (m.type === "progress") return p.progress?.(m.done, m.total);
+      this.waiting.delete(m.reqId);
+      if (m.type === "error") p.rej(new Error(m.error));
+      else p.res(m);
+    };
+  }
+
+  private call(msg: object, progress?: (d: number, t: number) => void): Promise<any> {
+    const reqId = ++this.seq;
+    return new Promise((res, rej) => {
+      this.waiting.set(reqId, { res, rej, progress });
+      this.w.postMessage({ ...msg, reqId });
+    });
+  }
+
+  load(games: db.Game[], progress?: (d: number, t: number) => void) {
+    return this.call({ type: "load", games: games.map((g) => ({ id: g.id!, upd: g.updatedAt })) }, progress);
+  }
+
+  build(games: db.Game[]) {
+    const r = (x: string) => (x === "1-0" ? 1 : x === "1/2-1/2" ? 2 : x === "0-1" ? 3 : 0);
+    return this.call({
+      type: "build",
+      items: games.map((g) => {
+        const c = colorOf(g);
+        return { id: g.id!, c: c === "white" ? 1 : c === "black" ? 2 : 0, r: r(g.result), d: g.date };
+      }),
+    });
+  }
+
+  async query(fen: string): Promise<{ moves: TreeMove[]; ids: number[] }> {
+    const m = await this.call({ type: "query", fen });
+    const setup = parseFen(fen);
+    const pos = setup.isOk ? Chess.fromSetup(setup.value) : null;
+    const moves: TreeMove[] = [];
+    for (const s of m.moves) {
+      const mv: NormalMove = { from: s.move & 63, to: (s.move >> 6) & 63, promotion: ROLES[(s.move >> 12) & 7] };
+      if (!mv.promotion) delete mv.promotion;
+      const san = pos?.isOk ? makeSan(pos.value, mv) : "?";
+      moves.push({ uci: makeUci(mv), san, white: s.white, draws: s.draws, black: s.black, total: s.total, score: s.known ? s.pts / s.known : null, lastDate: s.lastDate });
+    }
+    return { moves, ids: m.ids };
+  }
+
+  dispose() {
+    this.w.terminate();
+  }
+}
+
+export interface TreeState {
+  /** pronto para consultar (a versão muda a cada árvore nova) */
+  version: number;
+  building: boolean;
+  /** lendo partidas pela primeira vez: quantas de quantas */
+  progress: { done: number; total: number } | null;
+  query: (fen: string) => Promise<{ moves: TreeMove[]; ids: number[] }>;
+}
+
+/** Árvore das [games] (todas da pasta) filtradas por [selected], montada em segundo plano. */
+export function useOpeningTree(all: db.Game[], selected: db.Game[]): TreeState {
+  const worker = useRef<TreeWorker | null>(null);
+  const [version, setVersion] = useState(0);
+  const [building, setBuilding] = useState(true);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  worker.current ??= new TreeWorker();
+  useEffect(() => () => worker.current?.dispose(), []);
+  useEffect(() => {
+    let alive = true;
+    setBuilding(true);
+    (async () => {
+      await worker.current!.load(all, (done, total) => alive && setProgress({ done, total }));
+      if (!alive) return;
+      setProgress(null);
+      await worker.current!.build(selected);
+      if (!alive) return;
+      setBuilding(false);
+      setVersion((v) => v + 1);
+    })().catch(() => alive && setBuilding(false));
+    return () => {
+      alive = false;
+    };
+  }, [all, selected]);
+  return { version, building, progress, query: (fen) => worker.current!.query(fen) };
+}
+
+/** Lances e partidas da posição [fen] (refaz quando a árvore ou a posição muda). */
+export function useTreeAt(tree: TreeState, fen: string) {
+  const [data, setData] = useState<{ moves: TreeMove[]; ids: number[] }>({ moves: [], ids: [] });
+  useEffect(() => {
+    if (!tree.version) return;
+    let alive = true;
+    tree.query(fen).then((d) => alive && setData(d));
+    return () => {
+      alive = false;
+    };
+  }, [tree.version, fen]); // eslint-disable-line react-hooks/exhaustive-deps
+  return data;
+}

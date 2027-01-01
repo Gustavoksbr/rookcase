@@ -3,7 +3,7 @@
 import { parsePgn } from "chessops/pgn";
 import * as db from "./db";
 import { pgnHeaders, recordFromPgn, setHeader, speedOf, splitPgn, SUBJECT_HEADER } from "./pgn";
-import { fideApi, getJson, NetError, type FidePlayer } from "./net";
+import { fideApi, fidePlayer, getJson, NetError, type FidePlayer } from "./net";
 import { nameParts, nameScore, normName, personSim, sameUser, surname } from "./names";
 
 export type Site = "lichess" | "chesscom" | "fide";
@@ -160,8 +160,55 @@ async function save(source: db.Folder, items: Pending[], known: Set<string>): Pr
   return recs.length;
 }
 
-async function knownKeys(sourceId: number): Promise<Set<string>> {
-  return new Set((await db.gamesIn(sourceId)).map((g) => g.key ?? "").filter(Boolean));
+/** Chaves das partidas que a fonte já tem (as que vieram de backup não têm a chave: calcula). */
+async function knownKeys(sourceId: number, site?: string): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (const g of await db.gamesIn(sourceId)) {
+    const k = g.key || (site ? keyFromPgn(site, g.pgn) : "");
+    if (k) out.add(k);
+  }
+  return out;
+}
+
+function keyFromPgn(site: string, pgn: string): string {
+  const h = pgnHeaders(pgn);
+  if (site === "lichess") {
+    const id = h.GameId || h.Site?.match(/lichess\.org\/(\w{8})/)?.[1];
+    return id ? `li:${id}` : "";
+  }
+  if (site === "chesscom") return h.Link ? `cc:${h.Link}` : "";
+  return fideKey(h, sanTokens(pgn));
+}
+
+const fideKey = (h: Record<string, string>, moves: string[]) =>
+  `fide:${moves.length >= 16 ? "" : (h.Date ?? "").slice(0, 4)}|${surname(h.White ?? "")}~${surname(h.Black ?? "")}|${moves.slice(0, 30).join("")}`;
+
+const SOURCE_NAME = /^(Lichess|Chess\.com|FIDE) \((.+)\)$/;
+
+/**
+ * O backup .pgn guarda só os nomes das pastas: um jogador restaurado vira pasta comum.
+ * Reconhece as pastas "Lichess (usuário)", "Chess.com (usuário)" e "FIDE (ID)" (os nomes
+ * do app e do site) e volta a marcar a pasta de cima como jogador. Devolve se mudou algo.
+ */
+export async function repairPlayers(): Promise<boolean> {
+  const all = await db.allFolders();
+  let changed = false;
+  for (const f of all) {
+    if (f.kind || f.parentId === null) continue;
+    const m = f.name.match(SOURCE_NAME);
+    const parent = all.find((p) => p.id === f.parentId);
+    if (!m || !parent || parent.kind === "source") continue;
+    const site: Site = m[1] === "Lichess" ? "lichess" : m[1] === "FIDE" ? "fide" : "chesscom";
+    if (site === "fide" && !/^\d{4,12}$/.test(m[2])) continue;
+    const meta: SourceMeta = { site, user: m[2], dl: { speeds: [], from: "" } };
+    await db.updateFolder({ ...f, kind: "source", meta });
+    if (parent.kind !== "player") {
+      parent.kind = "player";
+      await db.updateFolder({ ...parent, kind: "player", meta: { ...(parent.meta ?? {}), ...(site === "fide" ? { fideId: Number(m[2]) } : {}) } });
+    }
+    changed = true;
+  }
+  return changed;
 }
 
 const oddVariant = (h: Record<string, string>) =>
@@ -205,7 +252,7 @@ const pgnDateMs = (d: string, end = false) => {
 async function lichess(source: db.Folder, tick: Tick, signal: AbortSignal): Promise<number> {
   const m = sourceMeta(source);
   const user = m.user;
-  const known = await knownKeys(source.id!);
+  const known = await knownKeys(source.id!, m.site);
   const sig = JSON.stringify(m.dl);
   const cursor: Record<string, any> = m.cursor?.sig === sig ? { ...m.cursor } : { sig };
   const base: Record<string, string> = { clocks: "true", evals: "false", opening: "true" };
@@ -288,7 +335,7 @@ const timeMs = (t: string | undefined) => {
 async function chesscom(source: db.Folder, tick: Tick, signal: AbortSignal): Promise<number> {
   const m = sourceMeta(source);
   const u = m.user.toLowerCase();
-  const known = await knownKeys(source.id!);
+  const known = await knownKeys(source.id!, m.site);
   const sig = JSON.stringify(m.dl);
   const cursor: Record<string, any> = m.cursor?.sig === sig ? { ...m.cursor } : { sig };
   const done = new Set<string>(cursor.done ?? []);
@@ -373,11 +420,24 @@ const tourUrl = (t: Tour) =>
 async function fide(source: db.Folder, tick: Tick, signal: AbortSignal): Promise<number> {
   const m0 = sourceMeta(source);
   const fideId = m0.user;
+  // jogador recuperado de um backup: o nome vem da lista FIDE
+  if (!m0.name) {
+    try {
+      const p = await fidePlayer(fideId);
+      if (p?.name) {
+        m0.name = p.name;
+        await patchMeta(source.id!, (x) => {
+          x.name = p.name;
+          x.aliases = [...new Set([...(x.aliases ?? []), p.name])];
+        });
+      }
+    } catch { /* segue com o nome da pasta */ }
+  }
   const tours: Record<string, Tour> = { ...(m0.tours ?? {}) };
   const skipped = new Set(m0.skipped ?? []);
   const aliases = new Set<string>(m0.aliases ?? []);
   if (m0.name) aliases.add(m0.name);
-  const known = await knownKeys(source.id!);
+  const known = await knownKeys(source.id!, "fide");
   const now = Date.now();
   let added = 0;
   // o filtro de download também vale aqui: período e ritmos
@@ -451,7 +511,7 @@ async function fide(source: db.Folder, tick: Tick, signal: AbortSignal): Promise
       if (m0.dl?.from && /^\d{4}\.\d{2}\.\d{2}$/.test(h.Date ?? "") && h.Date! < m0.dl.from) continue;
       his++;
       // a mesma partida pode vir do chess-results e do Lichess: sobrenomes + 30 lances
-      const key = `fide:${moves.length >= 16 ? "" : (h.Date ?? "").slice(0, 4)}|${surname(h.White ?? "")}~${surname(h.Black ?? "")}|${moves.slice(0, 30).join("")}`;
+      const key = fideKey(h, moves);
       if (t) t.count = (t.count ?? 0) + (known.has(key) ? 0 : 1);
       const speed = (t?.speed && t.speed !== "-" ? t.speed : undefined) ?? nameSpeed(`${h.Event ?? ""} ${t?.name ?? ""}`);
       if (!speedOk(speed ?? speedOf(new Map(Object.entries(h))))) continue;

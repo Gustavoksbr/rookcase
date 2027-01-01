@@ -1,13 +1,13 @@
 // Informações da partida (como no app): jogadores, resultado, ritmo, evento, data, abertura,
 // etiquetas e notas. Tudo opcional; salva sozinho enquanto edita.
 import { useEffect, useRef, useState } from "react";
-import { Modal } from "./ui";
+import { ActionBar, Modal, type MenuItem } from "./ui";
 import * as db from "../lib/db";
 import { headersOf, speedFor, SUBJECT_HEADER, withHeaders } from "../lib/pgn";
 
 const FIELDS = ["White", "WhiteElo", "Black", "BlackElo", "Result", "Termination", "Event", "Site", "Date", "Round", "ECO", "Opening", "BookcaseTags", "BookcaseNotes", SUBJECT_HEADER, "BookcaseSide"];
 
-export default function GameInfo({ game, onClose, onSaved }: { game: db.Game; onClose: () => void; onSaved: (g: db.Game) => void }) {
+export default function GameInfo({ game, onClose, onSaved, actions }: { game: db.Game; onClose: () => void; onSaved: (g: db.Game) => void; actions?: MenuItem[] }) {
   const [h, setH] = useState<Record<string, string>>(() => {
     const m = headersOf(game);
     const o: Record<string, string> = {};
@@ -88,8 +88,14 @@ export default function GameInfo({ game, onClose, onSaved }: { game: db.Game; on
       <div className="row">{f("BookcaseTags", "Etiquetas", { placeholder: "separadas por vírgula, ex.: preparação, final" })}</div>
       <label className="field">
         <span className="field-label">Notas</span>
-        <textarea rows={3} value={h.BookcaseNotes} onChange={(e) => setH((x) => ({ ...x, BookcaseNotes: e.target.value }))} />
+        <textarea rows={3} value={h.BookcaseNotes ?? ""} onChange={(e) => setH((x) => ({ ...x, BookcaseNotes: e.target.value }))} />
       </label>
+      {actions && actions.length > 0 && (
+        <>
+          <h4>Ações</h4>
+          <ActionBar items={actions} />
+        </>
+      )}
     </Modal>
   );
 }

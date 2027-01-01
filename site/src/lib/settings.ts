@@ -14,6 +14,7 @@ export interface Settings {
   myNames: string;
   /** mostrar a aba Tablebase quando sobrarem 7 peças ou menos */
   tablebase: boolean;
+  v?: number;
 }
 
 const DEFAULTS: Settings = {
@@ -21,7 +22,7 @@ const DEFAULTS: Settings = {
   board: "Marrom",
   coords: true,
   multiPv: 3,
-  depth: 0,
+  depth: 22,
   engineOnOpen: false,
   arrow: true,
   myNames: "",
@@ -49,7 +50,13 @@ const listeners = new Set<(s: Settings) => void>();
 
 function load(): Settings {
   try {
-    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    // antes o padrão era "sem limite": quem nunca mexeu passa para o padrão novo (22)
+    if (!saved.v) {
+      if (saved.depth === 0) delete saved.depth;
+      saved.v = 2;
+    }
+    return { ...DEFAULTS, ...saved };
   } catch {
     return { ...DEFAULTS };
   }

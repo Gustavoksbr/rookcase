@@ -37,7 +37,7 @@ export default function CloudPage() {
       <h1>Nuvem</h1>
       <p className="muted">
         Opcional. Guarda um backup da biblioteca na sua conta e restaura em outro aparelho: é o mesmo backup do app Android
-        (Ajustes › Nuvem), então dá para passar as partidas do celular para o PC e vice-versa. Sem entrar, tudo fica só neste
+        (Configurações › Nuvem), então dá para passar as partidas do celular para o PC e vice-versa. Sem entrar, tudo fica só neste
         navegador.
       </p>
       {user === undefined ? (
@@ -74,7 +74,7 @@ export default function CloudPage() {
       <h2>Sobre este site</h2>
       <p className="muted">
         As partidas ficam salvas no próprio navegador. Limpar os dados do navegador apaga a biblioteca: exporte um backup
-        (Ajustes › Backup) ou use a nuvem de vez em quando.
+        (Configurações › Backup) ou use a nuvem de vez em quando.
       </p>
       <p className="muted small">
         Atalhos no tabuleiro: ← → lances · ↑ ↓ início e fim · F vira o tabuleiro · E liga o motor · clique direito num lance

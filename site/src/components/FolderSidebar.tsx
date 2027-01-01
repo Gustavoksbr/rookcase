@@ -1,0 +1,228 @@
+// A lateral de pastas (Biblioteca e Análise). Na Análise mostra também as partidas, marca a
+// partida aberta e abre o caminho até ela. Cada linha tem o ⋯ (o mesmo do clique direito).
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as db from "../lib/db";
+import { sourceMeta } from "../lib/player";
+import { MoreButton, useUi, type MenuItem } from "./ui";
+import Icon, { SiteLogo } from "./Icon";
+
+const GAMES_SHOWN = 150;
+
+export function FolderIcon({ f, size = 15 }: { f: db.Folder; size?: number }) {
+  if (f.kind === "player") return <Icon name="track_changes" size={size} color="var(--red-soft)" />;
+  if (f.kind === "source") return <SiteLogo site={sourceMeta(f).site} size={size} />;
+  return <Icon name="folder" size={size} color="var(--muted)" />;
+}
+
+function loadOpen(): Set<number> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem("openFolders") ?? "[]"));
+  } catch {
+    return new Set();
+  }
+}
+
+export default function FolderSidebar({
+  currentFolder,
+  currentGame,
+  showGames,
+  version,
+  onFolder,
+  onGame,
+  folderItems,
+  gameItems,
+  onRoot,
+  rootItems,
+  clickToggles,
+}: {
+  /** pasta marcada (na Biblioteca) */
+  currentFolder?: number | null;
+  /** partida marcada (na Análise) */
+  currentGame?: number;
+  showGames?: boolean;
+  /** muda quando algo muda no banco */
+  version?: unknown;
+  /** clicar na pasta abre e fecha (na Análise) */
+  clickToggles?: boolean;
+  onFolder: (f: db.Folder) => void;
+  onGame?: (g: db.Game) => void;
+  onRoot?: () => void;
+  folderItems: (f: db.Folder) => MenuItem[];
+  gameItems?: (g: db.Game) => MenuItem[];
+  rootItems?: () => MenuItem[];
+}) {
+  const ui = useUi();
+  const [folders, setFolders] = useState<db.Folder[]>([]);
+  const [counts, setCounts] = useState<Map<number | null, number>>(new Map());
+  const [open, setOpen] = useState<Set<number>>(loadOpen);
+  const [games, setGames] = useState<Map<number | null, db.Game[]>>(new Map());
+  const [gameFolder, setGameFolder] = useState<number | null | undefined>(undefined);
+  const active = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    Promise.all([db.allFolders(), db.countsByFolder()]).then(([f, c]) => {
+      setFolders(f);
+      setCounts(c);
+    });
+  }, [version]);
+  useEffect(() => localStorage.setItem("openFolders", JSON.stringify([...open])), [open]);
+
+  const byId = useMemo(() => new Map(folders.map((f) => [f.id!, f])), [folders]);
+  const kids = useMemo(() => {
+    const m = new Map<number | null, db.Folder[]>();
+    for (const f of folders) {
+      const list = m.get(f.parentId) ?? [];
+      list.push(f);
+      m.set(f.parentId, list);
+    }
+    for (const list of m.values()) list.sort((a, b) => (a.kind === "source" ? 1 : 0) - (b.kind === "source" ? 1 : 0) || a.name.localeCompare(b.name));
+    return m;
+  }, [folders]);
+  const deep = useMemo(() => {
+    const memo = new Map<number | null, number>();
+    const f = (id: number | null): number => {
+      if (memo.has(id)) return memo.get(id)!;
+      const n = (counts.get(id) ?? 0) + (kids.get(id) ?? []).reduce((s, x) => s + f(x.id!), 0);
+      memo.set(id, n);
+      return n;
+    };
+    return f;
+  }, [counts, kids]);
+
+  // a partida aberta: abre o caminho até a pasta dela
+  useEffect(() => {
+    if (currentGame === undefined) return setGameFolder(undefined);
+    db.getGame(currentGame).then((g) => {
+      if (!g) return;
+      setGameFolder(g.folderId);
+      if (g.folderId === null) return;
+      db.allFolders().then((all) => {
+        const path = db.folderPath(g.folderId, all);
+        setOpen((s) => {
+          const n = new Set(s);
+          path.forEach((p) => n.add(p.id!));
+          return n;
+        });
+      });
+    });
+  }, [currentGame, version]);
+
+  // partidas das pastas abertas (só na Análise)
+  useEffect(() => {
+    if (!showGames) return;
+    let alive = true;
+    const ids: (number | null)[] = [null, ...open];
+    Promise.all(ids.map(async (id) => [id, (await db.gamesIn(id)).sort((a, b) => b.date.localeCompare(a.date))] as const)).then((list) => {
+      if (alive) setGames(new Map(list));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [showGames, [...open].join(","), version]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    active.current?.scrollIntoView({ block: "nearest" });
+  }, [currentGame, currentFolder, games]);
+
+  const toggle = (id: number) =>
+    setOpen((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+
+  const gameRows = (folderId: number | null, depth: number) => {
+    if (!showGames) return null;
+    let list = games.get(folderId) ?? [];
+    // a partida aberta aparece mesmo se estiver além das primeiras
+    const extra = list.length > GAMES_SHOWN ? list.length - GAMES_SHOWN : 0;
+    if (extra) {
+      const cur = list.find((g) => g.id === currentGame);
+      list = list.slice(0, GAMES_SHOWN);
+      if (cur && !list.includes(cur)) list = [cur, ...list];
+    }
+    return (
+      <>
+        {list.map((g) => {
+          const on = g.id === currentGame;
+          return (
+            <div
+              key={`g${g.id}`}
+              ref={on ? active : undefined}
+              className={"tree-row game-row" + (on ? " active" : "")}
+              style={{ paddingLeft: 24 + depth * 16 }}
+              onClick={() => onGame?.(g)}
+              onContextMenu={(e) => gameItems && ui.menu(e, gameItems(g))}
+              title={[g.event, g.date.replace(/\.\?\?/g, "")].filter(Boolean).join(" · ")}
+            >
+              <Icon name="grid_on" size={13} color={on ? "var(--accent)" : "var(--muted)"} />
+              <span className="name">{g.white || "?"} × {g.black || "?"}</span>
+              <span className="count">{g.result === "1/2-1/2" ? "½" : g.result === "*" ? "" : g.result}</span>
+              {gameItems && <MoreButton items={() => gameItems(g)} />}
+            </div>
+          );
+        })}
+        {extra > 0 && (
+          <div className="tree-row more-games muted small" style={{ paddingLeft: 24 + depth * 16 }} onClick={() => {
+            const f = folderId === null ? undefined : byId.get(folderId);
+            if (f) folderItems(f).find((i) => i.label === "Abrir na Biblioteca")?.onClick();
+          }}>
+            + {extra} partida(s): ver na Biblioteca
+          </div>
+        )}
+      </>
+    );
+  };
+
+  const rows = (parent: number | null, depth: number): React.ReactNode =>
+    (kids.get(parent) ?? []).map((f) => {
+      const hasKids = (kids.get(f.id!) ?? []).length > 0 || (showGames && (counts.get(f.id!) ?? 0) > 0);
+      const isOpen = open.has(f.id!);
+      const on = currentFolder === f.id || (currentGame === undefined ? false : false);
+      const holdsGame = showGames && gameFolder === f.id && !isOpen;
+      return (
+        <div key={f.id}>
+          <div
+            ref={on || holdsGame ? active : undefined}
+            className={"tree-row" + (on ? " active" : "") + (holdsGame ? " holds" : "") + (f.kind === "player" ? " is-player" : f.kind === "source" ? " is-source" : "")}
+            style={{ paddingLeft: 8 + depth * 16 }}
+            onClick={() => {
+              if (clickToggles && f.kind !== "player") toggle(f.id!);
+              else onFolder(f);
+            }}
+            onContextMenu={(e) => ui.menu(e, folderItems(f))}
+          >
+            <span className={"caret" + (hasKids ? "" : " none")} onClick={(e) => { e.stopPropagation(); toggle(f.id!); }}>
+              {hasKids ? (isOpen ? "▾" : "▸") : ""}
+            </span>
+            <FolderIcon f={f} />
+            <span className="name">{f.name}</span>
+            <span className="count">{deep(f.id!) || ""}</span>
+            <MoreButton items={() => folderItems(f)} />
+          </div>
+          {isOpen && (
+            <>
+              {rows(f.id!, depth + 1)}
+              {gameRows(f.id!, depth + 1)}
+            </>
+          )}
+        </div>
+      );
+    });
+
+  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  return (
+    <aside className="folders">
+      <div className={"tree-row root" + (currentFolder === null ? " active" : "")} onClick={onRoot}
+        onContextMenu={(e) => rootItems && ui.menu(e, rootItems())}>
+        <Icon name="menu_book" size={16} />
+        <span className="name">Biblioteca</span>
+        <span className="count">{total || ""}</span>
+        {rootItems && <MoreButton items={rootItems} />}
+      </div>
+      {rows(null, 0)}
+      {gameRows(null, 0)}
+    </aside>
+  );
+}

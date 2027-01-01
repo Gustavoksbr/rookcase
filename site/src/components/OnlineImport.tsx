@@ -59,7 +59,7 @@ export default function OnlineImport({ newFolder, onClose, onImport }: {
       )}
       {err && <p className="err-text">{err}</p>}
       <div className="hint-list muted small">
-        <p><SiteLogo site="lichess" size={14} /> Estudo inteiro ou um capítulo; estudos privados precisam da conta do Lichess (Ajustes).</p>
+        <p><SiteLogo site="lichess" size={14} /> Estudo inteiro ou um capítulo; estudos privados precisam da conta do Lichess (Configurações).</p>
         <p><SiteLogo site="chesscom" size={14} /> Coleção da biblioteca (Game Collections), compartilhada por link.</p>
       </div>
       {studies.length > 0 && (

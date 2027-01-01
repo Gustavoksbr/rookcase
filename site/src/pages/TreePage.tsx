@@ -17,9 +17,10 @@ import {
   addSource, setDownloadFilter, setTourSkipped, siteLabel, sourceMeta, sourcesOf, tourToSubfolder,
   verifyAccount, type DownloadFilter, type Site, type Tour,
 } from "../lib/player";
-import { emptyFilter, filterIsEmpty, filterSummary, matches, OpeningTree, treeGames, type ViewFilter } from "../lib/tree";
+import { emptyFilter, filterIsEmpty, filterSummary, matches, treeGames, useOpeningTree, useTreeAt, type ViewFilter } from "../lib/tree";
 import { navigate } from "../router";
-import BoardTabs from "../components/BoardTabs";
+import AnalysisShell from "../components/AnalysisShell";
+import { useActions } from "../components/useActions";
 import { addBoard } from "../lib/recent";
 import { Engine, formatEval, type EngineLine } from "../lib/engine";
 import { getSettings, useSettings } from "../lib/settings";
@@ -50,6 +51,7 @@ export default function TreePage({ folderId }: { folderId: number }) {
   const [depth, setDepth] = useState(0);
   const engine = useRef<Engine | null>(null);
   const [flipped, setFlipped] = useState(false);
+  const treeActions = useActions(() => reload(), "analysis");
   useEffect(() => addBoard(`t${folderId}`), [folderId]);
 
   const reload = useCallback(async () => {
@@ -103,7 +105,7 @@ export default function TreePage({ folderId }: { folderId: number }) {
   }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const games = useMemo(() => all.filter((g) => matches(g, filter, folders)), [all, filter, folders]);
-  const tree = useMemo(() => new OpeningTree(games), [games]);
+  const tree = useOpeningTree(all, games);
 
   // posição atual
   const { pos, sans, lastUci } = useMemo(() => {
@@ -117,8 +119,7 @@ export default function TreePage({ folderId }: { folderId: number }) {
     return { pos: p, sans: s, lastUci: line[ply - 1] };
   }, [line, ply]);
   const fen = makeFen(pos.toSetup());
-  const moves = tree.movesAt(fen);
-  const here = tree.gameIdsAt(fen);
+  const { moves, ids: here } = useTreeAt(tree, fen);
 
   const play = (uci: string) => {
     const next = [...line.slice(0, ply), uci];
@@ -197,8 +198,7 @@ export default function TreePage({ folderId }: { folderId: number }) {
   const setColor = (c: string) => setFilter((f) => ({ ...f, color: c }));
 
   return (
-    <div className="analysis-wrap">
-    <BoardTabs current={`t${folderId}`} />
+    <AnalysisShell tab={`t${folderId}`}>
     <div className="analysis tree-page">
       <section className="board-col">
         <div className="player">
@@ -274,7 +274,7 @@ export default function TreePage({ folderId }: { folderId: number }) {
         {showFilter && <FilterPanel value={filter} onChange={setFilter} sites={player ? sources.map((s) => sourceMeta(s).site) : []} />}
 
         <div className={"engine" + (engineOn ? " on" : "")}>
-          <label className="switch" title="Motor (tecla E)">
+          <label className="switch" title="Motor">
             <input type="checkbox" checked={engineOn} onChange={toggleEngine} />
             <span />
           </label>
@@ -284,7 +284,7 @@ export default function TreePage({ folderId }: { folderId: number }) {
               <span className="muted small">Stockfish 19 lite · profundidade {depth}</span>
             </>
           ) : (
-            <span className="muted small">Motor desligado (tecla E)</span>
+            <span className="muted small">Motor desligado</span>
           )}
         </div>
         {engineOn && (
@@ -332,10 +332,15 @@ export default function TreePage({ folderId }: { folderId: number }) {
                       </tr>
                     );
                   })}
-                  {!moves.length && (
+                  {(tree.building || tree.progress) && !moves.length && all.length > 0 && (
+                    <tr><td colSpan={4} className="muted">
+                      <span className="spinner small inline" /> {tree.progress ? `Lendo as partidas pela primeira vez: ${tree.progress.done.toLocaleString("pt-BR")} de ${tree.progress.total.toLocaleString("pt-BR")}…` : "Montando a árvore…"}
+                    </td></tr>
+                  )}
+                  {!moves.length && !tree.building && (
                     <tr><td colSpan={4} className="muted">
                       {!all.length ? (player ? (job?.running ? "Baixando… as partidas aparecem aqui conforme chegam." : "Sem partidas ainda: toque em Atualizar.") : "Esta pasta não tem partidas.")
-                        : filter.color && !player && !games.length ? "Para separar Brancas e Pretas, ponha os seus nomes em Ajustes (ou marque \"Eu joguei de\" nas informações da partida)."
+                        : filter.color && !player && !games.length ? "Para separar Brancas e Pretas, ponha os seus nomes em Configurações (ou marque \"Eu joguei de\" nas informações da partida)."
                         : "Nenhuma partida chega aqui com este filtro."}
                     </td></tr>
                   )}
@@ -350,12 +355,12 @@ export default function TreePage({ folderId }: { folderId: number }) {
         </div>
 
         <div className="controls">
-          <button title="Início (↑)" onClick={() => setPly(0)}>⏮</button>
-          <button title="Anterior (←)" onClick={() => setPly((p) => Math.max(0, p - 1))}>◀</button>
-          <button title="Próximo (→)" onClick={() => setPly((p) => Math.min(line.length, p + 1))} disabled={ply >= line.length}>▶</button>
-          <button title="Fim (↓)" onClick={() => setPly(line.length)}>⏭</button>
+          <button title="Início" onClick={() => setPly(0)}>⏮</button>
+          <button title="Anterior" onClick={() => setPly((p) => Math.max(0, p - 1))}>◀</button>
+          <button title="Próximo" onClick={() => setPly((p) => Math.min(line.length, p + 1))} disabled={ply >= line.length}>▶</button>
+          <button title="Fim" onClick={() => setPly(line.length)}>⏭</button>
           <span className="spacer" />
-          <button title="Virar o tabuleiro (F)" onClick={() => setFlipped((x) => !x)}>⇅</button>
+          <button title="Virar o tabuleiro" onClick={() => setFlipped((x) => !x)}>⇅</button>
           <button title="Abrir esta posição num tabuleiro livre" onClick={() => navigate(`/analise?fen=${encodeURIComponent(fen)}`)}><Icon name="open_in_new" /></button>
         </div>
       </section>
@@ -363,9 +368,10 @@ export default function TreePage({ folderId }: { folderId: number }) {
       {manage && (
         <SourceModal playerId={folder.id!} source={manage === "new" ? null : manage} onClose={() => setManage(null)} onChanged={() => { setManage(null); reload(); }} />
       )}
-      {config && <FolderConfig folder={folder} onClose={() => { setConfig(false); reload(); }} />}
+      {config && <FolderConfig folder={folder} actions={treeActions.folderItems(folder, { inConfig: true, onDeleted: () => navigate("/") })} onClose={() => { setConfig(false); reload(); }} />}
     </div>
-    </div>
+    {treeActions.element}
+    </AnalysisShell>
   );
 }
 

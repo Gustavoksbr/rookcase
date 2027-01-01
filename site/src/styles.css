@@ -204,7 +204,7 @@ table.games .res { white-space: nowrap; font-weight: 600; }
 .modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: grid; place-items: center; z-index: 50; }
 .modal { background: var(--surface); border-radius: 8px; padding: 18px 20px; width: min(560px, 92vw); box-shadow: 0 10px 40px #000a; }
 .modal h3 { margin: 0 0 12px; color: var(--text-strong); font-weight: 500; }
-.modal input, .modal textarea {
+.modal input:not([type="checkbox"]):not([type="radio"]), .modal textarea {
   width: 100%;
   background: var(--bg2);
   border: 1px solid var(--line);
@@ -414,8 +414,11 @@ table.games.compact { border-radius: 0; }
 .board-opt { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 2px solid transparent; border-radius: 6px; padding: 4px; cursor: pointer; }
 .board-opt span { width: 64px; height: 64px; border-radius: 4px; background-size: cover; }
 .board-opt.on { border-color: var(--accent); }
-.default-row { display: flex; align-items: flex-end; gap: 10px; }
-.default-row > input[type="checkbox"] { margin-bottom: 18px; }
+.default-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.default-row > input[type="checkbox"] { width: 18px; height: 18px; margin: 0 0 19px; flex: none; accent-color: var(--accent); }
+.default-row .field { margin: 6px 0; }
+.default-row .field.grow { flex: 1 1 260px; min-width: 0; }
+.default-row > .muted { margin-bottom: 18px; }
 
 /* botão de login do Google (como o oficial) */
 .google-btn {
@@ -459,3 +462,51 @@ table.games.compact { border-radius: 0; }
 .tabs button.special.active { color: var(--text-strong); box-shadow: inset 0 -2px 0 var(--red-soft); }
 .tree-page .tabs { overflow-x: auto; }
 .tree-page .tabs button { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+
+.gh-link { margin-left: auto; color: var(--muted); display: grid; place-items: center; padding: 6px; border-radius: 6px; }
+.gh-link:hover { color: var(--text-strong); background: var(--surface2); }
+.shortcuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px 20px; padding: 12px 18px; }
+.shortcut { display: flex; align-items: center; gap: 12px; }
+kbd { min-width: 64px; text-align: center; background: var(--bg2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 2px 8px; font: 12px ui-monospace, monospace; color: var(--text-strong); }
+
+/* ⋯ e ações */
+.more-btn { margin-left: auto; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 17px; line-height: 1; padding: 2px 6px; border-radius: 4px; flex: none; }
+.more-btn:hover { background: var(--surface2); color: var(--text-strong); }
+.tree-row .more-btn { opacity: 0; margin-left: 2px; }
+.tree-row:hover .more-btn, .tree-row.active .more-btn, .tree-row .more-btn:focus-visible { opacity: 1; }
+.tree-row .count { margin-left: auto; }
+.action-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+td.more-col, th.more-col { width: 36px; padding: 0 4px; text-align: center; }
+.show-more { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px; }
+
+/* tipos de pasta */
+.kind-tag { font-size: 11px; font-weight: 600; letter-spacing: .02em; padding: 1px 7px; border-radius: 10px; }
+.kind-tag.player { background: #4a2624; color: #f19a94; }
+.kind-tag.source { background: #233346; color: #8fc0f0; }
+.folder-card.source-card { border-left: 3px solid #4f7db0; }
+.tree-row.is-player .name { color: #f0b1ac; }
+.tree-row.is-source .name { color: #a9c9ea; }
+.tree-row.game-row { font-size: 13px; }
+.tree-row.game-row .name { color: var(--text); }
+.tree-row.game-row.active { background: #2b4766; }
+.tree-row.game-row.active .name { color: #fff; font-weight: 600; }
+.tree-row.holds { box-shadow: inset 3px 0 0 var(--accent); }
+.tree-row.more-games { cursor: pointer; }
+.tree-row.more-games:hover { color: var(--accent); }
+
+/* moldura da análise: lateral de pastas + abas */
+.analysis-shell { display: flex; height: 100%; --sidebar: 270px; }
+.analysis-shell.no-sidebar { --sidebar: 0px; }
+.analysis-shell > .folders { width: var(--sidebar); }
+.analysis-shell > .analysis-wrap { flex: 1; min-width: 0; }
+.analysis-shell .analysis { --board: min(calc(100vh - var(--topbar) - 130px), calc(100vw - var(--sidebar) - clamp(360px, 32vw, 520px) - 72px)); padding: 12px 20px; }
+.tabs-row { display: flex; align-items: flex-end; gap: 6px; padding: 8px 20px 0 8px; flex: none; min-height: 40px; }
+.tabs-row .board-tabs { padding: 0; flex: 1; min-width: 0; }
+.side-toggle { font-size: 16px; padding: 4px 8px; margin-bottom: 2px; }
+@media (max-width: 1100px) {
+  .analysis-shell { --sidebar: 220px; }
+}
+@media (max-width: 900px) {
+  .analysis-shell > .folders { display: none; }
+  .analysis-shell { --sidebar: 0px; }
+}

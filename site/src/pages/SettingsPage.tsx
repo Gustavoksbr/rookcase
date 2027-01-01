@@ -1,4 +1,4 @@
-// Ajustes (parecidos com os do app): análise, tabuleiro, biblioteca, conta do Lichess,
+// Configurações (parecidas com os do app): análise, tabuleiro, biblioteca, conta do Lichess,
 // nuvem, backup e sobre.
 import { useRef, useState, type ReactNode } from "react";
 import Icon, { SiteLogo } from "../components/Icon";
@@ -49,7 +49,7 @@ export default function SettingsPage() {
 
   return (
     <div className="narrow settings">
-      <h1>Ajustes</h1>
+      <h1>Configurações</h1>
 
       <Section title="Análise">
         <Item icon={<Icon name="bar_chart" />} title="Linhas do motor" subtitle="Quantas jogadas o Stockfish mostra ao mesmo tempo">
@@ -92,6 +92,22 @@ export default function SettingsPage() {
         <Item title="Mostrar coordenadas"><Switch on={s.coords} set={(v) => set({ coords: v })} /></Item>
       </Section>
 
+      <Section title="Atalhos do teclado">
+        <div className="shortcuts">
+          {[
+            ["← →", "Lance anterior / próximo"],
+            ["↑ ou Home", "Início da partida"],
+            ["↓ ou End", "Fim da linha"],
+            ["E", "Liga e desliga o motor"],
+            ["F", "Vira o tabuleiro"],
+            ["Esc", "Fecha a janela aberta"],
+            ["Clique direito", "Menu da pasta, da partida ou do lance (o mesmo do botão ⋯)"],
+          ].map(([k, v]) => (
+            <div key={k} className="shortcut"><kbd>{k}</kbd><span>{v}</span></div>
+          ))}
+        </div>
+      </Section>
+
       <Section title="Biblioteca">
         <Item icon={<Icon name="person" />} title="Seus nomes nas partidas" subtitle="A árvore e os filtros Brancas/Pretas usam para saber de que cor você jogou. Ex.: Ana Souza, anasouza">
           <input className="set-input" value={names} placeholder="separados por vírgula" onChange={(e) => setNames(e.target.value)} onBlur={() => set({ myNames: names })} />
@@ -104,7 +120,7 @@ export default function SettingsPage() {
             <button className="btn" onClick={async () => { await lichess.logout(); setAcc(null); ui.toast("Você saiu da conta do Lichess."); }}>Sair</button>
           </Item>
         ) : (
-          <Item icon={<SiteLogo site="lichess" />} title="Entrar com o Lichess" subtitle="Para enviar partidas e pastas para estudos do Lichess e importar os seus estudos privados" onClick={() => lichess.login("/ajustes")}>
+          <Item icon={<SiteLogo site="lichess" />} title="Entrar com o Lichess" subtitle="Para enviar partidas e pastas para estudos do Lichess e importar os seus estudos privados" onClick={() => lichess.login("/configuracoes")}>
             <button className="btn btn-primary">Entrar</button>
           </Item>
         )}

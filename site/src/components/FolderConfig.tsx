@@ -1,11 +1,11 @@
 // Configurar pasta (como no app): nome, notas e os padrões das partidas. Salva sozinho;
 // "Sobrescrever todas as partidas" pede confirmação.
 import { useEffect, useRef, useState } from "react";
-import { Modal, useUi } from "./ui";
+import { ActionBar, Modal, useUi, type MenuItem } from "./ui";
 import * as db from "../lib/db";
 import { applyToGames, defaultsOf, markedHeaders, timeLabel, type FolderDefaults } from "../lib/defaults";
 
-export default function FolderConfig({ folder, onClose }: { folder: db.Folder; onClose: () => void }) {
+export default function FolderConfig({ folder, onClose, actions }: { folder: db.Folder; onClose: () => void; actions?: MenuItem[] }) {
   const ui = useUi();
   const [name, setName] = useState(folder.name);
   const [d, setD] = useState<FolderDefaults>(defaultsOf(folder));
@@ -79,6 +79,12 @@ export default function FolderConfig({ folder, onClose }: { folder: db.Folder; o
           ui.toast(`${await applyToGames(folder.id!, true)} partida(s) alterada(s).`);
         }}>Sobrescrever todas as partidas</button>
       </div>
+      {actions && actions.length > 0 && (
+        <>
+          <h4>Ações</h4>
+          <ActionBar items={actions} />
+        </>
+      )}
       <p className="muted small">Completar só preenche campos vazios. Sobrescrever troca os itens marcados em todas as partidas, mesmo os já preenchidos.</p>
     </Modal>
   );

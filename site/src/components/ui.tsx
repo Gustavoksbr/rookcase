@@ -191,3 +191,22 @@ export function Modal({ title, onClose, children, wide, footer, onBack }: {
     </div>
   );
 }
+
+/** Linha de botões com as ações (dentro das janelas): o mesmo que o clique direito. */
+export function ActionBar({ items }: { items: MenuItem[] }) {
+  return (
+    <div className="action-bar">
+      {items.map((it) => (
+        <button key={it.label} className={it.danger ? "btn small btn-danger-outline" : "btn small"} onClick={it.onClick}>{it.label}</button>
+      ))}
+    </div>
+  );
+}
+
+/** Botão ⋯ que abre o mesmo menu do clique direito. */
+export function MoreButton({ items, title = "Mais opções" }: { items: () => MenuItem[]; title?: string }) {
+  const ui = useUi();
+  return (
+    <button className="more-btn" title={title} aria-label={title} onClick={(e) => { e.stopPropagation(); e.preventDefault(); ui.menu(e, items()); }} onContextMenu={(e) => e.stopPropagation()}>⋯</button>
+  );
+}
