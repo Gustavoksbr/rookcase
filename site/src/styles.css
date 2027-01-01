@@ -510,3 +510,11 @@ td.more-col, th.more-col { width: 36px; padding: 0 4px; text-align: center; }
   .analysis-shell > .folders { display: none; }
   .analysis-shell { --sidebar: 0px; }
 }
+
+/* painel lateral em telas baixas: nada espremido; o painel rola inteiro */
+.side { overflow-y: auto; }
+.side > * { flex: none; }
+.side > .tab-body { flex: 1 1 0; min-height: 220px; }
+.side > .controls { position: sticky; bottom: 0; background: var(--surface); z-index: 1; }
+.tree-page .tabs { scrollbar-width: none; }
+.tree-page .tabs::-webkit-scrollbar { display: none; }
