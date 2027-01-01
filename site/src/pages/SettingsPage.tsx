@@ -18,7 +18,19 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Item({ icon, title, subtitle, children, onClick }: { icon?: ReactNode; title: string; subtitle?: ReactNode; children?: ReactNode; onClick?: () => void }) {
+function Item({ icon, title, subtitle, children, onClick, href }: { icon?: ReactNode; title: string; subtitle?: ReactNode; children?: ReactNode; onClick?: () => void; href?: string }) {
+  if (href) {
+    return (
+      <a className="set-item clickable set-link" href={href} target="_blank" rel="noreferrer">
+        {icon && <span className="set-icon">{icon}</span>}
+        <div className="set-text">
+          <div>{title}</div>
+          {subtitle && <small className="muted">{subtitle}</small>}
+        </div>
+        {children}
+      </a>
+    );
+  }
   return (
     <div className={"set-item" + (onClick ? " clickable" : "")} onClick={onClick}>
       {icon && <span className="set-icon">{icon}</span>}
@@ -149,8 +161,8 @@ export default function SettingsPage() {
       </Section>
 
       <Section title="Sobre">
-        <Item icon={<Icon name="open_in_new" />} title="Código-fonte (GitHub)" subtitle="Software livre: veja, sugira ou contribua" onClick={() => window.open("https://github.com/Gustavoksbr/rookcase", "_blank")} />
-        <Item icon={<Icon name="info" />} title="Rookcase para Android" subtitle="O app, com as mesmas pastas e o mesmo backup" onClick={() => window.open("https://github.com/Gustavoksbr/rookcase/releases/latest", "_blank")} />
+        <Item icon={<Icon name="open_in_new" />} title="Código-fonte (GitHub)" subtitle="Software livre: veja, sugira ou contribua" href="https://github.com/Gustavoksbr/rookcase" />
+        <Item icon={<Icon name="info" />} title="Rookcase para Android" subtitle="O app, com as mesmas pastas e o mesmo backup" href="https://github.com/Gustavoksbr/rookcase/releases/latest" />
         <Item title="Este site não coleta dados" subtitle="As partidas ficam no navegador. Nada de métricas ou rastreamento. Peças e tabuleiros do Lichess (lichess-org/lila); motor Stockfish 19." />
       </Section>
     </div>

@@ -587,8 +587,9 @@ td.more-col, th.more-col { width: 36px; padding: 0 4px; text-align: center; }
   .page { height: calc(100% - var(--topbar) - var(--bottomnav) - env(safe-area-inset-bottom)); }
   .topbar { padding: 0 12px; gap: 8px; }
   .brand span { font-size: 17px; }
-  .gh-link { display: none; }
+  .gh-link { margin-left: auto; padding: 4px; }
   .sync-badge { margin-left: auto; padding: 3px 8px; }
+  .sync-badge + .gh-link { margin-left: 4px; }
   /* barra de baixo com as quatro seções */
   .topbar nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 44;
@@ -693,3 +694,6 @@ td.more-col, th.more-col { width: 36px; padding: 0 4px; text-align: center; }
 }
 
 .mode-seg button { white-space: nowrap; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; }
+
+.set-link { color: inherit; text-decoration: none; }
+.set-link:hover { text-decoration: none; }
