@@ -80,7 +80,11 @@ export function UiHost({ children }: { children: ReactNode }) {
     <Ctx.Provider value={ui}>
       {children}
       {menu && (
-        <div className="ctx-menu" style={{ left: Math.min(menu.x, innerWidth - 220), top: Math.min(menu.y, innerHeight - 40 * menu.items.length - 10) }}>
+        <div className="ctx-menu" style={(() => {
+          const rowH = innerWidth <= 720 ? 48 : 36;
+          const top = Math.max(8, Math.min(menu.y, innerHeight - rowH * menu.items.length - 16));
+          return { left: Math.max(8, Math.min(menu.x, innerWidth - 220)), top, maxHeight: innerHeight - top - 8, overflowY: "auto" as const };
+        })()}>
           {menu.items.map((it) => (
             <button key={it.label} className={it.danger ? "danger" : ""} onClick={() => { setMenu(null); it.onClick(); }}>
               {it.label}

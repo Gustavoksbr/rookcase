@@ -403,7 +403,7 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
               <button className={mode === "edit" ? "on edit" : ""} onClick={() => setMode("edit")} title="As mudanças entram na partida salva">
                 <Icon name={readOnly ? "lock" : "edit"} size={15} /> Editar
               </button>
-              <button className={mode === "analysis" ? "on analysis" : ""} onClick={() => setMode("analysis")} title="Rascunho: não altera a partida">
+              <button className={mode === "analysis" ? "on draft-mode" : ""} onClick={() => setMode("analysis")} title="Rascunho: não altera a partida">
                 <Icon name="search" size={15} /> Analisar
               </button>
             </div>
