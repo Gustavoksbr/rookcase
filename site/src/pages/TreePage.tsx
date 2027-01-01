@@ -20,6 +20,8 @@ import {
 import { emptyFilter, filterIsEmpty, filterSummary, matches, treeGames, useOpeningTree, useTreeAt, type ViewFilter } from "../lib/tree";
 import { navigate } from "../router";
 import AnalysisShell from "../components/AnalysisShell";
+import BoardResize from "../components/BoardResize";
+import { boardStyle, useBoardSize } from "../lib/boardSize";
 import { useActions } from "../components/useActions";
 import { addBoard } from "../lib/recent";
 import { Engine, formatEval, type EngineLine } from "../lib/engine";
@@ -46,6 +48,7 @@ export default function TreePage({ folderId }: { folderId: number }) {
   const [config, setConfig] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [settings] = useSettings();
+  const boardSize = useBoardSize();
   const [engineOn, setEngineOn] = useState(() => getSettings().engineOnOpen || localStorage.getItem("engineOn") === "1");
   const [lines, setLines] = useState<EngineLine[]>([]);
   const [depth, setDepth] = useState(0);
@@ -199,7 +202,7 @@ export default function TreePage({ folderId }: { folderId: number }) {
 
   return (
     <AnalysisShell tab={`t${folderId}`}>
-    <div className="analysis tree-page">
+    <div className={"analysis tree-page" + (boardSize ? " sized" : "")} style={boardStyle(boardSize)}>
       <section className="board-col">
         <div className="player">
           <a onClick={() => navigate("/")}>Biblioteca</a>
@@ -209,6 +212,7 @@ export default function TreePage({ folderId }: { folderId: number }) {
         </div>
         <div className="board-box">
           <Board pos={pos} lastMove={lastUci} orientation={orientation} shapes={shapes} onMove={(m) => play(makeUci(m))} />
+          <BoardResize />
         </div>
         <div className="line-path">
           <button className="link" onClick={() => setPly(0)}>início</button>

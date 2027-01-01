@@ -16,6 +16,8 @@ import { download, exportPgn, recordFromPgn } from "../lib/pgn";
 import { getSettings, useSettings } from "../lib/settings";
 import { addBoard, lastPathFor, setLastOpened } from "../lib/recent";
 import AnalysisShell from "../components/AnalysisShell";
+import BoardResize from "../components/BoardResize";
+import { boardStyle, useBoardSize } from "../lib/boardSize";
 import { useActions } from "../components/useActions";
 import { treeGames, useOpeningTree, useTreeAt } from "../lib/tree";
 import * as lichess from "../lib/lichess";
@@ -36,6 +38,7 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
   const [record, setRecord] = useState<db.Game | null>(null);
   const [loaded, setLoaded] = useState(gameId === undefined);
   const [settings] = useSettings();
+  const boardSize = useBoardSize();
   const [engineOn, setEngineOn] = useState(() => getSettings().engineOnOpen || localStorage.getItem("engineOn") === "1");
   const [modal, setModal] = useState<null | "info" | "study">(null);
   const gameActions = useActions(() => {}, "analysis");
@@ -344,11 +347,12 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
 
   return (
     <AnalysisShell tab={record?.id ? String(record.id) : ""} gameId={record?.id} refresh={record?.updatedAt}>
-    <div className="analysis">
+    <div className={"analysis" + (boardSize ? " sized" : "")} style={boardStyle(boardSize)}>
       <section className="board-col">
         <PlayerBar {...top} />
         <div className="board-box">
           <Board pos={pos} lastMove={last?.uci} orientation={orientation} shapes={shapes} onMove={onMove} />
+          <BoardResize />
         </div>
         <PlayerBar {...bottom} />
       </section>

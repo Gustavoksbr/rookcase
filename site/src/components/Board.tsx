@@ -50,7 +50,13 @@ export default function Board({ pos, lastMove, orientation, shapes, onMove }: Pr
         },
       },
     });
-    return () => api.current?.destroy();
+    // o tabuleiro muda de tamanho (alça do canto, janela): redesenha
+    const ro = new ResizeObserver(() => api.current?.redrawAll());
+    ro.observe(el.current!);
+    return () => {
+      ro.disconnect();
+      api.current?.destroy();
+    };
   }, []);
 
   useEffect(() => {
