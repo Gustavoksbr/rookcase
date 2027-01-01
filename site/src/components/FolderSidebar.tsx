@@ -8,6 +8,13 @@ import Icon, { SiteLogo } from "./Icon";
 
 const GAMES_SHOWN = 150;
 
+// o último estado fica guardado: trocar de partida ou de página não apaga a lateral
+const cache: { folders: db.Folder[]; counts: Map<number | null, number>; games: Map<number | null, db.Game[]> } = {
+  folders: [],
+  counts: new Map(),
+  games: new Map(),
+};
+
 export function FolderIcon({ f, size = 15 }: { f: db.Folder; size?: number }) {
   if (f.kind === "player") return <Icon name="track_changes" size={size} color="var(--red-soft)" />;
   if (f.kind === "source") return <SiteLogo site={sourceMeta(f).site} size={size} />;
@@ -52,17 +59,22 @@ export default function FolderSidebar({
   rootItems?: () => MenuItem[];
 }) {
   const ui = useUi();
-  const [folders, setFolders] = useState<db.Folder[]>([]);
-  const [counts, setCounts] = useState<Map<number | null, number>>(new Map());
+  const [folders, setFolders] = useState<db.Folder[]>(cache.folders);
+  const [counts, setCounts] = useState<Map<number | null, number>>(cache.counts);
+  const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<Set<number>>(loadOpen);
-  const [games, setGames] = useState<Map<number | null, db.Game[]>>(new Map());
+  const [games, setGames] = useState<Map<number | null, db.Game[]>>(cache.games);
   const [gameFolder, setGameFolder] = useState<number | null | undefined>(undefined);
   const active = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setLoading(true);
     Promise.all([db.allFolders(), db.countsByFolder()]).then(([f, c]) => {
+      cache.folders = f;
+      cache.counts = c;
       setFolders(f);
       setCounts(c);
+      setLoading(false);
     });
   }, [version]);
   useEffect(() => localStorage.setItem("openFolders", JSON.stringify([...open])), [open]);
@@ -113,7 +125,9 @@ export default function FolderSidebar({
     let alive = true;
     const ids: (number | null)[] = [null, ...open];
     Promise.all(ids.map(async (id) => [id, (await db.gamesIn(id)).sort((a, b) => b.date.localeCompare(a.date))] as const)).then((list) => {
-      if (alive) setGames(new Map(list));
+      if (!alive) return;
+      cache.games = new Map(list);
+      setGames(cache.games);
     });
     return () => {
       alive = false;
@@ -218,6 +232,7 @@ export default function FolderSidebar({
         onContextMenu={(e) => rootItems && ui.menu(e, rootItems())}>
         <Icon name="menu_book" size={16} />
         <span className="name">Biblioteca</span>
+        {loading && <span className="spinner small inline" title="Carregando as pastas deste navegador" />}
         <span className="count">{total || ""}</span>
         {rootItems && <MoreButton items={rootItems} />}
       </div>

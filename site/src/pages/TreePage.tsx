@@ -300,7 +300,7 @@ export default function TreePage({ folderId }: { folderId: number }) {
 
         <div className="tabs">
           <button className={"special" + (tab === "arvore" ? " active" : "")} onClick={() => setTab("arvore")}>Árvore</button>
-          <button className={tab === "partidas" ? "active" : ""} onClick={() => setTab("partidas")}>Partidas ({here.length})</button>
+          <button className={tab === "partidas" ? "active" : ""} onClick={() => setTab("partidas")} title={`${here.length} partida(s) nesta posição`}>Partidas <small className="tab-count">{here.length > 999 ? `${Math.round(here.length / 1000)}k` : here.length}</small></button>
           {fide && <button className={tab === "torneios" ? "active" : ""} onClick={() => setTab("torneios")}>Torneios</button>}
           <button className={tab === "mestres" ? "active" : ""} onClick={() => setTab("mestres")}>Mestres</button>
           <button className={tab === "lichess" ? "active" : ""} onClick={() => setTab("lichess")}>Lichess</button>

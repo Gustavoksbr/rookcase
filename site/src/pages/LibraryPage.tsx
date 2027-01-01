@@ -30,15 +30,24 @@ export async function newGame(folderId: number | null, fen = ""): Promise<number
 
 export { studyGroups } from "../components/useActions";
 
+// o último estado da Biblioteca: voltar para ela mostra na hora o que já estava aqui
+const libCache: { folders: db.Folder[]; counts: Map<number | null, number>; folder: number | null; games: Map<number | null, db.Game[]> } = {
+  folders: [],
+  counts: new Map(),
+  folder: null,
+  games: new Map(),
+};
+
 export default function LibraryPage() {
   const ui = useUi();
-  const [folders, setFolders] = useState<db.Folder[]>([]);
-  const [counts, setCounts] = useState<Map<number | null, number>>(new Map());
+  const [folders, setFolders] = useState<db.Folder[]>(libCache.folders);
+  const [counts, setCounts] = useState<Map<number | null, number>>(libCache.counts);
+  const [loading, setLoading] = useState(true);
   const [current, setCurrentRaw] = useState<number | null>(() => {
     const v = localStorage.getItem("folder");
     return v && v !== "null" ? Number(v) : null;
   });
-  const [games, setGames] = useState<db.Game[]>([]);
+  const [games, setGames] = useState<db.Game[]>(() => libCache.games.get(libCache.folder) ?? []);
   const [open, setOpen] = useState<Set<number>>(() => new Set(JSON.parse(localStorage.getItem("openFolders") ?? "[]")));
   const [q, setQ] = useState("");
   const [everywhere, setEverywhere] = useState(false);
@@ -54,14 +63,21 @@ export default function LibraryPage() {
   const [limit, setLimit] = useState(300);
   const setCurrent = (id: number | null) => {
     setLimit(300);
+    setGames(libCache.games.get(id) ?? []);
     setCurrentRaw(id);
     setSelected(new Set());
   };
 
   const reload = useCallback(async () => {
+    setLoading(true);
     await repairPlayers();
     const [f, c, g] = await Promise.all([db.allFolders(), db.countsByFolder(), db.gamesIn(current)]);
+    libCache.folders = f;
+    libCache.counts = c;
+    libCache.folder = current;
+    libCache.games.set(current, g);
     setFolders(f);
+    setLoading(false);
     setCounts(c);
     setGames(g);
     const last = lastOpened();
@@ -233,6 +249,7 @@ export default function LibraryPage() {
           {path.map((f) => (
             <span key={f.id}> / <a onClick={() => openFolder(f)}>{f.name}</a></span>
           ))}
+          {loading && <span className="loading-note"><span className="spinner small inline" /> carregando deste navegador…</span>}
         </div>
         <div className="toolbar">
           <button className="btn btn-primary add-btn" title="Adicionar pasta ou partida" onClick={() => setModal({ kind: "add" })}>
@@ -303,7 +320,9 @@ export default function LibraryPage() {
           </div>
         )}
 
-        {shown.length ? (
+        {!shown.length && loading && !found ? (
+          <div className="empty"><span className="spinner" style={{ margin: "0 auto" }} /><p className="muted">Carregando as partidas deste navegador…</p></div>
+        ) : shown.length ? (
           <>
           <table className="games">
             <thead>

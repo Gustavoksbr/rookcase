@@ -518,3 +518,29 @@ td.more-col, th.more-col { width: 36px; padding: 0 4px; text-align: center; }
 .side > .controls { position: sticky; bottom: 0; background: var(--surface); z-index: 1; }
 .tree-page .tabs { scrollbar-width: none; }
 .tree-page .tabs::-webkit-scrollbar { display: none; }
+.loading-note { margin-left: 12px; font-size: 12px; color: var(--muted); }
+.empty .spinner { display: block; }
+
+/* abas e tabelas do painel: sempre cabem na largura, sem barra horizontal */
+.side .tabs { overflow: hidden; }
+.side .tabs button { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 4px; padding-right: 4px; font-size: 13.5px; }
+.tree-page .tabs { overflow: hidden; }
+.side .tab-body { overflow-x: hidden; }
+.explorer table { table-layout: fixed; }
+.explorer td, .explorer th { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.explorer th:first-child, .explorer td.san { width: 58px; }
+.tree-page .explorer th:nth-child(2), .tree-page .explorer td.num:nth-child(2) { width: 92px; }
+.tree-page .explorer th:nth-child(4), .tree-page .explorer td.num:nth-child(4) { width: 34px; }
+.side table.games { table-layout: fixed; width: 100%; }
+.side table.games td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* tela apertada: a página rola em vez de espremer */
+.analysis-shell { height: auto; min-height: 100%; }
+.analysis-shell > .folders { position: sticky; top: 0; align-self: flex-start; height: calc(100vh - var(--topbar)); }
+.analysis-shell .analysis { height: auto; --board: max(260px, min(calc(100vh - var(--topbar) - 130px), calc(100vw - var(--sidebar) - clamp(360px, 32vw, 520px) - 72px))); }
+.analysis-shell .side { min-height: 420px; }
+@media (max-width: 900px) {
+  .analysis-shell .analysis { flex-direction: column; align-items: center; --board: max(260px, min(calc(100vw - 48px), 70vh)); }
+  .analysis-shell .side { width: min(calc(100vw - 32px), 620px); height: auto; min-height: 60vh; }
+}
+.tab-count { font-size: 11px; color: var(--muted); }

@@ -129,14 +129,14 @@ export async function uidExists(uid: string): Promise<boolean> {
 
 /** Contagem de partidas por pasta (só as que estão direto nela). */
 export async function countsByFolder(): Promise<Map<number | null, number>> {
+  // uma contagem por pasta (rápido mesmo com dezenas de milhares de partidas)
   const m = new Map<number | null, number>();
   const d = await db();
-  let cur = await d.transaction("games").store.index("folderId").openKeyCursor();
-  while (cur) {
-    const k = unkey(cur.key as number);
-    m.set(k, (m.get(k) ?? 0) + 1);
-    cur = await cur.continue();
-  }
+  const tx = d.transaction(["folders", "games"]);
+  const ids = [-1, ...((await tx.objectStore("folders").getAllKeys()) as number[])];
+  const idx = tx.objectStore("games").index("folderId");
+  const counts = await Promise.all(ids.map((id) => idx.count(id)));
+  ids.forEach((id, i) => counts[i] && m.set(unkey(id), counts[i]));
   return m;
 }
 
