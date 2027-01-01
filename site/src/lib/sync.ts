@@ -155,7 +155,8 @@ function classify(e: any): { status: SyncStatus; msg: string } {
   const msg = String(e?.message ?? e?.error_description ?? e ?? "");
   if (/rookcase_quota/i.test(msg)) return { status: "full", msg: "A Nuvem está cheia (limite da conta)." };
   if (/disk|storage.*(full|limit|quota)|read-only|exceeded/i.test(msg)) return { status: "full", msg: "O espaço da Nuvem acabou." };
-  if (/jwt|token|401|not authenticated|permission denied/i.test(msg)) return { status: "login", msg: "A sessão expirou: entre de novo." };
+  if (e?.code === "42501" || /permission denied/i.test(msg)) return { status: "error", msg: "A Nuvem recusou o acesso às tabelas (permissão no Supabase)." };
+  if (/jwt|401|not authenticated|invalid claim|token.*expired/i.test(msg)) return { status: "login", msg: "A sessão expirou: entre de novo." };
   if (/fetch|network|failed to fetch|load failed|timeout|offline/i.test(msg) || !navigator.onLine) return { status: "offline", msg: "Sem conexão com a Nuvem." };
   return { status: "error", msg };
 }

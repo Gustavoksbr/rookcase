@@ -89,6 +89,10 @@ drop trigger if exists folders_quota on public.folders;
 create trigger folders_quota before insert on public.folders
   for each row execute function public.check_quota();
 
+-- A API (PostgREST) só enxerga a tabela com permissão para o papel "authenticated";
+-- quais linhas cada conta vê quem decide são as políticas logo abaixo.
+grant select, insert, update, delete on public.folders, public.games to authenticated;
+
 -- Segurança: cada conta só enxerga e altera o que é dela
 alter table public.folders enable row level security;
 alter table public.games enable row level security;
