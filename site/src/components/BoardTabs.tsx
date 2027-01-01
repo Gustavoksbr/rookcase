@@ -15,12 +15,21 @@ export default function BoardTabs({ current }: { current: string }) {
       tabs.map(async (k) => {
         if (k.startsWith("t")) {
           const f = await db.getFolder(Number(k.slice(1)));
-          return [k, f ? { label: f.name, kind: f.kind === "player" ? "player" : "tree" } : { label: "Pasta apagada", kind: "tree" }] as const;
+          return [k, f ? { label: f.name, kind: f.kind === "player" ? "player" : "tree" } : { label: "", kind: "gone" }] as const;
         }
         const g = await db.getGame(Number(k));
-        return [k, { label: g ? `${g.white || "Brancas"} × ${g.black || "Pretas"}` : "Partida apagada", kind: "game" }] as const;
+        return [k, g ? { label: `${g.white || "Brancas"} × ${g.black || "Pretas"}`, kind: "game" } : { label: "", kind: "gone" }] as const;
       }),
-    ).then((list) => setNames(Object.fromEntries(list)));
+    ).then((list) => {
+      // partidas e pastas apagadas saem das abas
+      const gone = list.filter(([k, n]) => n.kind === "gone" && k !== current).map(([k]) => k);
+      if (gone.length) {
+        let rest = tabs;
+        for (const k of gone) rest = closeBoard(k);
+        setTabs(rest);
+      }
+      setNames(Object.fromEntries(list));
+    });
   }, [tabs.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!tabs.length) return <div className="board-tabs" />;

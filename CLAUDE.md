@@ -21,7 +21,8 @@
 
 ## Site (https://rookcase.vercel.app, pasta `site/`)
 - Projeto próprio para o PC, separado do app: TypeScript + React + Vite, `@lichess-org/chessground` (o tabuleiro do Lichess), `chessops` (regras e PGN), Stockfish 19 lite (npm `stockfish`, WebAssembly), partidas no IndexedDB. Ver `site/README.md`.
-- Mesmo formato de backup do app (PGN com `BookcaseFolder`, `BookcaseUid` para não duplicar) e a mesma nuvem (Supabase, projeto `rookcase`, ref `bikmzriutcqogeblowyg`, `backups/<conta>/rookcase.pgn`).
+- Biblioteca em duas partes: **Neste navegador** (IndexedDB, a raiz de sempre) e **Nuvem** (uma pasta `kind: 'cloud'` por conta, guardada também no IndexedDB). A Nuvem sincroniza sozinha com as tabelas `folders` e `games` do Supabase (projeto `rookcase`, ref `bikmzriutcqogeblowyg`, RLS por `user_id`, limite por conta na função `check_quota`, migração `supabase/migrations/20270101210000_cloud_library.sql`): `site/src/lib/sync.ts` (fila `outbox` no IndexedDB, envio em lotes, descida pelo `updated_at`, `deleted` em vez de apagar).
+- O backup .pgn (`BookcaseFolder`, `BookcaseUid` para não duplicar) continua igual ao do app, e `backups/<conta>/rookcase.pgn` ainda é como o app troca partidas com a Nuvem (página Nuvem do site).
 - Na Vercel (projeto `rookcase`, raiz `site/`): só compila quando `site/` muda. O CI do Android ignora `site/**` (mexer só no site não gera versão do app).
 - `site/api/proxy.js`: Vercel Function que repassa só chess-results, fide.com e as coleções do Chess.com (o navegador não lê esses sites direto). `site/api/fide/[...route].js` + `site/server/fide-worker.js`: a busca FIDE do FIDE Tree (torneios, fichas e partidas do chess-results e transmissões do Lichess).
 - Dá para testar de verdade aqui: `npm run build` e `npx vite preview`, com o Chrome headless (Playwright).

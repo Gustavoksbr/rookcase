@@ -399,6 +399,16 @@ function FilterPanel({ value, onChange, sites }: { value: ViewFilter; onChange: 
         ))}
       </div>
       <div className="row">
+        <span className="field-label">Resultado</span>
+        {[["win", "Vitória"], ["draw", "Empate"], ["loss", "Derrota"]].map(([v, l]) => (
+          <button key={v} className={"chip" + (value.results?.includes(v) ? " on" : "")} onClick={() => {
+            const cur = value.results ?? [];
+            onChange({ ...value, results: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });
+          }}>{l}</button>
+        ))}
+        <small className="muted">de quem é estudado (nas suas pastas, pelos seus nomes)</small>
+      </div>
+      <div className="row">
         <span className="field-label">Período</span>
         <input type="date" value={value.from.replace(/\./g, "-")} onChange={(e) => onChange({ ...value, from: e.target.value.replace(/-/g, ".") })} />
         <span className="muted">a</span>

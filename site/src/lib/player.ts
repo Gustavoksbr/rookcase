@@ -753,7 +753,7 @@ export async function tourToSubfolder(playerId: number, sourceId: number, t: Tou
   await db.putGames(
     games.map(({ id: _id, ...g }) => {
       const uid = crypto.randomUUID();
-      return { ...g, folderId: id, uid, key: undefined, tour: undefined, pgn: setHeader(g.pgn, "BookcaseUid", uid) };
+      return { ...g, folderId: id, uid, key: undefined, tour: undefined, rid: undefined, pgn: setHeader(g.pgn, "BookcaseUid", uid) };
     }),
   );
   return id;

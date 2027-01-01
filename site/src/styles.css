@@ -566,3 +566,15 @@ td.more-col, th.more-col { width: 36px; padding: 0 4px; text-align: center; }
   .analysis-shell .analysis.sized { --board: max(200px, min(var(--board-user), calc(100vw - 48px))); }
   .analysis-shell .side { width: min(calc(100vw - 32px), 760px); height: auto; }
 }
+
+/* Nuvem */
+.space-sep { height: 1px; background: var(--line); margin: 8px 12px; }
+.tree-row.cloud-root .name { color: #a9c9ea; }
+.tree-row.cloud-root.off .name, .tree-row.cloud-root.off .count { color: var(--muted); }
+.sync-badge { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: none; border: 1px solid var(--line); border-radius: 14px; padding: 3px 10px; color: var(--muted); font-size: 12.5px; cursor: pointer; }
+.sync-badge.idle { color: var(--ok); }
+.sync-badge.saving, .sync-badge.loading { color: var(--accent); }
+.sync-badge.full, .sync-badge.error, .sync-badge.login { color: #e0a040; border-color: #6b5326; }
+.sync-badge + .gh-link { margin-left: 8px; }
+.sync-line.full, .sync-line.error, .sync-line.login { color: #e0a040; }
+.sync-line.idle { color: var(--ok); }

@@ -1,6 +1,6 @@
 // Ícones do Material (os mesmos do app), embutidos no site.
 const files = import.meta.glob(
-  "/node_modules/@material-design-icons/svg/outlined/{account_tree,add,bar_chart,block,checklist,close,cloud,content_copy,content_paste,create_new_folder,delete,download,drive_file_move,edit,emoji_events,file_open,filter_alt,folder,grid_on,history,info,my_location,open_in_new,person,refresh,search,settings,sync,tab,track_changes,tune,upload,menu_book,school,check_box,check_box_outline_blank,arrow_back,more_vert,visibility_off,visibility,lock}.svg",
+  "/node_modules/@material-design-icons/svg/outlined/{account_tree,add,bar_chart,block,checklist,close,cloud,content_copy,content_paste,create_new_folder,delete,download,drive_file_move,edit,emoji_events,file_open,filter_alt,folder,grid_on,history,info,my_location,open_in_new,person,refresh,search,settings,sync,tab,track_changes,tune,upload,menu_book,school,check_box,check_box_outline_blank,arrow_back,more_vert,visibility_off,visibility,lock,computer,cloud_off,cloud_sync,cloud_done,cloud_upload,login,logout,error}.svg",
   { query: "?raw", import: "default", eager: true },
 ) as Record<string, string>;
 

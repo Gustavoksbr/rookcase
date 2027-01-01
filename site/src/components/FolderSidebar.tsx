@@ -5,6 +5,8 @@ import * as db from "../lib/db";
 import { sourceMeta } from "../lib/player";
 import { MoreButton, useUi, type MenuItem } from "./ui";
 import Icon, { SiteLogo } from "./Icon";
+import { useSync } from "../lib/sync";
+import { navigate } from "../router";
 
 const GAMES_SHOWN = 150;
 
@@ -59,6 +61,7 @@ export default function FolderSidebar({
   rootItems?: () => MenuItem[];
 }) {
   const ui = useUi();
+  const sync = useSync();
   const [folders, setFolders] = useState<db.Folder[]>(cache.folders);
   const [counts, setCounts] = useState<Map<number | null, number>>(cache.counts);
   const [loading, setLoading] = useState(true);
@@ -76,7 +79,7 @@ export default function FolderSidebar({
       setCounts(c);
       setLoading(false);
     });
-  }, [version]);
+  }, [version, sync.version, sync.rootId]);
   useEffect(() => localStorage.setItem("openFolders", JSON.stringify([...open])), [open]);
 
   const byId = useMemo(() => new Map(folders.map((f) => [f.id!, f])), [folders]);
@@ -132,7 +135,7 @@ export default function FolderSidebar({
     return () => {
       alive = false;
     };
-  }, [showGames, [...open].join(","), version]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [showGames, [...open].join(","), version, sync.version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     active.current?.scrollIntoView({ block: "nearest" });
@@ -190,7 +193,7 @@ export default function FolderSidebar({
   };
 
   const rows = (parent: number | null, depth: number): React.ReactNode =>
-    (kids.get(parent) ?? []).map((f) => {
+    (kids.get(parent) ?? []).filter((f) => f.kind !== "cloud").map((f) => {
       const hasKids = (kids.get(f.id!) ?? []).length > 0 || (showGames && (counts.get(f.id!) ?? 0) > 0);
       const isOpen = open.has(f.id!);
       const on = currentFolder === f.id || (currentGame === undefined ? false : false);
@@ -225,19 +228,56 @@ export default function FolderSidebar({
       );
     });
 
-  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  const cloudRoot = sync.rootId === null ? undefined : byId.get(sync.rootId);
+  const clouds = (kids.get(null) ?? []).filter((f) => f.kind === "cloud");
+  const localTotal = deep(null) - clouds.reduce((n, f) => n + deep(f.id!), 0);
+  const cloudOpen = cloudRoot ? open.has(cloudRoot.id!) : false;
+  const syncIcon = { off: "cloud_off", loading: "cloud_sync", saving: "cloud_sync", idle: "cloud_done", offline: "cloud_off", full: "error", login: "login", error: "error" }[sync.status];
   return (
     <aside className="folders">
       <div className={"tree-row root" + (currentFolder === null ? " active" : "")} onClick={onRoot}
-        onContextMenu={(e) => rootItems && ui.menu(e, rootItems())}>
-        <Icon name="menu_book" size={16} />
-        <span className="name">Biblioteca</span>
+        onContextMenu={(e) => rootItems && ui.menu(e, rootItems())} title="Neste navegador: só aqui, sem conta">
+        <Icon name="computer" size={16} />
+        <span className="name">Neste navegador</span>
         {loading && <span className="spinner small inline" title="Carregando as pastas deste navegador" />}
-        <span className="count">{total || ""}</span>
+        <span className="count">{localTotal || ""}</span>
         {rootItems && <MoreButton items={rootItems} />}
       </div>
       {rows(null, 0)}
       {gameRows(null, 0)}
+
+      <div className="space-sep" />
+      {cloudRoot ? (
+        <>
+          <div
+            ref={currentFolder === cloudRoot.id ? active : undefined}
+            className={"tree-row root cloud-root" + (currentFolder === cloudRoot.id ? " active" : "")}
+            onClick={() => (clickToggles ? toggle(cloudRoot.id!) : onFolder(cloudRoot))}
+            onContextMenu={(e) => ui.menu(e, folderItems(cloudRoot))}
+            title={sync.error ?? `Nuvem da conta ${sync.user?.email ?? ""}`}
+          >
+            <span className="caret" onClick={(e) => { e.stopPropagation(); toggle(cloudRoot.id!); }}>{cloudOpen ? "▾" : "▸"}</span>
+            <Icon name={syncIcon} size={16} color={sync.status === "full" || sync.status === "error" ? "#e0a040" : "var(--accent)"} />
+            <span className="name">Nuvem</span>
+            {(sync.status === "loading" || sync.status === "saving") && <span className="spinner small inline" title={sync.status === "loading" ? "Carregando a Nuvem" : `Enviando ${sync.pending} mudança(s)`} />}
+            <span className="count">{deep(cloudRoot.id!) || ""}</span>
+            <MoreButton items={() => folderItems(cloudRoot)} />
+          </div>
+          {cloudOpen && (
+            <>
+              {rows(cloudRoot.id!, 1)}
+              {gameRows(cloudRoot.id!, 1)}
+            </>
+          )}
+        </>
+      ) : (
+        <div className="tree-row root cloud-root off" onClick={() => navigate("/nuvem")} title="Entre com a conta Google para ter a pasta Nuvem (igual em todos os aparelhos)">
+          <span className="caret none" />
+          <Icon name={sync.status === "loading" ? "cloud_sync" : "cloud_off"} size={16} color="var(--muted)" />
+          <span className="name">Nuvem</span>
+          {sync.status === "loading" ? <span className="spinner small inline" /> : <span className="count">entrar</span>}
+        </div>
+      )}
     </aside>
   );
 }

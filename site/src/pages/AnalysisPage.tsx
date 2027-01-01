@@ -19,6 +19,7 @@ import AnalysisShell from "../components/AnalysisShell";
 import BoardResize from "../components/BoardResize";
 import { boardStyle, useBoardSize } from "../lib/boardSize";
 import { useActions } from "../components/useActions";
+import { useSync } from "../lib/sync";
 import { treeGames, useOpeningTree, useTreeAt } from "../lib/tree";
 import * as lichess from "../lib/lichess";
 import GameInfo from "../components/GameInfo";
@@ -42,6 +43,27 @@ export default function AnalysisPage({ gameId }: { gameId?: number }) {
   const [engineOn, setEngineOn] = useState(() => getSettings().engineOnOpen || localStorage.getItem("engineOn") === "1");
   const [modal, setModal] = useState<null | "info" | "study">(null);
   const gameActions = useActions(() => {}, "analysis");
+  // a partida mudou em outro aparelho (desceu da Nuvem): recarrega se não há nada por salvar aqui
+  const sync = useSync();
+  useEffect(() => {
+    if (!sync.version || gameId === undefined) return;
+    db.getGame(gameId).then((g) => {
+      if (!g || !record || g.pgn === record.pgn || dirty.current || draftDirty) return;
+      if (g.pgn === an.current.pgn()) return;
+      an.current = Analysis.fromPgn(g.pgn);
+      snapshot.current = g.pgn;
+      setRecord(g);
+      setPath((p) => {
+        try {
+          an.current.positionAt(p);
+          return p;
+        } catch {
+          return [];
+        }
+      });
+      bump();
+    });
+  }, [sync.version]); // eslint-disable-line react-hooks/exhaustive-deps
   const [lines, setLines] = useState<EngineLine[]>([]);
   const [depth, setDepth] = useState(0);
   const [tab, setTab] = useState<Tab>("lances");

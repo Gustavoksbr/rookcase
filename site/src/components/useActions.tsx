@@ -9,11 +9,13 @@ import * as db from "../lib/db";
 import * as lichess from "../lib/lichess";
 import { download, exportPgn, gamesDeep, setHeader } from "../lib/pgn";
 import { navigate } from "../router";
+import { spaceFolderIds, spaceOf } from "../lib/spaces";
+import { syncState } from "../lib/sync";
 
 /** Grupos para "enviar para estudo": a pasta e cada subpasta com partidas. */
 export async function studyGroups(folderId: number | null, name: string): Promise<StudyGroup[]> {
   const all = await db.allFolders();
-  const ids = folderId === null ? [null, ...all.map((f) => f.id!)] : [...db.descendantIds(folderId, all)];
+  const ids = folderId === null ? [...spaceFolderIds(null, all)] : [...db.descendantIds(folderId, all)];
   const groups: StudyGroup[] = [];
   for (const id of ids) {
     const games = await db.gamesIn(id);
@@ -44,11 +46,22 @@ export function useActions(onChanged: () => void, where: "library" | "analysis" 
 
   const chooseFolder = async (title: string, exclude?: Set<number>): Promise<number | null | undefined> => {
     const folders = await db.allFolders();
-    const options = [{ value: "root", label: "Biblioteca (sem pasta)" }].concat(
-      folders
+    const cloud = syncState().rootId;
+    const map = new Map(folders.map((f) => [f.id!, f]));
+    // só a Local e a Nuvem da conta que está entrada
+    const visible = folders.filter((f) => {
+      const sp = spaceOf(f.id!, map);
+      return sp === null || sp === cloud;
+    });
+    const label = (f: db.Folder) => {
+      const path = db.folderPath(f.id!, folders);
+      return path[0]?.kind === "cloud" ? ["☁ Nuvem", ...path.slice(1).map((x) => x.name)].join(" / ") : ["Neste navegador", ...path.map((x) => x.name)].join(" / ");
+    };
+    const options = [{ value: "root", label: "Neste navegador (sem pasta)" }].concat(
+      visible
         .filter((f) => f.kind !== "source" && !exclude?.has(f.id!))
-        .map((f) => ({ value: String(f.id), label: db.folderPath(f.id!, folders).map((x) => x.name).join(" / ") }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
+        .map((f) => ({ value: String(f.id), label: f.kind === "cloud" ? "☁ Nuvem (sem pasta)" : label(f) }))
+        .sort((a, b) => (a.label.startsWith("☁") ? 1 : 0) - (b.label.startsWith("☁") ? 1 : 0) || a.label.localeCompare(b.label)),
     );
     const v = await ui.choose(title, options);
     return v === null ? undefined : v === "root" ? null : Number(v);
@@ -60,7 +73,7 @@ export function useActions(onChanged: () => void, where: "library" | "analysis" 
     if (copy) {
       await db.putGames(list.map(({ id: _id, ...g }) => {
         const uid = crypto.randomUUID();
-        return { ...g, folderId: to, uid, key: undefined, tour: undefined, pgn: setHeader(g.pgn, "BookcaseUid", uid) };
+        return { ...g, folderId: to, uid, key: undefined, tour: undefined, rid: undefined, pgn: setHeader(g.pgn, "BookcaseUid", uid) };
       }));
     } else {
       await db.putGames(list.map((g) => ({ ...g, folderId: to })));
@@ -98,7 +111,16 @@ export function useActions(onChanged: () => void, where: "library" | "analysis" 
   };
 
   /** Ações de uma pasta. [inConfig]: dentro da janela Configurar pasta. */
-  const folderItems = (f: db.Folder, opts: { inConfig?: boolean; onDeleted?: () => void } = {}): MenuItem[] => [
+  const folderItems = (f: db.Folder, opts: { inConfig?: boolean; onDeleted?: () => void } = {}): MenuItem[] =>
+    f.kind === "cloud"
+      ? [
+          { label: "Nova pasta na Nuvem", onClick: () => newFolder(f.id!) },
+          ...(where !== "library" ? [{ label: "Abrir na Biblioteca", onClick: () => openInLibrary(f.id!) }] : []),
+          { label: "Exportar PGN da Nuvem", onClick: () => exportFolder(f.id!, "rookcase-nuvem") },
+          { label: "Enviar para estudo do Lichess", onClick: () => toStudy(f.id!, "Nuvem") },
+          { label: "Conta e sincronização", onClick: () => navigate("/nuvem") },
+        ]
+      : [
     ...(f.kind !== "source"
       ? [{ label: f.kind === "player" ? "Abrir o jogador (árvore)" : "Árvore de aberturas", onClick: () => { setModal(null); navigate(`/analise/arvore/${f.id}`); } }]
       : []),

@@ -21,12 +21,14 @@ export interface ViewFilter {
   /** de onde vieram: 'lichess', 'chesscom', 'fide' (vazio = todas) */
   sites: string[];
   rated: string;
+  /** resultado de quem é estudado: 'win', 'draw', 'loss' (vazio = todos) */
+  results?: string[];
 }
 
 export const emptyFilter = (): ViewFilter => ({ color: "", speeds: [], from: "", to: "", sites: [], rated: "" });
 
 export const filterIsEmpty = (f: ViewFilter) =>
-  !f.speeds.length && !f.from && !f.to && f.minOpp == null && f.maxOpp == null && !f.sites.length && !f.rated;
+  !f.speeds.length && !f.results?.length && !f.from && !f.to && f.minOpp == null && f.maxOpp == null && !f.sites.length && !f.rated;
 
 export function filterSummary(f: ViewFilter): string {
   const parts: string[] = [];
@@ -36,6 +38,7 @@ export function filterSummary(f: ViewFilter): string {
   if (f.from && f.to) parts.push(`${d(f.from)} a ${d(f.to)}`);
   else if (f.from) parts.push(`desde ${d(f.from)}`);
   else if (f.to) parts.push(`até ${d(f.to)}`);
+  if (f.results?.length) parts.push(f.results.map((r) => ({ win: "vitórias", draw: "empates", loss: "derrotas" })[r] ?? r).join(" + "));
   if (f.rated === "yes") parts.push("valendo rating");
   if (f.rated === "no") parts.push("sem rating");
   if (f.minOpp != null || f.maxOpp != null) parts.push(`adversário ${f.minOpp ?? 0}–${f.maxOpp ?? "∞"}`);
@@ -77,6 +80,11 @@ export function matches(g: db.Game, f: ViewFilter, folders: Map<number, db.Folde
   if (f.color && c !== f.color) return false;
   if (f.sites.length && !f.sites.includes(siteOf(g, folders))) return false;
   if (f.speeds.length && !f.speeds.includes(g.speed || "?")) return false;
+  if (f.results?.length) {
+    if (!c || g.result === "*" || !g.result) return false;
+    const out = g.result === "1/2-1/2" ? "draw" : (g.result === "1-0") === (c === "white") ? "win" : "loss";
+    if (!f.results.includes(out)) return false;
+  }
   if (f.from && (!g.date || g.date < f.from)) return false;
   if (f.to && (!g.date || g.date > f.to)) return false;
   if (f.rated) {

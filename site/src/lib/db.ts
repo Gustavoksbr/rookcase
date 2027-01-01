@@ -11,6 +11,8 @@ export interface Folder {
   kind?: string;
   /** dados da pasta: contas, filtros, torneios, padrões das partidas… */
   meta?: Record<string, any>;
+  /** id na nuvem (pastas da Nuvem) */
+  rid?: string;
 }
 
 export interface Game {
@@ -39,18 +41,44 @@ export interface Game {
   tour?: string;
   round?: string;
   site?: string;
+  /** id na nuvem (partidas da Nuvem) */
+  rid?: string;
 }
+
+/** Aviso de mudança (a sincronização com a Nuvem escuta). */
+export interface Change {
+  store: "folders" | "games";
+  id: number;
+  op: "put" | "del";
+  rid?: string;
+  /** pasta (ou pasta de cima) antes e depois da mudança */
+  before?: number | null;
+  after?: number | null;
+}
+let listener: ((c: Change[]) => void) | null = null;
+export function onChanges(fn: (c: Change[]) => void) {
+  listener = fn;
+}
+const emit = (c: Change[]) => c.length && listener?.(c);
 
 let _db: Promise<IDBPDatabase> | null = null;
 
 function db() {
-  _db ??= openDB("rookcase", 1, {
-    upgrade(d) {
-      const f = d.createObjectStore("folders", { keyPath: "id", autoIncrement: true });
-      f.createIndex("parentId", "parentId");
-      const g = d.createObjectStore("games", { keyPath: "id", autoIncrement: true });
-      g.createIndex("folderId", "folderId");
-      g.createIndex("uid", "uid");
+  _db ??= openDB("rookcase", 2, {
+    upgrade(d, oldVersion, _v, tx) {
+      if (oldVersion < 1) {
+        const f = d.createObjectStore("folders", { keyPath: "id", autoIncrement: true });
+        f.createIndex("parentId", "parentId");
+        const g = d.createObjectStore("games", { keyPath: "id", autoIncrement: true });
+        g.createIndex("folderId", "folderId");
+        g.createIndex("uid", "uid");
+      }
+      if (oldVersion < 2) {
+        // Nuvem: id remoto de cada pasta/partida e a fila do que falta enviar
+        tx.objectStore("folders").createIndex("rid", "rid");
+        tx.objectStore("games").createIndex("rid", "rid");
+        d.createObjectStore("outbox", { keyPath: "k" });
+      }
     },
   });
   return _db;
@@ -66,11 +94,16 @@ export async function allFolders(): Promise<Folder[]> {
 }
 
 export async function addFolder(parentId: number | null, name: string): Promise<number> {
-  return (await (await db()).add("folders", { parentId: key(parentId), name, createdAt: Date.now() })) as number;
+  const id = (await (await db()).add("folders", { parentId: key(parentId), name, createdAt: Date.now() })) as number;
+  emit([{ store: "folders", id, op: "put", after: parentId }]);
+  return id;
 }
 
 export async function updateFolder(f: Folder) {
-  await (await db()).put("folders", { ...f, parentId: key(f.parentId) });
+  const d = await db();
+  const old = f.id === undefined ? undefined : ((await d.get("folders", f.id)) as Folder | undefined);
+  const id = (await d.put("folders", { ...f, parentId: key(f.parentId) })) as number;
+  emit([{ store: "folders", id, op: "put", rid: f.rid, before: old ? unkey(old.parentId as number) : undefined, after: f.parentId }]);
 }
 
 /** Apaga a pasta, as subpastas e todas as partidas dentro. */
@@ -89,12 +122,19 @@ export async function deleteFolder(id: number) {
   }
   const d = await db();
   const tx = d.transaction(["folders", "games"], "readwrite");
+  const changes: Change[] = [];
   for (const fid of ids) {
+    const f = (await tx.objectStore("folders").get(fid)) as Folder | undefined;
     await tx.objectStore("folders").delete(fid);
-    const games = await tx.objectStore("games").index("folderId").getAllKeys(fid);
-    for (const k of games) await tx.objectStore("games").delete(k);
+    changes.push({ store: "folders", id: fid, op: "del", rid: f?.rid, before: f ? unkey(f.parentId as number) : undefined });
+    const games = (await tx.objectStore("games").index("folderId").getAll(fid)) as Game[];
+    for (const g of games) {
+      await tx.objectStore("games").delete(g.id!);
+      changes.push({ store: "games", id: g.id!, op: "del", rid: g.rid, before: fid });
+    }
   }
   await tx.done;
+  emit(changes);
 }
 
 export async function gamesIn(folderId: number | null): Promise<Game[]> {
@@ -113,13 +153,30 @@ export async function getGame(id: number): Promise<Game | undefined> {
 }
 
 export async function putGame(g: Game): Promise<number> {
-  return (await (await db()).put("games", { ...g, folderId: key(g.folderId), updatedAt: Date.now() })) as number;
+  const d = await db();
+  const old = g.id === undefined ? undefined : ((await d.get("games", g.id)) as Game | undefined);
+  const id = (await d.put("games", { ...g, folderId: key(g.folderId), updatedAt: Date.now() })) as number;
+  emit([{ store: "games", id, op: "put", rid: g.rid, before: old ? unkey(old.folderId as number) : undefined, after: g.folderId }]);
+  return id;
 }
 
 export async function deleteGames(ids: number[]) {
   const tx = (await db()).transaction("games", "readwrite");
-  for (const id of ids) await tx.store.delete(id);
+  const changes: Change[] = [];
+  for (const id of ids) {
+    const g = (await tx.store.get(id)) as Game | undefined;
+    await tx.store.delete(id);
+    if (g) changes.push({ store: "games", id, op: "del", rid: g.rid, before: unkey(g.folderId as number) });
+  }
   await tx.done;
+  emit(changes);
+}
+
+/** Existe partida com esse BookcaseUid numa destas pastas? */
+export async function uidExistsIn(uid: string, folderIds: Set<number | null>): Promise<boolean> {
+  if (!uid) return false;
+  const rows = (await (await db()).getAllFromIndex("games", "uid", uid)) as Game[];
+  return rows.some((g) => folderIds.has(unkey(g.folderId as number)));
 }
 
 export async function uidExists(uid: string): Promise<boolean> {
@@ -177,8 +234,15 @@ export async function putGames(list: Game[]): Promise<number[]> {
   if (!list.length) return [];
   const tx = (await db()).transaction("games", "readwrite");
   const ids: number[] = [];
-  for (const g of list) ids.push((await tx.store.put({ ...g, folderId: key(g.folderId), updatedAt: Date.now() })) as number);
+  const changes: Change[] = [];
+  for (const g of list) {
+    const old = g.id === undefined ? undefined : ((await tx.store.get(g.id)) as Game | undefined);
+    const id = (await tx.store.put({ ...g, folderId: key(g.folderId), updatedAt: Date.now() })) as number;
+    ids.push(id);
+    changes.push({ store: "games", id, op: "put", rid: g.rid, before: old ? unkey(old.folderId as number) : undefined, after: g.folderId });
+  }
   await tx.done;
+  emit(changes);
   return ids;
 }
 
@@ -201,8 +265,13 @@ export function descendantIds(id: number, folders: Folder[]): Set<number> {
 export async function deleteGamesIn(folderId: number) {
   const d = await db();
   const tx = d.transaction("games", "readwrite");
-  for (const k of await tx.store.index("folderId").getAllKeys(folderId)) await tx.store.delete(k);
+  const changes: Change[] = [];
+  for (const g of (await tx.store.index("folderId").getAll(key(folderId))) as Game[]) {
+    await tx.store.delete(g.id!);
+    changes.push({ store: "games", id: g.id!, op: "del", rid: g.rid, before: folderId });
+  }
   await tx.done;
+  emit(changes);
 }
 
 export async function getGames(ids: number[]): Promise<Game[]> {
@@ -214,3 +283,33 @@ export async function getGames(ids: number[]): Promise<Game[]> {
   }
   return out;
 }
+
+// ------------------------------------------------- uso da sincronização (sem avisos)
+export const raw = {
+  db,
+  key,
+  unkey,
+  async folderByRid(rid: string): Promise<Folder | undefined> {
+    const f = (await (await db()).getFromIndex("folders", "rid", rid)) as Folder | undefined;
+    return f && { ...f, parentId: unkey(f.parentId as number) };
+  },
+  async gameByRid(rid: string): Promise<Game | undefined> {
+    const g = (await (await db()).getFromIndex("games", "rid", rid)) as Game | undefined;
+    return g && { ...g, folderId: unkey(g.folderId as number) };
+  },
+  async putFolder(f: Folder): Promise<number> {
+    return (await (await db()).put("folders", { ...f, parentId: key(f.parentId) })) as number;
+  },
+  async putGames(list: Game[]): Promise<void> {
+    const tx = (await db()).transaction("games", "readwrite");
+    for (const g of list) await tx.store.put({ ...g, folderId: key(g.folderId) });
+    await tx.done;
+  },
+  async deleteFolder(id: number) {
+    const d = await db();
+    await d.delete("folders", id);
+  },
+  async deleteGame(id: number) {
+    await (await db()).delete("games", id);
+  },
+};

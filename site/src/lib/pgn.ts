@@ -1,3 +1,4 @@
+import { spaceFolderIds, spaceOf } from "./spaces";
 // PGN: leitura, escrita e o formato de backup do Rookcase (o mesmo do app Android):
 // cada partida leva o cabeçalho BookcaseFolder "Pasta/Subpasta" e o app recria as pastas.
 import { makePgn, parsePgn, type Game as PgnGame, type PgnNodeData } from "chessops/pgn";
@@ -107,17 +108,20 @@ export function setHeader(text: string, name: string, value: string): string {
 export async function importPgnText(text: string, folderId: number | null): Promise<{ added: number; skipped: number }> {
   const games = parsePgn(text);
   const folders = await db.allFolders();
+  // repetida = mesmo BookcaseUid no mesmo espaço (Local ou Nuvem)
+  const space = spaceFolderIds(spaceOf(folderId, folders), folders);
   let added = 0;
   let skipped = 0;
   for (const g of games) {
     if (!g.moves.children.length && !g.headers.get("FEN") && !g.headers.get("White")) continue;
     const uid = clean(g.headers.get("BookcaseUid"));
-    if (uid && (await db.uidExists(uid))) {
+    if (uid && (await db.uidExistsIn(uid, space))) {
       skipped++;
       continue;
     }
     const sub = clean(g.headers.get(FOLDER_HEADER));
     const target = sub ? await db.ensurePath(folderId, sub, folders) : folderId;
+    if (typeof target === "number") space.add(target);
     await db.putGame(recordFromPgn(g, target));
     added++;
   }
@@ -144,8 +148,12 @@ export async function exportPgn(games: db.Game[], withFolders: boolean, base: nu
 
 /** Todas as partidas de uma pasta, incluindo as subpastas. */
 export async function gamesDeep(folderId: number | null): Promise<db.Game[]> {
-  if (folderId === null) return db.allGames();
   const folders = await db.allFolders();
+  if (folderId === null) {
+    // a raiz é a Local (neste navegador): sem as pastas da Nuvem
+    const local = spaceFolderIds(null, folders);
+    return (await db.allGames()).filter((g) => local.has(g.folderId));
+  }
   const ids = new Set<number>([folderId]);
   let grew = true;
   while (grew) {

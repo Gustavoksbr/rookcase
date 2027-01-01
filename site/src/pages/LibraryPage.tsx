@@ -15,6 +15,7 @@ import { effectiveDefaults } from "../lib/defaults";
 import { repairPlayers, sourceMeta } from "../lib/player";
 import { lastOpened } from "../lib/recent";
 import { startDownload, useDownloads } from "../lib/downloads";
+import { useSync } from "../lib/sync";
 import { parsePgn } from "chessops/pgn";
 import { navigate } from "../router";
 
@@ -58,6 +59,7 @@ export default function LibraryPage() {
   const [cont, setCont] = useState<db.Game | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const downloads = useDownloads();
+  const sync = useSync();
   const fileMode = useRef<"here" | "folder">("here");
 
   const [limit, setLimit] = useState(300);
@@ -113,9 +115,18 @@ export default function LibraryPage() {
   }, [q, everywhere]);
 
   const byId = useMemo(() => new Map(folders.map((f) => [f.id!, f])), [folders]);
-  const children = (id: number | null) => folders.filter((f) => f.parentId === id).sort((a, b) => (a.kind === "source" ? 1 : 0) - (b.kind === "source" ? 1 : 0) || a.name.localeCompare(b.name));
+  const children = (id: number | null) => folders.filter((f) => f.parentId === id && f.kind !== "cloud").sort((a, b) => (a.kind === "source" ? 1 : 0) - (b.kind === "source" ? 1 : 0) || a.name.localeCompare(b.name));
   const deepCount = (id: number | null): number => (counts.get(id) ?? 0) + children(id).reduce((s, f) => s + deepCount(f.id!), 0);
   const path = db.folderPath(current, folders);
+  const inCloud = path[0]?.kind === "cloud";
+  // saiu da conta (ou é a Nuvem de outra conta): volta para Neste navegador
+  useEffect(() => {
+    if (folders.length && path[0]?.kind === "cloud" && path[0].id !== sync.rootId) setCurrent(null);
+  }, [folders, sync.rootId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // o que desceu da Nuvem aparece
+  useEffect(() => {
+    if (sync.version) reload();
+  }, [sync.version]); // eslint-disable-line react-hooks/exhaustive-deps
   const here = current === null ? undefined : byId.get(current);
   const subfolders = children(current);
 
@@ -236,7 +247,7 @@ export default function LibraryPage() {
     <div className="library">
       <FolderSidebar
         currentFolder={current}
-        version={version + folders.length + [...counts.values()].reduce((a, b) => a + b, 0)}
+        version={`${version}:${folders.length}:${[...counts.values()].reduce((a, b) => a + b, 0)}`}
         onFolder={(f) => (f.kind === "player" ? navigate(`/analise/arvore/${f.id}`) : setCurrent(f.id!))}
         onRoot={() => setCurrent(null)}
         folderItems={folderItems}
@@ -245,11 +256,25 @@ export default function LibraryPage() {
 
       <section className="content">
         <div className="crumbs">
-          <a onClick={() => setCurrent(null)}>Biblioteca</a>
-          {path.map((f) => (
-            <span key={f.id}> / <a onClick={() => openFolder(f)}>{f.name}</a></span>
-          ))}
-          {loading && <span className="loading-note"><span className="spinner small inline" /> carregando deste navegador…</span>}
+          {inCloud ? (
+            <>
+              <a onClick={() => setCurrent(sync.rootId)}>☁ Nuvem</a>
+              {path.slice(1).map((f) => (
+                <span key={f.id}> / <a onClick={() => openFolder(f)}>{f.name}</a></span>
+              ))}
+            </>
+          ) : (
+            <>
+              <a onClick={() => setCurrent(null)}>Neste navegador</a>
+              {path.map((f) => (
+                <span key={f.id}> / <a onClick={() => openFolder(f)}>{f.name}</a></span>
+              ))}
+            </>
+          )}
+          {loading && !inCloud && <span className="loading-note"><span className="spinner small inline" /> carregando deste navegador…</span>}
+          {inCloud && (sync.status === "loading" || sync.status === "saving") && (
+            <span className="loading-note"><span className="spinner small inline" /> {sync.status === "loading" ? "carregando da Nuvem…" : `salvando na Nuvem (${sync.pending})…`}</span>
+          )}
         </div>
         <div className="toolbar">
           <button className="btn btn-primary add-btn" title="Adicionar pasta ou partida" onClick={() => setModal({ kind: "add" })}>
