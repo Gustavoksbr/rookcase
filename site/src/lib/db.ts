@@ -80,6 +80,11 @@ function db() {
         d.createObjectStore("outbox", { keyPath: "k" });
       }
     },
+    // outra aba abriu uma versão nova do site: esta fecha o banco e recarrega
+    blocking() {
+      _db?.then((d) => d.close());
+      location.reload();
+    },
   });
   return _db;
 }
