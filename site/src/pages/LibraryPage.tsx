@@ -16,6 +16,7 @@ import { repairPlayers, sourceMeta } from "../lib/player";
 import { lastOpened } from "../lib/recent";
 import { startDownload, useDownloads } from "../lib/downloads";
 import { useSync } from "../lib/sync";
+import { useIsMobile } from "../lib/mobile";
 import { parsePgn } from "chessops/pgn";
 import { navigate } from "../router";
 
@@ -59,6 +60,8 @@ export default function LibraryPage() {
   const [cont, setCont] = useState<db.Game | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const downloads = useDownloads();
+  const mobile = useIsMobile();
+  const [drawer, setDrawer] = useState(false);
   const sync = useSync();
   const fileMode = useRef<"here" | "folder">("here");
 
@@ -244,18 +247,29 @@ export default function LibraryPage() {
   const allOn = shown.length > 0 && shown.every((g) => selected.has(g.id!));
 
   return (
-    <div className="library">
+    <div className={"library" + (drawer ? " drawer-open" : "")}>
+      {mobile && drawer && <div className="drawer-bg" onClick={() => setDrawer(false)} />}
       <FolderSidebar
         currentFolder={current}
         version={`${version}:${folders.length}:${[...counts.values()].reduce((a, b) => a + b, 0)}`}
-        onFolder={(f) => (f.kind === "player" ? navigate(`/analise/arvore/${f.id}`) : setCurrent(f.id!))}
-        onRoot={() => setCurrent(null)}
+        onFolder={(f) => {
+          setDrawer(false);
+          if (f.kind === "player") navigate(`/analise/arvore/${f.id}`);
+          else setCurrent(f.id!);
+        }}
+        onRoot={() => {
+          setDrawer(false);
+          setCurrent(null);
+        }}
         folderItems={folderItems}
         rootItems={rootItems}
       />
 
       <section className="content">
         <div className="crumbs">
+          {mobile && (
+            <button className="btn small drawer-btn" onClick={() => setDrawer(true)} aria-label="Pastas"><Icon name="folder" /> Pastas</button>
+          )}
           {inCloud ? (
             <>
               <a onClick={() => setCurrent(sync.rootId)}>☁ Nuvem</a>
@@ -347,6 +361,40 @@ export default function LibraryPage() {
 
         {!shown.length && loading && !found ? (
           <div className="empty"><span className="spinner" style={{ margin: "0 auto" }} /><p className="muted">Carregando as partidas deste navegador…</p></div>
+        ) : shown.length && mobile ? (
+          <>
+          <div className="game-list">
+            <label className="game-list-all">
+              <input type="checkbox" checked={allOn} onChange={() => setSelected(allOn ? new Set() : new Set(shown.map((g) => g.id!)))} /> Marcar todas
+            </label>
+            {shown.slice(0, limit).map((g) => (
+              <div key={g.id} className={"game-item" + (selected.has(g.id!) ? " on" : "")} onClick={() => navigate(`/analise/${g.id}`)}>
+                <input type="checkbox" checked={selected.has(g.id!)} onClick={(e) => e.stopPropagation()} onChange={() => setSelected((s) => {
+                  const n = new Set(s);
+                  if (n.has(g.id!)) n.delete(g.id!);
+                  else n.add(g.id!);
+                  return n;
+                })} />
+                <div className="gi-text">
+                  <div className="gi-players">
+                    <span>{g.white || "?"}{g.whiteElo && <small className="muted"> {g.whiteElo}</small>}</span>
+                    <span className="muted"> × </span>
+                    <span>{g.black || "?"}{g.blackElo && <small className="muted"> {g.blackElo}</small>}</span>
+                  </div>
+                  <small className="muted">{[g.result.replaceAll("1/2", "½"), g.event, g.date.replace(/\.\?\?/g, ""), [g.eco, g.opening].filter(Boolean).join(" ")].filter(Boolean).join(" · ")}</small>
+                  {found && <small className="muted">{db.folderPath(g.folderId, folders).map((f) => f.name).join(" / ") || "Neste navegador"}</small>}
+                </div>
+                <MoreButton items={() => actions.gameItems(g)} />
+              </div>
+            ))}
+          </div>
+          {shown.length > limit && (
+            <div className="show-more">
+              <span className="muted">Mostrando {limit} de {shown.length}.</span>
+              <button className="btn small" onClick={() => setLimit((l) => l + 500)}>Mostrar mais 500</button>
+            </div>
+          )}
+          </>
         ) : shown.length ? (
           <>
           <table className="games">
@@ -418,7 +466,7 @@ export default function LibraryPage() {
         e.target.value = "";
       }} />
 
-      {modal?.kind === "add" && <AddModal where={path.at(-1)?.name ?? "Biblioteca"} onClose={() => setModal(null)} onPick={pick} />}
+      {modal?.kind === "add" && <AddModal where={path.at(-1)?.kind === "cloud" ? "Nuvem" : path.at(-1)?.name ?? "Neste navegador"} onClose={() => setModal(null)} onPick={pick} />}
       {modal?.kind === "player" && (
         <PlayerWizard parentId={here?.kind === "source" ? null : current} onClose={() => setModal(null)} onCreated={(id) => {
           setModal(null);

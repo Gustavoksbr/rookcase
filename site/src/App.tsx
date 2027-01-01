@@ -29,7 +29,7 @@ export default function App() {
   const page = m || tree ? "analise" : path.startsWith("/nuvem") ? "nuvem" : path.startsWith("/ajustes") || path.startsWith("/configuracoes") ? "ajustes" : path.startsWith("/lichess") ? "lichess" : "biblioteca";
   const link = (to: string, label: string, active: boolean, icon?: string) => (
     <a href={to} className={active ? "active" : ""} onClick={(e) => { e.preventDefault(); navigate(to); }}>
-      {icon && <Icon name={icon} size={16} />} {label}
+      {icon && <Icon name={icon} size={16} className="nav-icon" />} <span className="nav-label">{label}</span>
     </a>
   );
   return (
@@ -40,10 +40,10 @@ export default function App() {
           <span>Rookcase</span>
         </a>
         <nav>
-          {link("/", "Biblioteca", page === "biblioteca")}
-          {link("/analise", "Análise", page === "analise")}
-          {link("/nuvem", "Nuvem", page === "nuvem")}
-          {link("/configuracoes", "Configurações", page === "ajustes")}
+          {link("/", "Biblioteca", page === "biblioteca", "menu_book")}
+          {link("/analise", "Análise", page === "analise", "grid_on")}
+          {link("/nuvem", "Nuvem", page === "nuvem", "cloud")}
+          {link("/configuracoes", "Configurações", page === "ajustes", "settings")}
         </nav>
         <SyncBadge />
         <a className="gh-link" href="https://github.com/Gustavoksbr/rookcase" target="_blank" rel="noreferrer" title="Código-fonte no GitHub" aria-label="GitHub">
