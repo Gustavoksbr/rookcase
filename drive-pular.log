@@ -1,0 +1,520 @@
+Resolving dependencies...
+Downloading packages...
+  cross_file 0.3.5+5 (0.4.1 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  lints 5.1.1 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+6 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Gradle task 'assembleDebug'...                             59.8s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...          888ms
+I/flutter ( 5593): The Dart VM service is listening on http://127.0.0.1:39921/8gdIRORp_9U=/
+D/FlutterRenderer( 5593): Width is zero. 0,0
+D/FlutterRenderer( 5593): Width is zero. 0,0
+D/FlutterJNI( 5593): Sending viewport metrics to the engine.
+D/FlutterJNI( 5593): Sending viewport metrics to the engine.
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:38089/BtmNphXII_c=/
+VMServiceFlutterDriver: Isolate found with number: 2725326576262015
+VMServiceFlutterDriver: Isolate 2725326576262015 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+I/flutter ( 5593): 00:00 +0: pular torneio no meio do download
+VMServiceFlutterDriver: Connected to Flutter application.
+D/CompatibilityChangeReporter( 5593): Compat change id reported: 236825255; UID 10192; state: ENABLED
+I/flutter ( 5593): [pular] REDE https://chess-results.com/SpielerSuche.aspx?lan=1 -> ERRO HandshakeException: HandshakeException: Handshake error in client (OS Error: 
+I/flutter ( 5593): 	CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate(handshake.cc:319))
+D/ProfileInstaller( 5593): Installing profile for com.rookcase
+I/flutter ( 5593): [pular] REDE https://s1.chess-results.com/SpielerSuche.aspx?lan=1 -> 200 (24147 bytes)
+I/flutter ( 5593): [pular] REDE https://lichess.org/api/status -> 200 (50 bytes)
+W/WindowOnBackDispatcher( 5593): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 5593): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 5593): app_time_stats: avg=1561.48ms min=550.42ms max=2572.53ms count=2
+D/EGL_emulation( 5593): app_time_stats: avg=149.15ms min=27.23ms max=492.95ms count=7
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+D/EGL_emulation( 5593): app_time_stats: avg=116.83ms min=113.27ms max=120.30ms count=9
+I/flutter ( 5593): [pular] 1s: true FIDE: procurando transmissões no Lichess… []
+D/EGL_emulation( 5593): app_time_stats: avg=304.00ms min=112.02ms max=1052.36ms count=5
+D/EGL_emulation( 5593): app_time_stats: avg=1027.69ms min=1027.69ms max=1027.69ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1028.40ms min=1028.40ms max=1028.40ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1021.36ms min=1021.36ms max=1021.36ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1011.75ms min=1011.75ms max=1011.75ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.30ms min=1016.30ms max=1016.30ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.93ms min=1017.93ms max=1017.93ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.39ms min=1014.39ms max=1014.39ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.72ms min=1017.72ms max=1017.72ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.31ms min=1017.31ms max=1017.31ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.96ms min=1014.96ms max=1014.96ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.83ms min=1016.83ms max=1016.83ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.26ms min=1014.26ms max=1014.26ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.83ms min=1016.83ms max=1016.83ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.65ms min=1016.65ms max=1016.65ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.24ms min=1018.24ms max=1018.24ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.80ms min=1013.80ms max=1013.80ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.34ms min=1014.34ms max=1014.34ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.23ms min=1016.23ms max=1016.23ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.62ms min=1016.62ms max=1016.62ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1022.05ms min=1022.05ms max=1022.05ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1011.80ms min=1011.80ms max=1011.80ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.33ms min=1016.33ms max=1016.33ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.36ms min=1016.36ms max=1016.36ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.36ms min=1016.36ms max=1016.36ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.61ms min=1017.61ms max=1017.61ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.98ms min=1015.98ms max=1015.98ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.34ms min=1016.34ms max=1016.34ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.02ms min=1017.02ms max=1017.02ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.42ms min=1016.42ms max=1016.42ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.34ms min=1016.34ms max=1016.34ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.99ms min=1015.99ms max=1015.99ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1034.29ms min=1034.29ms max=1034.29ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.10ms min=1016.10ms max=1016.10ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1021.58ms min=1021.58ms max=1021.58ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1011.87ms min=1011.87ms max=1011.87ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1021.05ms min=1021.05ms max=1021.05ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.62ms min=1013.62ms max=1013.62ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.56ms min=1014.56ms max=1014.56ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.69ms min=1017.69ms max=1017.69ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1019.57ms min=1019.57ms max=1019.57ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.06ms min=1016.06ms max=1016.06ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.50ms min=1015.50ms max=1015.50ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.45ms min=1014.45ms max=1014.45ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.06ms min=1014.06ms max=1014.06ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.86ms min=1015.86ms max=1015.86ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.46ms min=1017.46ms max=1017.46ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1021.42ms min=1021.42ms max=1021.42ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1011.78ms min=1011.78ms max=1011.78ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.42ms min=1016.42ms max=1016.42ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.43ms min=1014.43ms max=1014.43ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.48ms min=1016.48ms max=1016.48ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.33ms min=1016.33ms max=1016.33ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.59ms min=1016.59ms max=1016.59ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.22ms min=1017.22ms max=1017.22ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1023.43ms min=1023.43ms max=1023.43ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1009.99ms min=1009.99ms max=1009.99ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.37ms min=1016.37ms max=1016.37ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.04ms min=1016.04ms max=1016.04ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.19ms min=1017.19ms max=1017.19ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.53ms min=1015.53ms max=1015.53ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1019.13ms min=1019.13ms max=1019.13ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1012.26ms min=1012.26ms max=1012.26ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.79ms min=1016.79ms max=1016.79ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.72ms min=1013.72ms max=1013.72ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.59ms min=1016.59ms max=1016.59ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.38ms min=1017.38ms max=1017.38ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.15ms min=1016.15ms max=1016.15ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1012.77ms min=1012.77ms max=1012.77ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.96ms min=1016.96ms max=1016.96ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.67ms min=1016.67ms max=1016.67ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.86ms min=1016.86ms max=1016.86ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.63ms min=1016.63ms max=1016.63ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.66ms min=1016.66ms max=1016.66ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.13ms min=1018.13ms max=1018.13ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.79ms min=1017.79ms max=1017.79ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.51ms min=1013.51ms max=1013.51ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.83ms min=1016.83ms max=1016.83ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.50ms min=1016.50ms max=1016.50ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.97ms min=1015.97ms max=1015.97ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.66ms min=1017.66ms max=1017.66ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.40ms min=1015.40ms max=1015.40ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.58ms min=1017.58ms max=1017.58ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.23ms min=1016.23ms max=1016.23ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.14ms min=1017.14ms max=1017.14ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.18ms min=1016.18ms max=1016.18ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.50ms min=1016.50ms max=1016.50ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.53ms min=1017.53ms max=1017.53ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.57ms min=1015.57ms max=1015.57ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.68ms min=1016.68ms max=1016.68ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.00ms min=1017.00ms max=1017.00ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.31ms min=1016.31ms max=1016.31ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.09ms min=1017.09ms max=1017.09ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.94ms min=1015.94ms max=1015.94ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.21ms min=1016.21ms max=1016.21ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.32ms min=1017.32ms max=1017.32ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.32ms min=1016.32ms max=1016.32ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.76ms min=1016.76ms max=1016.76ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.35ms min=1017.35ms max=1017.35ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.70ms min=1015.70ms max=1015.70ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.18ms min=1016.18ms max=1016.18ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.17ms min=1017.17ms max=1017.17ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.03ms min=1013.03ms max=1013.03ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1021.19ms min=1021.19ms max=1021.19ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.48ms min=1013.48ms max=1013.48ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1012.19ms min=1012.19ms max=1012.19ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.30ms min=1014.30ms max=1014.30ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.01ms min=1017.01ms max=1017.01ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1012.86ms min=1012.86ms max=1012.86ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.07ms min=1017.07ms max=1017.07ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.27ms min=1016.27ms max=1016.27ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.74ms min=1016.74ms max=1016.74ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.54ms min=1016.54ms max=1016.54ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.15ms min=1017.15ms max=1017.15ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.51ms min=1016.51ms max=1016.51ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.22ms min=1016.22ms max=1016.22ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.81ms min=1017.81ms max=1017.81ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.39ms min=1015.39ms max=1015.39ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.96ms min=1016.96ms max=1016.96ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.64ms min=1015.64ms max=1015.64ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1019.91ms min=1019.91ms max=1019.91ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.71ms min=1014.71ms max=1014.71ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.18ms min=1017.18ms max=1017.18ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.77ms min=1016.77ms max=1016.77ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.22ms min=1014.22ms max=1014.22ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.91ms min=1016.91ms max=1016.91ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.75ms min=1016.75ms max=1016.75ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.88ms min=1015.88ms max=1015.88ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.59ms min=1016.59ms max=1016.59ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.54ms min=1016.54ms max=1016.54ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.84ms min=1016.84ms max=1016.84ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.00ms min=1017.00ms max=1017.00ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.57ms min=1015.57ms max=1015.57ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.23ms min=1017.23ms max=1017.23ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.69ms min=1013.69ms max=1013.69ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.86ms min=1013.86ms max=1013.86ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.24ms min=1016.24ms max=1016.24ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.01ms min=1017.01ms max=1017.01ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.85ms min=1016.85ms max=1016.85ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.28ms min=1016.28ms max=1016.28ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.57ms min=1015.57ms max=1015.57ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.96ms min=1016.96ms max=1016.96ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.34ms min=1017.34ms max=1017.34ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.04ms min=1017.04ms max=1017.04ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.90ms min=1015.90ms max=1015.90ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.44ms min=1014.44ms max=1014.44ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.31ms min=1016.31ms max=1016.31ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.92ms min=1015.92ms max=1015.92ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.08ms min=1018.08ms max=1018.08ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.34ms min=1016.34ms max=1016.34ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.87ms min=1017.87ms max=1017.87ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.66ms min=1014.66ms max=1014.66ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.34ms min=1018.34ms max=1018.34ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.30ms min=1015.30ms max=1015.30ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.46ms min=1015.46ms max=1015.46ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.29ms min=1017.29ms max=1017.29ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.02ms min=1017.02ms max=1017.02ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.39ms min=1015.39ms max=1015.39ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.64ms min=1016.64ms max=1016.64ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1011.85ms min=1011.85ms max=1011.85ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.01ms min=1016.01ms max=1016.01ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.98ms min=1013.98ms max=1013.98ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.27ms min=1016.27ms max=1016.27ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.84ms min=1016.84ms max=1016.84ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.54ms min=1017.54ms max=1017.54ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.33ms min=1016.33ms max=1016.33ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.75ms min=1017.75ms max=1017.75ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.37ms min=1017.37ms max=1017.37ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.70ms min=1014.70ms max=1014.70ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.28ms min=1013.28ms max=1013.28ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.33ms min=1014.33ms max=1014.33ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.62ms min=1016.62ms max=1016.62ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.45ms min=1016.45ms max=1016.45ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.29ms min=1017.29ms max=1017.29ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.72ms min=1015.72ms max=1015.72ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.38ms min=1017.38ms max=1017.38ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.24ms min=1016.24ms max=1016.24ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.63ms min=1016.63ms max=1016.63ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.57ms min=1016.57ms max=1016.57ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.72ms min=1015.72ms max=1015.72ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.03ms min=1017.03ms max=1017.03ms count=1
+I/flutter ( 5593): [pular] 185s: true FIDE: procurando torneios no chess-results… []
+D/EGL_emulation( 5593): app_time_stats: avg=1034.26ms min=1034.26ms max=1034.26ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1048.48ms min=1048.48ms max=1048.48ms count=1
+I/flutter ( 5593): [pular] 187s: true FIDE: procurando "Oliveira Da Silva, Tiago" no chess-results (torneios sem ID FIDE)… []
+D/EGL_emulation( 5593): app_time_stats: avg=1018.84ms min=1018.84ms max=1018.84ms count=1
+I/flutter ( 5593): [pular] 188s: true FIDE: baixando do chess-results as partidas ligadas ao ID FIDE… []
+D/EGL_emulation( 5593): app_time_stats: avg=1030.79ms min=1030.79ms max=1030.79ms count=1
+I/flutter ( 5593): [pular] PULADO aos 188 s: CIRCUITO DE XADREZ RÁPIDO DE S (cr:784755); na fila: 33
+D/EGL_emulation( 5593): app_time_stats: avg=1048.29ms min=1048.29ms max=1048.29ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.87ms min=1018.87ms max=1018.87ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1033.92ms min=1033.92ms max=1033.92ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1033.62ms min=1033.62ms max=1033.62ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1037.45ms min=1037.45ms max=1037.45ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1010.64ms min=1010.64ms max=1010.64ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.35ms min=1015.35ms max=1015.35ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.96ms min=1016.96ms max=1016.96ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.35ms min=1016.35ms max=1016.35ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1029.34ms min=1029.34ms max=1029.34ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1034.09ms min=1034.09ms max=1034.09ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1020.61ms min=1020.61ms max=1020.61ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1012.73ms min=1012.73ms max=1012.73ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1023.28ms min=1023.28ms max=1023.28ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1009.82ms min=1009.82ms max=1009.82ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.64ms min=1016.64ms max=1016.64ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.35ms min=1017.35ms max=1017.35ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1029.41ms min=1029.41ms max=1029.41ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1019.65ms min=1019.65ms max=1019.65ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.45ms min=1016.45ms max=1016.45ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.76ms min=1017.76ms max=1017.76ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.50ms min=1015.50ms max=1015.50ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.87ms min=1015.87ms max=1015.87ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.22ms min=1018.22ms max=1018.22ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.88ms min=1015.88ms max=1015.88ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1030.70ms min=1030.70ms max=1030.70ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.79ms min=1018.79ms max=1018.79ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1019.13ms min=1019.13ms max=1019.13ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1031.23ms min=1031.23ms max=1031.23ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1028.53ms min=1028.53ms max=1028.53ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1020.84ms min=1020.84ms max=1020.84ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.18ms min=1017.18ms max=1017.18ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.71ms min=1015.71ms max=1015.71ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.09ms min=1017.09ms max=1017.09ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.77ms min=1016.77ms max=1016.77ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.60ms min=1016.60ms max=1016.60ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1032.85ms min=1032.85ms max=1032.85ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.98ms min=1015.98ms max=1015.98ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1028.97ms min=1028.97ms max=1028.97ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1007.57ms min=1007.57ms max=1007.57ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.41ms min=1013.41ms max=1013.41ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.46ms min=1016.46ms max=1016.46ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.86ms min=1018.86ms max=1018.86ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.00ms min=1015.00ms max=1015.00ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1030.56ms min=1030.56ms max=1030.56ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1020.36ms min=1020.36ms max=1020.36ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.14ms min=1016.14ms max=1016.14ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.94ms min=1015.94ms max=1015.94ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.80ms min=1016.80ms max=1016.80ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.61ms min=1016.61ms max=1016.61ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.56ms min=1016.56ms max=1016.56ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1028.96ms min=1028.96ms max=1028.96ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1021.18ms min=1021.18ms max=1021.18ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.05ms min=1016.05ms max=1016.05ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.63ms min=1016.63ms max=1016.63ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.62ms min=1015.62ms max=1015.62ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.25ms min=1017.25ms max=1017.25ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.77ms min=1016.77ms max=1016.77ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.62ms min=1016.62ms max=1016.62ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1030.15ms min=1030.15ms max=1030.15ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.10ms min=1017.10ms max=1017.10ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.51ms min=1014.51ms max=1014.51ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1020.23ms min=1020.23ms max=1020.23ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.32ms min=1013.32ms max=1013.32ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.57ms min=1013.57ms max=1013.57ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.13ms min=1016.13ms max=1016.13ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.49ms min=1016.49ms max=1016.49ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1028.54ms min=1028.54ms max=1028.54ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1004.91ms min=1004.91ms max=1004.91ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.33ms min=1016.33ms max=1016.33ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.60ms min=1016.60ms max=1016.60ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.31ms min=1017.31ms max=1017.31ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.12ms min=1016.12ms max=1016.12ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.40ms min=1017.40ms max=1017.40ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1028.43ms min=1028.43ms max=1028.43ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1021.02ms min=1021.02ms max=1021.02ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.57ms min=1015.57ms max=1015.57ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.13ms min=1017.13ms max=1017.13ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1028.97ms min=1028.97ms max=1028.97ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.62ms min=1016.62ms max=1016.62ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1021.12ms min=1021.12ms max=1021.12ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.28ms min=1015.28ms max=1015.28ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.29ms min=1017.29ms max=1017.29ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.56ms min=1014.56ms max=1014.56ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.14ms min=1017.14ms max=1017.14ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.12ms min=1015.12ms max=1015.12ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1033.87ms min=1033.87ms max=1033.87ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.23ms min=1017.23ms max=1017.23ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.19ms min=1016.19ms max=1016.19ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.16ms min=1016.16ms max=1016.16ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.72ms min=1016.72ms max=1016.72ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.49ms min=1017.49ms max=1017.49ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.73ms min=1015.73ms max=1015.73ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.45ms min=1016.45ms max=1016.45ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1033.27ms min=1033.27ms max=1033.27ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.27ms min=1016.27ms max=1016.27ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.91ms min=1016.91ms max=1016.91ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.88ms min=1015.88ms max=1015.88ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.38ms min=1017.38ms max=1017.38ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.14ms min=1016.14ms max=1016.14ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1020.29ms min=1020.29ms max=1020.29ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1028.61ms min=1028.61ms max=1028.61ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1020.61ms min=1020.61ms max=1020.61ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.61ms min=1015.61ms max=1015.61ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.65ms min=1015.65ms max=1015.65ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.34ms min=1015.34ms max=1015.34ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.09ms min=1017.09ms max=1017.09ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.15ms min=1013.15ms max=1013.15ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.40ms min=1016.40ms max=1016.40ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1030.32ms min=1030.32ms max=1030.32ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1020.06ms min=1020.06ms max=1020.06ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.28ms min=1016.28ms max=1016.28ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.10ms min=1016.10ms max=1016.10ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.88ms min=1016.88ms max=1016.88ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.51ms min=1017.51ms max=1017.51ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.97ms min=1016.97ms max=1016.97ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.51ms min=1015.51ms max=1015.51ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1029.33ms min=1029.33ms max=1029.33ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.98ms min=1018.98ms max=1018.98ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.01ms min=1016.01ms max=1016.01ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.30ms min=1016.30ms max=1016.30ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.43ms min=1014.43ms max=1014.43ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.85ms min=1016.85ms max=1016.85ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.94ms min=1015.94ms max=1015.94ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1029.82ms min=1029.82ms max=1029.82ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1002.91ms min=1002.91ms max=1002.91ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.06ms min=1017.06ms max=1017.06ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.12ms min=1017.12ms max=1017.12ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.62ms min=1017.62ms max=1017.62ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.99ms min=1014.99ms max=1014.99ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.96ms min=1018.96ms max=1018.96ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.65ms min=1014.65ms max=1014.65ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1029.47ms min=1029.47ms max=1029.47ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1004.57ms min=1004.57ms max=1004.57ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.22ms min=1015.22ms max=1015.22ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.79ms min=1016.79ms max=1016.79ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.41ms min=1017.41ms max=1017.41ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.66ms min=1015.66ms max=1015.66ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.51ms min=1017.51ms max=1017.51ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.90ms min=1015.90ms max=1015.90ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1027.44ms min=1027.44ms max=1027.44ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1002.77ms min=1002.77ms max=1002.77ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.87ms min=1016.87ms max=1016.87ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.00ms min=1014.00ms max=1014.00ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.25ms min=1016.25ms max=1016.25ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.56ms min=1016.56ms max=1016.56ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.90ms min=1016.90ms max=1016.90ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1030.81ms min=1030.81ms max=1030.81ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1004.22ms min=1004.22ms max=1004.22ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.16ms min=1015.16ms max=1015.16ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.65ms min=1016.65ms max=1016.65ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.36ms min=1016.36ms max=1016.36ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.70ms min=1016.70ms max=1016.70ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.72ms min=1018.72ms max=1018.72ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.49ms min=1014.49ms max=1014.49ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1028.43ms min=1028.43ms max=1028.43ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1004.95ms min=1004.95ms max=1004.95ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.59ms min=1016.59ms max=1016.59ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.40ms min=1016.40ms max=1016.40ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.87ms min=1016.87ms max=1016.87ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.59ms min=1016.59ms max=1016.59ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.54ms min=1015.54ms max=1015.54ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.07ms min=1017.07ms max=1017.07ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1028.68ms min=1028.68ms max=1028.68ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1008.51ms min=1008.51ms max=1008.51ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1012.81ms min=1012.81ms max=1012.81ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.95ms min=1018.95ms max=1018.95ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.44ms min=1014.44ms max=1014.44ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.85ms min=1015.85ms max=1015.85ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.65ms min=1017.65ms max=1017.65ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1026.30ms min=1026.30ms max=1026.30ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1006.73ms min=1006.73ms max=1006.73ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.29ms min=1016.29ms max=1016.29ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.20ms min=1013.20ms max=1013.20ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.01ms min=1014.01ms max=1014.01ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.78ms min=1016.78ms max=1016.78ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.78ms min=1016.78ms max=1016.78ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.09ms min=1016.09ms max=1016.09ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1030.05ms min=1030.05ms max=1030.05ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1004.16ms min=1004.16ms max=1004.16ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.89ms min=1015.89ms max=1015.89ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.67ms min=1013.67ms max=1013.67ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.95ms min=1016.95ms max=1016.95ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.40ms min=1016.40ms max=1016.40ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1019.92ms min=1019.92ms max=1019.92ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.53ms min=1013.53ms max=1013.53ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1024.74ms min=1024.74ms max=1024.74ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1008.30ms min=1008.30ms max=1008.30ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.99ms min=1014.99ms max=1014.99ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.11ms min=1013.11ms max=1013.11ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.69ms min=1016.69ms max=1016.69ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1021.11ms min=1021.11ms max=1021.11ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1010.88ms min=1010.88ms max=1010.88ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.73ms min=1015.73ms max=1015.73ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1026.45ms min=1026.45ms max=1026.45ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1005.83ms min=1005.83ms max=1005.83ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.64ms min=1016.64ms max=1016.64ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.34ms min=1016.34ms max=1016.34ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.34ms min=1016.34ms max=1016.34ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.03ms min=1015.03ms max=1015.03ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.70ms min=1015.70ms max=1015.70ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1029.72ms min=1029.72ms max=1029.72ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1004.17ms min=1004.17ms max=1004.17ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.12ms min=1016.12ms max=1016.12ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.57ms min=1017.57ms max=1017.57ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.95ms min=1015.95ms max=1015.95ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.75ms min=1015.75ms max=1015.75ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.10ms min=1018.10ms max=1018.10ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.12ms min=1013.12ms max=1013.12ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1029.67ms min=1029.67ms max=1029.67ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.62ms min=1018.62ms max=1018.62ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1020.45ms min=1020.45ms max=1020.45ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.67ms min=1013.67ms max=1013.67ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.15ms min=1017.15ms max=1017.15ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.74ms min=1015.74ms max=1015.74ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.36ms min=1016.36ms max=1016.36ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.97ms min=1014.97ms max=1014.97ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1027.91ms min=1027.91ms max=1027.91ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1004.21ms min=1004.21ms max=1004.21ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.71ms min=1017.71ms max=1017.71ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1018.65ms min=1018.65ms max=1018.65ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1013.56ms min=1013.56ms max=1013.56ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.95ms min=1016.95ms max=1016.95ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.38ms min=1016.38ms max=1016.38ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1033.95ms min=1033.95ms max=1033.95ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1000.44ms min=1000.44ms max=1000.44ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1015.28ms min=1015.28ms max=1015.28ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.20ms min=1016.20ms max=1016.20ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.75ms min=1016.75ms max=1016.75ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.77ms min=1016.77ms max=1016.77ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.37ms min=1016.37ms max=1016.37ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1014.77ms min=1014.77ms max=1014.77ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1026.95ms min=1026.95ms max=1026.95ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1005.17ms min=1005.17ms max=1005.17ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1017.49ms min=1017.49ms max=1017.49ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.53ms min=1016.53ms max=1016.53ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.15ms min=1016.15ms max=1016.15ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.14ms min=1016.14ms max=1016.14ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.95ms min=1016.95ms max=1016.95ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=1016.38ms min=1016.38ms max=1016.38ms count=1
+I/flutter ( 5593): [árvore] índice: 16 partidas em 144 ms
+I/flutter ( 5593): [pular] DOWNLOAD terminou em 433 s; erros: []
+D/EGL_emulation( 5593): app_time_stats: avg=1031.39ms min=1031.39ms max=1031.39ms count=1
+D/EGL_emulation( 5593): app_time_stats: avg=116.84ms min=113.53ms max=120.30ms count=9
+D/EGL_emulation( 5593): app_time_stats: avg=116.72ms min=109.77ms max=124.20ms count=9
+D/EGL_emulation( 5593): app_time_stats: avg=116.63ms min=114.26ms max=119.60ms count=9
+I/flutter ( 5593): [pular] TORNEIOS: 33; com partidas: 3; pulado agora: status="" partidas=0
+I/flutter ( 5593): [pular]   cr:1194816 2025-06-03 "1ª Et. Desafio Xeque Mate 2025 Comunidade" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1509948 2026-11-02 "COPA PARANA DE XADREZ CLASSICO 2026 31-10-2026 A 02-11-2026" status=ok partidas=7
+I/flutter ( 5593): [pular]   cr:1509949 2026-10-31 "COPA PARANA DE XADREZ BLITZ 2026 31-10-2026 18 Horas" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1524723 2026-10-24 "TORNEIO DE 88 ANOS DE XADREZ RÁPIDO DO CLUBE DE XADREZ DE CURITIBA 24-10-2026 ( Sábado) 15:30 - LOCAL CLUBE DE XADREZ DE CURITIBA" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1380765 2026-07-04 "X TORNEIO INTERNACIONAL DE XADREZ SESC CAIOBÁ - AMADOR SUB-1800" status=ok partidas=4
+I/flutter ( 5593): [pular]   cr:1329542 2026-04-21 "CURITIBA CHESS OPEN 2026 - 18/04/26 a 21/04/26 - TORNEIO CLÁSSICO EM 7 RODADAS TORNEIO INTERNACIONAL DE XADREZ CIDADE DE CURITIBA LOCAL SOCIEDADE THALIA CENTRO" status=ok partidas=5
+I/flutter ( 5593): [pular]   cr:1350219 2026-04-20 "20-04-26 SEGUNDA-FEIRA 9:30- BLITZ CURITIBA CHESS OPEN LOCAL SOCIEDADE THALIA" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1350211 2026-04-19 "19-04-26 DOMINGO 9:30- RAPIDO CURITIBA CHESS OPEN LOCAL SOCIEDADE THALIA" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1298045 2025-11-15 "etapa de XADREZ RÁPIDO 29/11/2025 SÁBADO - 7 RODADAS LOCAL CLUBE DE XADREZ DE CURITIBA INICIO 16 HORAS" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1268067 2025-11-15 "COPA PARANÁ DE XADREZ RÁPIDO 15/11/2025 SÁBADO - 7 RODADAS LOCAL CLUBE DE XADREZ DE CURITIBA INICIO 14 HORAS" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1154665 2025-07-06 "IX TORNEIO INTERNACIONAL DE XADREZ SESC CAIOBÁ - CLASSICO A R$ 90.000 en premios" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1181485 2025-06-07 "IRT Circuito Xeque-Mate 2025- ETAPA DE XADREZ RÁPIDO -VALENDO CBX FIDE 07-06-2025 - 9 HORAS ID CBX 8898/25" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:974031 2024-08-18 "Circuito de Xadrez dos Campos Gerais - U14 - ABS | 18.08.2024 - 2.a etapa - Castro - PR" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:805054 2023-09-16 "21º TORNEIO SHOPPING JARDIM DAS AMERICAS 16-09-2023 XADREZ RÁPIDO" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1268068 2025-11-16 "COPA PARANÁ DE XADREZ BLITZ DOMINGO - 14 HORAS - CLUBE DE XADREZ DE CURITIBA - RUA XV DE NOVEMBRO 266 - 9º A" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1446798 2026-06-27 "Duatlon CXC -27-06-2026 - CIRCUITO CXC 2026 5 rodadas 5 +3 e 2 10+5" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1433222 2026-06-06 "RÁPIDO CXC 06-06-2026 - CIRCUITO CXC 2026 VII ETAPA" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1454894 2026-05-23 "RÁPIDO CXC 11-07-2026- CIRCUITO CXC 2026 VI ETAPA" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1423196 2026-05-23 "RÁPIDO CXC 23-05-2026 - CIRCUITO CXC 2026 VI ETAPA" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1417875 2026-05-16 "BLITZ CXC 16-05-2026 - CIRCUITO CXC 2026" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1412290 2026-05-09 "V ETAPA DE XADREZ RÁPIDO CXC 09-05-2026 SÁBADO - 5 RODADAS LOCAL CLUBE DE XADREZ DE CURITIBA INICIO 15:30 HORAS" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1391769 2026-04-11 "11-04-2026 VII ETAPA CIRCUITO DUATLON DO CLUBE DE XADREZ DE CURITIBA 2026 16:30 HORAS - blitz" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1386864 2026-04-04 "04-04-2026- CIRCUITO DE DUATLON DO CLUBE DE XADREZ DE CURITIBA 2026 16:30 HORAS - blitz" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1382567 2026-03-28 "28-03-2026- IV ETAPA DO CIRCUITO DE BLITZ DO CLUBE DE XADREZ DE CURITIBA 2026 16:30 HORAS - blitz" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1377580 2026-03-21 "21-03-2026 16:30 HORAS IV ETAPA DO CIRCUITO DE XADREZ RÁPIDO 10+5 CLUBE DE XADREZ DE CURITIBA" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1373061 2026-03-14 "BLITZ CXC 14-03-2026" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1291183 2025-11-08 "08-11-2025 - TORNEIO BLITZ CLUBE DE XADREZ DE CURITIBA 2025 - 16º ETAPA 16 HORAS -" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1271489 2025-10-11 "TORNEIO RÁPIDO CXC 11-10-2025 - 16 HORAS - CIRCUITO RÁPIDO CLUBE DE XADREZ DE CURITIBA 2025 - 15º ETAPA" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1245371 2025-08-30 "ETAPA HOMENAGEM A CONQUISTA DO TITULO DE MESTRE INTERNCIONAL DE LIDIO DELGADO 30-08-25 16 HORAS - TORNEIO BLITZ CLUBE DE XADREZ DE CURITIBA 2025 - 15º ETAPA" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1204441 2025-06-21 "21-06-2025 TORNEIO BLITZ CLUBE DE XADREZ DE CURITIBA 2025 - 7º ETAPA SÁBADO 16 HORAS" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:1199457 2025-06-14 "14-06-2025 TORNEIO RÁPIDO CLUBE DE XADREZ DE CURITIBA 2025 - 8º ETAPA SÁBADO 16 HORAS" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:784756 2023-07-02 "CIRCUITO DE XADREZ BLITZ DE SAO JOSE DOS PINHAIS 02-07-23 13:30" status=none partidas=0
+I/flutter ( 5593): [pular]   cr:784755 2023-07-01 "CIRCUITO DE XADREZ RÁPIDO DE S" status= partidas=0
+D/EGL_emulation( 5593): app_time_stats: avg=104.86ms min=13.62ms max=191.02ms count=10
+D/EGL_emulation( 5593): app_time_stats: avg=116.69ms min=13.80ms max=227.94ms count=9
+D/EGL_emulation( 5593): app_time_stats: avg=114.68ms min=105.02ms max=117.89ms count=9
+D/EGL_emulation( 5593): app_time_stats: avg=117.04ms min=115.06ms max=120.00ms count=9
+D/EGL_emulation( 5593): app_time_stats: avg=88.59ms min=22.71ms max=118.85ms count=12
+D/EGL_emulation( 5593): app_time_stats: avg=116.41ms min=110.73ms max=122.50ms count=9
+I/flutter ( 5593): [pular] botão Torneios não encontrado
+I/flutter ( 5593): [pular] PROBLEMAS: nenhum
+I/flutter ( 5593): 07:29 +1: (tearDownAll)
+I/flutter ( 5593): 07:29 +2: All tests passed!
+All tests passed.
+D/EGL_emulation( 5593): app_time_stats: avg=446035.41ms min=446035.41ms max=446035.41ms count=1

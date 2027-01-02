@@ -1,0 +1,76 @@
+Resolving dependencies...
+Downloading packages...
+  cross_file 0.3.5+5 (0.4.1 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  lints 5.1.1 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+6 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Gradle task 'assembleDebug'...                             20.6s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...          706ms
+I/flutter ( 7846): The Dart VM service is listening on http://127.0.0.1:43649/70CMN6nu7gc=/
+D/FlutterRenderer( 7846): Width is zero. 0,0
+D/FlutterRenderer( 7846): Width is zero. 0,0
+D/FlutterJNI( 7846): Sending viewport metrics to the engine.
+D/FlutterJNI( 7846): Sending viewport metrics to the engine.
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:37183/2MEQCve5Jvo=/
+VMServiceFlutterDriver: Isolate found with number: 8867051783264503
+VMServiceFlutterDriver: Isolate 8867051783264503 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+I/flutter ( 7846): 00:00 +0: árvore depois de baixar e de reabrir
+VMServiceFlutterDriver: Connected to Flutter application.
+I/flutter ( 7846): [teste] FASE 1
+D/CompatibilityChangeReporter( 7846): Compat change id reported: 236825255; UID 10196; state: ENABLED
+W/WindowOnBackDispatcher( 7846): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 7846): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 7846): app_time_stats: avg=137.46ms min=14.17ms max=428.12ms count=8
+D/ProfileInstaller( 7846): Installing profile for com.rookcase
+D/EGL_emulation( 7846): app_time_stats: avg=116.79ms min=113.65ms max=119.40ms count=9
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+D/EGL_emulation( 7846): app_time_stats: avg=286.60ms min=115.38ms max=549.54ms count=5
+D/EGL_emulation( 7846): app_time_stats: avg=517.97ms min=516.55ms max=519.38ms count=2
+D/EGL_emulation( 7846): app_time_stats: avg=523.59ms min=517.71ms max=529.47ms count=2
+D/EGL_emulation( 7846): app_time_stats: avg=524.72ms min=506.07ms max=543.38ms count=2
+D/EGL_emulation( 7846): app_time_stats: avg=516.30ms min=516.10ms max=516.49ms count=2
+D/EGL_emulation( 7846): app_time_stats: avg=526.15ms min=521.69ms max=530.61ms count=2
+D/EGL_emulation( 7846): app_time_stats: avg=517.31ms min=515.38ms max=519.24ms count=2
+I/flutter ( 7846): [teste] DOWNLOAD: 1006 partidas em 8 s; erros: []
+D/EGL_emulation( 7846): app_time_stats: avg=251.05ms min=28.48ms max=538.64ms count=4
+D/EGL_emulation( 7846): app_time_stats: avg=106.20ms min=18.88ms max=120.00ms count=10
+I/flutter ( 7846): [árvore] índice: 300 partidas em 1958 ms
+D/EGL_emulation( 7846): app_time_stats: avg=111.09ms min=19.99ms max=305.94ms count=9
+I/flutter ( 7846): [árvore] índice: 300 partidas em 1683 ms
+D/EGL_emulation( 7846): app_time_stats: avg=116.82ms min=110.00ms max=125.08ms count=9
+D/EGL_emulation( 7846): app_time_stats: avg=98.83ms min=33.14ms max=137.72ms count=11
+I/flutter ( 7846): [árvore] índice: 300 partidas em 1542 ms
+I/flutter ( 7846): [árvore] índice: 106 partidas em 569 ms
+D/EGL_emulation( 7846): app_time_stats: avg=92.59ms min=23.34ms max=181.30ms count=12
+I/flutter ( 7846): [árvore] carregar árvore #1 (pasta 1)
+I/flutter ( 7846): [árvore] tela: árvore nenhuma, posição esperando
+I/flutter ( 7846): [árvore] #1: 491 partidas lidas em 288 ms
+I/flutter ( 7846): [árvore] #1: índice conferido em 294 ms
+I/flutter ( 7846): [árvore] tela: árvore 491 partidas, posição esperando
+I/flutter ( 7846): [árvore] tela: árvore 491 partidas, posição pronta
+D/EGL_emulation( 7846): app_time_stats: avg=166.93ms min=110.73ms max=309.04ms count=7
+I/flutter ( 7846): [teste] TEMPO brancas logo depois do download: 1495 ms
+D/EGL_emulation( 7846): app_time_stats: avg=6278.93ms min=328.00ms max=17704.32ms count=3
+I/flutter ( 7846): [teste] TEMPO brancas depois de 1.e4: 2 ms
+D/EGL_emulation( 7846): app_time_stats: avg=213.78ms min=33.94ms max=357.00ms count=5
+I/flutter ( 7846): [árvore] carregar árvore #2 (pasta 1)
+I/flutter ( 7846): [árvore] tela: árvore nenhuma, posição esperando
+I/flutter ( 7846): [árvore] #2: 515 partidas lidas em 279 ms
+I/flutter ( 7846): [árvore] #2: índice conferido em 289 ms
+I/flutter ( 7846): [árvore] tela: árvore 515 partidas, posição esperando
+D/EGL_emulation( 7846): app_time_stats: avg=86.18ms min=27.61ms max=245.54ms count=13
+I/flutter ( 7846): [árvore] tela: árvore 515 partidas, posição pronta
+I/flutter ( 7846): [teste] TEMPO pretas: 690 ms
+D/EGL_emulation( 7846): app_time_stats: avg=1192.53ms min=678.68ms max=1706.37ms count=2
+I/flutter ( 7846): [teste] PROBLEMAS (fase 1): nenhum
+I/flutter ( 7846): 00:21 +1: (tearDownAll)
+I/flutter ( 7846): 00:21 +2: All tests passed!
+All tests passed.
